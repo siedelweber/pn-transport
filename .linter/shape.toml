@@ -1,0 +1,8 @@
+# Tracked-exclusive shape follows elements-oracle commit 2021b016fb9e19d34f85998e1a9a1ecc4b79efb1.
+namespace = "org.peer-network.pn-transport.linter.shape"
+version = [1, 0, 0]
+
+universe = "tracked-exclusive"
+ignore = [
+  { name = "build", pattern = '%s"target/" *VCHAR' },
+]

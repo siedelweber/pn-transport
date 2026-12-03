@@ -1,0 +1,18 @@
+namespace = "org.peer-network.pn-transport.linter.policies"
+version = [1, 0, 0]
+
+policies = [
+  { owner = "PNTRANSPORT", policy = "labels.citations-import-form" },
+  { owner = "PNTRANSPORT", policy = "labels.citations-imported-resolve" },
+  { owner = "PNTRANSPORT", policy = "labels.citations-layer-conform" },
+  { owner = "PNTRANSPORT", policy = "labels.citations-local-resolve" },
+  { owner = "PNTRANSPORT", policy = "labels.generated-regions-conform" },
+  { owner = "PNTRANSPORT", policy = "labels.heads-conform" },
+  { owner = "PNTRANSPORT", policy = "labels.mints-kind-conform" },
+  { owner = "PNTRANSPORT", policy = "labels.mints-unique" },
+  { owner = "PNTRANSPORT", policy = "labels.mints-well-formed" },
+  { owner = "PNTRANSPORT", policy = "labels.outlines-conform" },
+  { owner = "PNTRANSPORT", policy = "owners.reach-conform" },
+  { owner = "PNTRANSPORT", policy = "owners.crate-names-conform" },
+  { owner = "PNTRANSPORT", policy = "profile.tests-conform" },
+]
