@@ -1,4 +1,4 @@
-# Environment names, kinds, reserved kinds, and extensions from peer-network-rs commit 37a6a251f90e4bcc67532f515b5095209a61b0be; compact form follows elements-oracle commit 2021b016fb9e19d34f85998e1a9a1ecc4b79efb1.
+# Environment names, kinds, reserved kinds, and extensions from peer-network-rs commit 1ced8a616489696479928e12f27a699f1242186e; compact form follows elements-oracle commit 2021b016fb9e19d34f85998e1a9a1ecc4b79efb1.
 namespace = "org.peer-network.pn-transport.linter.environments"
 version = [1, 0, 0]
 

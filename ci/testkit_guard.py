@@ -1,0 +1,93 @@
+"""Check transport feature declarations and development-only support edges."""
+
+import json
+from pathlib import Path
+import sys
+
+
+FEATURE_CLASSES = {
+    "pn-cbor-serde": {"default": "production", "alloc": "production", "serde": "production", "derive": "production", "value": "production", "test-support": "development-only"},
+    "pn-cddl-serde": {},
+    "pn-document": {"default": "production", "derive": "production", "hash-protocol": "production", "naming": "production"},
+    "pn-document-derive": {"default": "production"},
+    "pn-envelope": {"default": "production", "derive": "production", "naming": "production"},
+    "pn-interchange": {},
+    "pn-hash": {"default": "production", "blake3": "production", "std-adapter": "production"},
+}
+EXTERNAL_SUPPORT = {
+    "cli-common": {"debug-observation": "production", "observation-test-hook": "development-only"},
+    "pn-environment-context": {"default": "production", "parse": "production", "test-support": "development-only"},
+    "pn-testkit": {},
+}
+
+
+def fail(message):
+    raise ValueError(message)
+
+
+def expanded(features, requested):
+    reached = set()
+    pending = list(requested)
+    while pending:
+        feature = pending.pop()
+        if feature in reached:
+            continue
+        reached.add(feature)
+        pending.extend(features.get(feature, ()))
+    return reached
+
+
+def validate(metadata):
+    root = Path(metadata["workspace_root"]).resolve()
+    members = set(metadata["workspace_members"])
+    local = {package["name"]: package for package in metadata["packages"] if package["id"] in members}
+    if set(local) != set(FEATURE_CLASSES):
+        fail("transport package inventory differs")
+    support = {package["name"]: package for package in metadata["packages"] if package["name"] in EXTERNAL_SUPPORT}
+    if set(support) != set(EXTERNAL_SUPPORT):
+        fail("support package inventory differs")
+    classified = local | support
+    classes = FEATURE_CLASSES | EXTERNAL_SUPPORT
+    for name, package in local.items():
+        if set(package.get("features", {})) != set(FEATURE_CLASSES[name]):
+            fail(f"feature declaration differs: {name}")
+        if not Path(package["manifest_path"]).resolve().is_relative_to(root / "packages"):
+            fail(f"transport package escapes root: {name}")
+    for name, package in support.items():
+        if set(package.get("features", {})) != set(EXTERNAL_SUPPORT[name]):
+            fail(f"support feature declaration differs: {name}")
+    for package in metadata["packages"]:
+        for dependency in package["dependencies"]:
+            target = dependency["name"]
+            if target in {"pn-testkit", "cli-common"} and dependency.get("kind") != "dev":
+                fail(f"{package['name']}: {target} normal/build edge")
+            if target not in classified or dependency.get("kind") == "dev":
+                continue
+            requested = set(dependency.get("features", ()))
+            if dependency.get("uses_default_features", True):
+                requested.add("default")
+            alias = dependency.get("rename") or target
+            for name, features in package.get("features", {}).items():
+                if classes.get(package["name"], {}).get(name) == "development-only":
+                    continue
+                for feature in expanded(package["features"], features):
+                    for prefix in (alias + "/", alias + "?/"):
+                        if feature.startswith(prefix):
+                            requested.add(feature[len(prefix):])
+            forbidden = {name for name, kind in classes[target].items() if kind == "development-only"} & expanded(classified[target].get("features", {}), requested)
+            if forbidden:
+                fail(f"{package['name']}: normal/build {target} development feature {sorted(forbidden)}")
+
+
+def main():
+    try:
+        validate(json.loads(Path(sys.argv[1]).read_text()))
+    except (OSError, ValueError, KeyError, IndexError) as error:
+        print(f"TESTKIT-STRUCTURAL-ERROR {error}", file=sys.stderr)
+        return 2
+    print("TESTKIT-GUARD selected transport and support features accepted")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

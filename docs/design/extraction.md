@@ -1,0 +1,11 @@
+# Transport extraction design · `guide:extraction:design`
+
+**Goal (A shared transport boundary)** · `goal:extraction:boundary` Seven selected packages provide CBOR, CDDL, document and envelope mechanisms, interchange and the neutral 32-byte hash protocol without depending on a consumer's domain packages (`prin:practice:domain-boundary`), (`dec:extraction:package-ownership`).
+
+**Argument (One-way package graph)** · `arg:extraction:direction` The selected workspace has seven path packages and admits external registry, pn-common and regexml sources. A consumer-owned package, source checkout or generated domain input in the producer's resolved graph would make the shared transport boundary depend on its first consumer. The isolated entry therefore checks source identity and refuses undeclared runtime paths, while package tests use only their selected metadata handoff (`goal:extraction:boundary`), (`fact:extraction:locked-closure`).
+
+**Decision (Package roles)** · `dec:extraction:roles` pn-cbor-serde owns byte encoding and validation; pn-cddl-serde owns notation; pn-document owns bounded evaluation and publication interfaces; pn-document-derive owns compile-time generated routes; pn-envelope owns stamped acceptance; pn-interchange owns the generic facade; pn-hash owns the 32-byte protocol and optional backend. Each consumer chooses its recipes, release policy and domain carriers (`rule:practice:transport-decisions`), (`dec:extraction:package-ownership`).
+
+**Decision (Source authority)** · `dec:extraction:authority` Package code retains its selected PEERNETWORK citations as imported authority locators. A citation establishes a source statement and does not adopt that statement as a local invariant. New local adoption requires the separate argument and decision of (`rule:practice:invariant-adoption`); this extraction coins none (`dec:extraction:record-bridge`).
+
+**Caveat (Static boundary evidence)** · `cav:extraction:static-evidence` A committed lock and manifest scan cannot prove every executed feature path or future source identity. The comparison guide therefore pairs static identity checks with target, feature, test-name and isolated-operation checks before a producer revision is offered to consumers (`cav:extraction:candidate-evidence`).

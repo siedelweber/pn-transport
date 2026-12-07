@@ -1,0 +1,2 @@
+# The selected transport packages have no source-domain secret-exposure methods.
+disallowed-methods = []
