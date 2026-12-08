@@ -8,7 +8,7 @@
 //! cut, so a present-but-mistyped known key fails rather than falling
 //! through to the wildcard. Nothing else moves: every content key S names
 //! keeps its type and its requiredness
-//! (´[PEERNETWORK-alg:xchg:companion]´).
+//! (´[PNTRANSPORT-alg:xchg:companion]´).
 //!
 //! # Why the rewrite is a tree rewrite
 //!

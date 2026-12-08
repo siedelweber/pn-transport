@@ -36,7 +36,7 @@ use crate::scalar::{bits_to_f64, reduce_f64};
 /// hostile input nests deeply enough overflows the stack on the walk the
 /// compiler generates; each of these instead walks an explicit worklist, and
 /// the call depth stays constant however deep the value nested
-/// (´[PEERNETWORK-impl:xchg:iterative-teardown]´).
+/// (´[PNTRANSPORT-impl:xchg:iterative-teardown]´).
 ///
 /// ```
 /// use pn_cbor_serde::Value;
@@ -392,7 +392,7 @@ fn clone_iter_with(root: &Value, after_walk: impl FnOnce(&mut Vec<Value>)) -> Va
         }
     }
     after_walk(&mut results);
-    // (´[PEERNETWORK-inv:xchg:value-copy]´) A completed iterative copy is one complete result equal to its source.
+    // (´[PNTRANSPORT-inv:xchg:value-copy]´) A completed iterative copy is one complete result equal to its source.
     debug_assert!(
         cloned_value_matches(root, &results),
         "inv:xchg:value-copy: the reconstructed root matches its source"
@@ -1111,7 +1111,7 @@ impl Map {
     #[doc(hidden)]
     #[must_use]
     pub fn from_sorted(entries: Vec<(Value, Value)>) -> Map {
-        // (´[PEERNETWORK-inv:xchg:canonical-by-construction]´) Decoded map entries arrive in canonical key order.
+        // (´[PNTRANSPORT-inv:xchg:canonical-by-construction]´) Decoded map entries arrive in canonical key order.
         debug_assert!(
             map_ordered(&entries),
             "inv:xchg:canonical-by-construction: decoded map keys retain canonical order"

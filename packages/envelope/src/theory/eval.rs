@@ -8,7 +8,7 @@ use crate::{ContentKey, Document};
 ///
 /// A negative outcome is a verdict and not an error — the document was
 /// exactly the kind of thing the judgment takes, and the answer is no
-/// (´[PEERNETWORK-crit:xchg:error-or-verdict]´).
+/// (´[PNTRANSPORT-crit:xchg:error-or-verdict]´).
 ///
 /// ```
 /// use pn_envelope::{satisfies_global, Content, Document, Envelope, NamespaceLabel, Version};
@@ -151,7 +151,7 @@ impl Mismatch {
     ///
     /// Normalized rather than quoted from the source, because a companion's
     /// wildcard was never written in any source
-    /// (´[PEERNETWORK-dec:xchg:public-printer]´).
+    /// (´[PNTRANSPORT-dec:xchg:public-printer]´).
     ///
     /// ```
     /// use pn_envelope::{satisfies, Content, ContentKey, Document, Envelope, NamespaceLabel, Satisfaction, Theory, Value, Version};
@@ -262,7 +262,7 @@ impl Mismatch {
 /// Total: a [`Theory`] exists only downstream of a successful
 /// [`Theory::parse`], which compiled every pattern and refused every
 /// operator the document evaluator does not evaluate, so there is nothing left for the
-/// judgment to fail *to compute* (´[PEERNETWORK-judg:xchg:satisfaction-total]´).
+/// judgment to fail *to compute* (´[PNTRANSPORT-judg:xchg:satisfaction-total]´).
 ///
 /// ```
 /// use pn_envelope::{

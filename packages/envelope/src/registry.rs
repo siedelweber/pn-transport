@@ -8,7 +8,7 @@
 //! representation is what carries that: a major line is a strictly
 //! increasing vector of held minors, so a minor missing below the ceiling
 //! was never assigned, and **its absence is knowledge, not ignorance**
-//! (´[PEERNETWORK-def:interchange:acceptance]´). Gaps are possible, and they are
+//! (´[PNTRANSPORT-def:interchange:acceptance]´). Gaps are possible, and they are
 //! permanent: assignment proceeds in increasing minor order, and a gap
 //! below an assigned minor is never filled.
 //!
@@ -103,7 +103,7 @@ impl MajorLine {
 ///
 /// Crate-internal, and the one lookup dispatch performs: it exists so that
 /// choosing an instrument costs one descent and no allocation
-/// (´[PEERNETWORK-alg:xchg:companion]´).
+/// (´[PNTRANSPORT-alg:xchg:companion]´).
 #[derive(Debug)]
 pub(crate) struct Holding<'r> {
     pub(crate) ceiling: u64,

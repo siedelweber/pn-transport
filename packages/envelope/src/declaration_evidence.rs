@@ -226,14 +226,14 @@ pub fn assert_envelope_evidence<C: Copy + Eq, O: Operation<C>>(
         Ok(_) => {}
         Err(EnvelopeEvidenceFailure::Structural(failure)) => assert_fixed_evidence(&Err(*failure)),
         Err(EnvelopeEvidenceFailure::RuleAssociation) => {
-            // (´[PEERNETWORK-inv:xchg:declaration-correspondence]´) An incomplete fixed binding cannot establish correspondence.
+            // (´[PNTRANSPORT-inv:xchg:declaration-correspondence]´) An incomplete fixed binding cannot establish correspondence.
             debug_assert!(
                 false,
                 "inv:xchg:declaration-correspondence: envelope binding incomplete: {result:?}"
             );
         }
         Err(_) => {
-            // (´[PEERNETWORK-inv:xchg:declared-envelope-pair]´) The held case, schema, and assignment must name one declared pair.
+            // (´[PNTRANSPORT-inv:xchg:declared-envelope-pair]´) The held case, schema, and assignment must name one declared pair.
             debug_assert!(
                 false,
                 "inv:xchg:declared-envelope-pair: fixed evidence incomplete: {result:?}"
@@ -246,7 +246,7 @@ pub fn assert_envelope_evidence<C: Copy + Eq, O: Operation<C>>(
 #[doc(hidden)]
 pub fn assert_envelope_membership(bytes: &[u8], limits: &InstanceLimits, cell: &EnvelopeEvidenceCell) {
     let Some(Ok(binding)) = cell.0.get() else {
-        // (´[PEERNETWORK-inv:xchg:document-description]´) Membership cannot be claimed before fixed evidence exists.
+        // (´[PNTRANSPORT-inv:xchg:document-description]´) Membership cannot be claimed before fixed evidence exists.
         debug_assert!(false, "inv:xchg:document-description: envelope evidence missing");
         return;
     };
@@ -262,7 +262,7 @@ pub fn assert_envelope_membership(bytes: &[u8], limits: &InstanceLimits, cell: &
             evaluation_allocation_calls = evaluation_usage.allocation_calls
         ),
         FixedMembership::Mismatch => {
-            // (´[PEERNETWORK-inv:xchg:document-description]´) A sealed envelope satisfies its held schema.
+            // (´[PNTRANSPORT-inv:xchg:document-description]´) A sealed envelope satisfies its held schema.
             debug_assert!(false, "inv:xchg:document-description: sealed envelope mismatch");
         }
         FixedMembership::Unable => tracing::event!(

@@ -15,7 +15,7 @@ use pn_hash::Hasher;
 /// A family's distinct complete-byte name role.
 ///
 /// A role bound under `NativeNameRole` is never a declared Doc's name role.
-/// The compiler does not enforce this, so review checks it whenever a declared Doc selects its name role, including a role defined in another crate (´[PEERNETWORK-sig:xchg:native-naming]´).
+/// The compiler does not enforce this, so review checks it whenever a declared Doc selects its name role, including a role defined in another crate (´[PNTRANSPORT-sig:xchg:native-naming]´).
 pub trait NameRole {}
 
 /// A fixed complete-byte naming recipe selected by a role.
@@ -41,7 +41,7 @@ pub trait NameRecipe {
 }
 
 /// A declared document role with one compiled recipe over its complete canonical bytes.
-/// (´[PEERNETWORK-sig:xchg:declared-naming]´)
+/// (´[PNTRANSPORT-sig:xchg:declared-naming]´)
 /// A name demand without the binding is refused by the type checker:
 /// ```compile_fail,E0599
 /// use pn_document::{NameCell, NameRole};

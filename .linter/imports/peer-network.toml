@@ -143,6 +143,7 @@ labels = [
   { label = "amend:decomposition:storage-representation", head = "Amendment (Storage representation staging)", kind = "amend", file = "adr/007-crate-decomposition.md" },
   { label = "amend:decomposition:storage-server-trust", head = "Amendment (Storage server trust)", kind = "amend", file = "adr/007-crate-decomposition.md" },
   { label = "amend:decomposition:title-marker-evidence", head = "Amendment (Released title and marker evidence)", kind = "amend", file = "adr/007-crate-decomposition.md" },
+  { label = "amend:decomposition:transport-source", head = "Amendment (Transport source selection)", kind = "amend", file = "adr/007-crate-decomposition.md" },
   { label = "amend:decomposition:wall-reference", head = "Amendment (Released wall and reference evidence)", kind = "amend", file = "adr/007-crate-decomposition.md" },
   { label = "amend:design:act-envelope-field-inventory", head = "Amendment (Act envelope field inventory)", kind = "amend", file = "docs/design/implementation.md" },
   { label = "amend:design:act-removal-facts", head = "Amendment (Act removal facts)", kind = "amend", file = "docs/design/implementation.md" },
@@ -302,7 +303,7 @@ labels = [
   { label = "amend:devperf:registry-join", head = "Amendment (Declared performance joins)", kind = "amend", file = "adr/021-development-performance.md" },
   { label = "amend:devperf:reproduction-build-receipt", head = "Amendment (Reproduction build receipt)", kind = "amend", file = "docs/design/implementation.md" },
   { label = "amend:devperf:runtime-attribution", head = "Amendment (Retired runtime cost attribution)", kind = "amend", file = "adr/021-development-performance.md" },
-  { label = "amend:devperf:support-evidence", head = "Amendment (Support and benchmark evidence)", kind = "amend", file = "adr/021-development-performance.md" },
+  { label = "amend:devperf:support-evidence", head = "Amendment (Support evidence)", kind = "amend", file = "adr/021-development-performance.md" },
   { label = "amend:foundation:verification-transition", head = "Amendment (Verification transition)", kind = "amend", file = "README.md" },
   { label = "amend:harness:act-profile-client", head = "Amendment (Shared client act profile)", kind = "amend", file = "adr/020-testing-harness.md" },
   { label = "amend:harness:actor-retry-proposal", head = "Amendment (Actor conflict recovery)", kind = "amend", file = "adr/020-testing-harness.md" },
@@ -317,7 +318,7 @@ labels = [
   { label = "amend:harness:foundation-closure", head = "Amendment (Foundation support evidence)", kind = "amend", file = "adr/020-testing-harness.md" },
   { label = "amend:harness:graph-partition", head = "Amendment (Graph partition tiers)", kind = "amend", file = "adr/020-testing-harness.md" },
   { label = "amend:harness:marker-settlement", head = "Amendment (Marker conformance)", kind = "amend", file = "adr/020-testing-harness.md" },
-  { label = "amend:harness:matrix-evidence", head = "Amendment (Matrix and remaining support)", kind = "amend", file = "adr/020-testing-harness.md" },
+  { label = "amend:harness:matrix-evidence", head = "Amendment (Matrix evidence)", kind = "amend", file = "adr/020-testing-harness.md" },
   { label = "amend:harness:numeric-slice", head = "Amendment (Numeric slice tiers)", kind = "amend", file = "adr/020-testing-harness.md" },
   { label = "amend:harness:observation-co-closure", head = "Amendment (Observation co-closure)", kind = "amend", file = "adr/020-testing-harness.md" },
   { label = "amend:harness:oracle-map-mock", head = "Amendment (Development-only oracle reading mock)", kind = "amend", file = "adr/020-testing-harness.md" },
@@ -796,7 +797,7 @@ labels = [
   { label = "conv:buildgraph:slice-one", head = "Convention (Slice 1: census and skeleton)", kind = "conv", file = "adr/024-build-graph.md" },
   { label = "conv:buildgraph:slice-three", head = "Convention (Slice 3: Cargo and measurements)", kind = "conv", file = "adr/024-build-graph.md" },
   { label = "conv:buildgraph:slice-two", head = "Convention (Slice 2: policy and documents)", kind = "conv", file = "adr/024-build-graph.md" },
-  { label = "conv:buildgraph:vendor", head = "Convention (Vendor exclusions)", kind = "conv", file = "adr/024-build-graph.md" },
+  { label = "conv:buildgraph:vendor", head = "Convention (External source accounting)", kind = "conv", file = "adr/024-build-graph.md" },
   { label = "conv:compatibility:experimental-assignment", head = "Convention (Pre-stable assignments)", kind = "conv", file = "adr/014-forward-only-development.md" },
   { label = "conv:compatibility:interchange", head = "Convention (Interchange assignment)", kind = "conv", file = "adr/014-forward-only-development.md" },
   { label = "conv:compatibility:stable", head = "Convention (Stable adoption)", kind = "conv", file = "adr/014-forward-only-development.md" },
@@ -1845,7 +1846,7 @@ labels = [
   { label = "rule:devnet:wire-repetition", head = "Rule (Repeated documents)", kind = "rule", file = "adr/019-development-network.md" },
   { label = "rule:devnet:wire-token", head = "Rule (Single-unit issuance)", kind = "rule", file = "adr/019-development-network.md" },
   { label = "rule:devnet:wire-value", head = "Rule (Exact wire value)", kind = "rule", file = "adr/019-development-network.md" },
-  { label = "rule:devperf:builds", head = "Rule (Build configuration)", kind = "rule", file = "adr/021-development-performance.md" },
+  { label = "rule:devperf:builds", head = "Rule (Build measurement)", kind = "rule", file = "adr/021-development-performance.md" },
   { label = "rule:devperf:comparison", head = "Rule (Contention and comparison)", kind = "rule", file = "adr/021-development-performance.md" },
   { label = "rule:devperf:measurement", head = "Rule (Measured context)", kind = "rule", file = "adr/021-development-performance.md" },
   { label = "rule:devperf:nonverdict", head = "Rule (Timing is never a verdict)", kind = "rule", file = "adr/021-development-performance.md" },
@@ -1854,6 +1855,7 @@ labels = [
   { label = "rule:foundation:assertion-labels", head = "Rule (Labelled debug assertions)", kind = "rule", file = "CONTRIBUTING.md" },
   { label = "rule:foundation:compiled-definitions", head = "Rule (Compiled definition consistency)", kind = "rule", file = "CONTRIBUTING.md" },
   { label = "rule:foundation:contributing-invariant-routes", head = "Rule (Invariant routes)", kind = "rule", file = "CONTRIBUTING.md" },
+  { label = "rule:foundation:documentation-verification", head = "Rule (Documentation verification)", kind = "rule", file = "CONTRIBUTING.md" },
   { label = "rule:foundation:editing", head = "Rule (Editing)", kind = "rule", file = "README.md" },
   { label = "rule:foundation:invariant-tests", head = "Rule (Invariant tests)", kind = "rule", file = "CONTRIBUTING.md" },
   { label = "rule:foundation:linter-release", head = "Rule (Linter release)", kind = "rule", file = "CONTRIBUTING.md" },
@@ -2434,7 +2436,7 @@ labels = [
 
 [source]
 owner = "PEERNETWORK"
-commit = "1ced8a616489696479928e12f27a699f1242186e"
+commit = "1bf4459a1c9134b6403ec3e8946df52eb087db86"
 
 [kinds]
 environments = [

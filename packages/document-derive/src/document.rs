@@ -1546,17 +1546,17 @@ fn emit_structural_publication(context: &EmitContext) -> TokenStream {
                 match #result {
                     ::core::result::Result::Ok(lease) => lease,
                     ::core::result::Result::Err(::pn_document::__private::PublicationWriteError::Reservation { present }) => {
-                        // (´[PEERNETWORK-inv:xchg:document-budget]´) Construction installed the reservation before escape.
+                        // (´[PNTRANSPORT-inv:xchg:document-budget]´) Construction installed the reservation before escape.
                         ::core::debug_assert!(::pn_document::__private::reservation_present(present), "inv:xchg:document-budget: reservation present");
                         ::core::unreachable!("a generated document has its pre-seal reservation on first demand in the declaring module's discipline");
                     },
                     ::core::result::Result::Err(::pn_document::__private::PublicationWriteError::Writer { succeeded }) => {
-                        // (´[PEERNETWORK-inv:xchg:document-budget]´) The admitted fixed wire and profile cannot refuse.
+                        // (´[PNTRANSPORT-inv:xchg:document-budget]´) The admitted fixed wire and profile cannot refuse.
                         ::core::debug_assert!(::pn_document::__private::writer_succeeded(succeeded), "inv:xchg:document-budget: writer succeeded");
                         ::core::unreachable!("the admitted generated writer has no refusing event or exhausted resource in the declaring module's discipline");
                     },
                     ::core::result::Result::Err(::pn_document::__private::PublicationWriteError::Extent { written, expected, length, frames, expected_frames }) => {
-                        // (´[PEERNETWORK-inv:xchg:document-budget]´) Exact derived extent and retained storage agree.
+                        // (´[PNTRANSPORT-inv:xchg:document-budget]´) Exact derived extent and retained storage agree.
                         ::core::debug_assert!(::pn_document::__private::complete_extent(written, expected, length, frames, expected_frames), "inv:xchg:document-budget: complete extent");
                         ::core::unreachable!("the generated writer's exact length and retained reservation agree in the declaring module's discipline");
                     },
@@ -2624,17 +2624,17 @@ fn emit_envelope_publication(context: &EnvelopeContext) -> TokenStream {
                 match #result {
                     ::core::result::Result::Ok(lease) => lease,
                     ::core::result::Result::Err(::pn_envelope::__private::PublicationWriteError::Reservation { present }) => {
-                        // (´[PEERNETWORK-inv:xchg:document-budget]´) Construction installed the reservation before escape.
+                        // (´[PNTRANSPORT-inv:xchg:document-budget]´) Construction installed the reservation before escape.
                         ::core::debug_assert!(::pn_envelope::__private::reservation_present(present), "inv:xchg:document-budget: reservation present");
                         ::core::unreachable!("the generated envelope has its pre-seal reservation on first demand in the declaring module's discipline");
                     },
                     ::core::result::Result::Err(::pn_envelope::__private::PublicationWriteError::Writer { succeeded }) => {
-                        // (´[PEERNETWORK-inv:xchg:document-budget]´) The admitted fixed wire and profile cannot refuse.
+                        // (´[PNTRANSPORT-inv:xchg:document-budget]´) The admitted fixed wire and profile cannot refuse.
                         ::core::debug_assert!(::pn_envelope::__private::writer_succeeded(succeeded), "inv:xchg:document-budget: writer succeeded");
                         ::core::unreachable!("the admitted generated envelope writer has no refusing event or exhausted resource in the declaring module's discipline");
                     },
                     ::core::result::Result::Err(::pn_envelope::__private::PublicationWriteError::Extent { written, expected, length, frames, expected_frames }) => {
-                        // (´[PEERNETWORK-inv:xchg:document-budget]´) Exact derived extent and retained storage agree.
+                        // (´[PNTRANSPORT-inv:xchg:document-budget]´) Exact derived extent and retained storage agree.
                         ::core::debug_assert!(::pn_envelope::__private::complete_extent(written, expected, length, frames, expected_frames), "inv:xchg:document-budget: complete extent");
                         ::core::unreachable!("the generated envelope writer's exact length and retained reservation agree in the declaring module's discipline");
                     },

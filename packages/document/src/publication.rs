@@ -61,7 +61,7 @@ impl<R: NativeNameRole> NativeBytes<R> {
     const SCRATCH_BYTES: usize = std::mem::size_of::<<R::Recipe as NameRecipe>::State>() + R::Recipe::AUXILIARY_BYTES;
 
     /// Retain the already selected complete native preimage and compute its name.
-    /// Native retention uses input, output, typed, scratch and validation-work ceilings; canonical allocation, depth and codec are unused (´[PEERNETWORK-rule:xchg:native-retention]´).
+    /// Native retention uses input, output, typed, scratch and validation-work ceilings; canonical allocation, depth and codec are unused (´[PNTRANSPORT-rule:xchg:native-retention]´).
     ///
     /// # Errors
     /// Returns Representation on arithmetic overflow, Limit on a supplied ceiling,
