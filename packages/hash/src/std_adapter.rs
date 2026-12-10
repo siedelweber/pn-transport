@@ -1,8 +1,15 @@
 use crate::Hasher;
+use core::fmt;
 
 /// Projects a mirror hasher's first eight result bytes to a standard hasher result.
 pub struct StdHasher<H> {
     inner: H,
+}
+
+impl<H> fmt::Debug for StdHasher<H> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("StdHasher")
+    }
 }
 
 impl<H> StdHasher<H> {
