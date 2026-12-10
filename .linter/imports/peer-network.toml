@@ -1005,7 +1005,7 @@ labels = [
   { label = "def:crypto:token-control-signing-binding", head = "Definition (Token-control signing binding)", kind = "def", file = "adr/023-cryptographic-base.md" },
   { label = "def:design:marker-carry-operands", head = "Definition (Carry operand associations)", kind = "def", file = "docs/design/implementation.md" },
   { label = "def:design:marker-carry-subject", head = "Definition (Frozen marker carry subject)", kind = "def", file = "docs/design/implementation.md" },
-  { label = "def:devnet:wire-burn", head = "Definition (Token document)", kind = "def", file = "adr/019-development-network.md" },
+  { label = "def:devnet:wire-burn", head = "Definition (Burn target document)", kind = "def", file = "adr/019-development-network.md" },
   { label = "def:devnet:wire-key", head = "Definition (Key value)", kind = "def", file = "adr/019-development-network.md" },
   { label = "def:devnet:wire-marker", head = "Definition (Marker value)", kind = "def", file = "adr/019-development-network.md" },
   { label = "def:foundation:specification", head = "Definition (Specification)", kind = "def", file = "README.md" },
@@ -1337,7 +1337,6 @@ labels = [
   { label = "open:design:proposal-carriage", head = "Open Question (Proposal carriage enablement)", kind = "open", file = "docs/design/implementation.md" },
   { label = "open:design:proposal-review", head = "Open Question (Proposal acceptance)", kind = "open", file = "docs/design/implementation.md" },
   { label = "open:design:publication-profile", head = "Open Question (Publication profile completion)", kind = "open", file = "docs/design/implementation.md" },
-  { label = "open:design:reference-registration-base", head = "Open Question (Reference Registration base join)", kind = "open", file = "docs/design/implementation.md" },
   { label = "open:design:reference-wall-route", head = "Open Question (Reference inverse-gain wall route)", kind = "open", file = "docs/design/implementation.md" },
   { label = "open:design:rejected-comparison-publication", head = "Open Question (Publication of a rejected comparison)", kind = "open", file = "docs/design/implementation.md" },
   { label = "open:design:replay-proof-fields", head = "Open Question (Replay field implementation and vectors)", kind = "open", file = "docs/design/implementation.md" },
@@ -1500,7 +1499,6 @@ labels = [
   { label = "rec:testing:deployment-replay-route", head = "Record (Deployment replay witness route)", kind = "rec", file = "adr/017-claim-based-testing.md" },
   { label = "rec:toolchain:decision", head = "Record (Toolchain and build profile)", kind = "rec", file = "adr/013-toolchain-and-build-profile.md" },
   { label = "rec:workload:act-history", head = "Record (Act history curve)", kind = "rec", file = "docs/design/workload-benchmarks.md" },
-  { label = "rec:workload:codec-bytes", head = "Record (Transport byte curve)", kind = "rec", file = "docs/design/workload-benchmarks.md" },
   { label = "rec:workload:counter-authority", head = "Record (Counter authority)", kind = "rec", file = "docs/design/workload-benchmarks.md" },
   { label = "rec:workload:marker-history", head = "Record (Marker history curve)", kind = "rec", file = "docs/design/workload-benchmarks.md" },
   { label = "rec:workload:paper-cost-comparisons", head = "Record (Component cost study)", kind = "rec", file = "docs/design/workload-benchmarks.md" },
@@ -1841,7 +1839,6 @@ labels = [
   { label = "rule:testing:site", head = "Rule (Test documentation)", kind = "rule", file = "adr/017-claim-based-testing.md" },
   { label = "rule:vendor:interchange", head = "Rule (Interchange package provenance)", kind = "rule", file = "README.md" },
   { label = "rule:vendor:pack", head = "Rule (Pack provenance)", kind = "rule", file = "README.md" },
-  { label = "rule:vendor:regexml", head = "Rule (Corrected regular-expression fork)", kind = "rule", file = "README.md" },
   { label = "rule:workload:scaling-procedures", head = "Rule (Scaling fixture procedures)", kind = "rule", file = "docs/design/workload-benchmarks.md" },
   { label = "rule:xchg:pre-v1-selection", head = "Rule (Initial release case selection)", kind = "rule", file = "adr/014-forward-only-development.md" },
   { label = "schema:api:faucet-request", head = "Schema (Faucet request document)", kind = "schema", file = "adr/018-public-api.md" },
@@ -2232,7 +2229,7 @@ labels = [
 
 [source]
 owner = "PEERNETWORK"
-commit = "a225bb52b61177163135a9ab92fec6d62e5c8224"
+commit = "aff45bc59f5f0577e13e3ae1afca38ed7ab673b0"
 
 [kinds]
 environments = [

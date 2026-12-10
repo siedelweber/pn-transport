@@ -2,11 +2,11 @@
 
 **Goal (A shared document transport)** · `goal:practice:shared-transport` Peer Network Transport (pn-transport) provides libraries for writing, reading and carrying documents without deciding what they mean to an application. It gives programs a shared account of bytes, schemas, envelopes and bounded work while consumer domain rules stay with their owners (`prin:practice:domain-boundary`), (`dec:extraction:package-ownership`).
 
-**Fact (Present state)** · `fact:practice:present-state` This repository holds the seven crates in (`tab:practice:transport-crates`), their selected implementation, direct documents and isolated gate. Their import provenance is peer-network-rs at the commit in (`fact:extraction:source-tree`); the library records and adopted invariants are indexed in (`guide:extraction:library-records`), while consumer records remain source-owned. GraphQL over CBOR has no transport crate: its engine and control carriers sit in the consumer's node package, while generic CBOR message entries remain in pn-interchange. A consumer's published pin invokes (`rule:practice:consumer-notice`).
+**Fact (Present state)** · `fact:practice:present-state` This repository holds the seven built crates in (`tab:practice:transport-crates`), their selected implementation, direct documents and isolated gate. Their import provenance is peer-network-rs at the commit in (`fact:extraction:source-tree`); the library records and adopted invariants are indexed in (`guide:extraction:library-records`), while consumer records remain source-owned. An eighth crate, pn-graphql-cbor, is specified but has no implementation or Cargo member yet. Its bounded parser, optional engine re-export and later adapters remain unbuilt; the consumer node still owns GraphQL execution and its control carriers, while generic CBOR message entries remain in pn-interchange. A consumer's published pin invokes (`rule:practice:consumer-notice`).
 
 ## The boundary · `sec:practice:boundary`
 
-**Explanation (What travels)** · `expl:practice:transport-scope` The seven crates cover CBOR, a compact binary format for values, with one canonical document spelling; CDDL, a language describing CBOR values, with parsing, printing and name resolution; bounded CDDL checks; and build-host attributes prepared during compilation. Envelopes identify assigned schemas and versions; a registry accepts their assignments; interchange adds the canonical encoding route and tested schema and registry claims. pn-hash supplies a 32-byte hashing protocol. GraphQL queries and answers over CBOR and consumer view types stay with their consumer (`[PEERNETWORK-dec:decomposition:document-crates]`), (`[PEERNETWORK-amend:interchange:api-messages]`).
+**Explanation (What travels)** · `expl:practice:transport-scope` The seven crates cover CBOR, a compact binary format for values, with one canonical document spelling; CDDL, a language describing CBOR values, with parsing, printing and name resolution; bounded CDDL checks; and build-host attributes prepared during compilation. Envelopes identify assigned schemas and versions; a registry accepts their assignments; interchange adds the canonical encoding route and tested schema and registry claims. pn-hash supplies a 32-byte hashing protocol. The specified pn-graphql-cbor library will share domain-neutral GraphQL parsing, bounds and request forms over CBOR; consumers retain schema content, views, resolver semantics, domain errors and edition content. Data structure and encoding, parsing and validation, bounds and counting, costs, execution and request/response forms can be transport work when they meet (`crit:graphql:shared-form`); HTTP, hyper, tower, listeners, connections, service and lifecycle belong to consumers (`def:graphql:meaning-forms-wire`), (`dec:graphql:library-direction`), (`[PEERNETWORK-dec:decomposition:document-crates]`). No parser or engine route is built by this document.
 
 **Principle (Domain facts stay with consumers)** · `prin:practice:domain-boundary` Transport decides from syntax, bytes, declared schemas and resource allowances. A decision needing a consumer's token, account, chain or other domain fact belongs with that consumer. This makes encoding and refusals reviewable at their boundary (`arg:practice:local-reasoning`).
 
@@ -14,7 +14,7 @@
 
 ## Transport crates · `sec:practice:crates`
 
-**Decision (The crate split)** · `dec:practice:crate-plan` The split in (`tab:practice:transport-crates`) follows the source's transport packages and document layers (`[PEERNETWORK-dec:decomposition:document-crates]`), while GraphQL naming remains the owner's open choice (`open:practice:graphql-name`).
+**Decision (The crate split)** · `dec:practice:crate-plan` The split in (`tab:practice:transport-crates`) follows the source's transport packages and document layers (`[PEERNETWORK-dec:decomposition:document-crates]`), and adds the specified pn-graphql-cbor boundary under (`dec:graphql:library-direction`), (`dec:practice:graphql-name`).
 
 **Table (Transport crates and adjacent work)** · `tab:practice:transport-crates`
 
@@ -27,7 +27,7 @@
 |pn-envelope|Assigned theories, envelopes and registry acceptance|
 |pn-interchange|Interchange facade, tested schema and registry claims, and canonical encoding route|
 |pn-hash|32-byte hash protocol and optional hashers|
-|Name open|GraphQL queries and answers over CBOR, excluding consumer view types|
+|pn-graphql-cbor (specified)|Bounded GraphQL parsing and optional engine re-export; no implementation or Cargo member yet|
 
 **Fact (Hasher selection)** · `fact:practice:hash-selection` This repository owns the 32-byte Hash and Hasher protocol and an optional BLAKE3 backend. Each consumer declares its own name recipe and selects a conforming hasher; the Peer Network selects BLAKE3 for its declared roles (`sig:xchg:hash-pair-api`), (`[PEERNETWORK-rule:identity:platform-hash]`), (`dec:practice:hash-selection-point`).
 
@@ -35,7 +35,7 @@
 
 **Decision (API control carrier placement)** · `dec:practice:api-carriers` The Peer Network's closed control schema, register and publishers live in its node package; pn-interchange carries only generic transport entries (`prin:practice:domain-boundary`), (`dec:xchg:crate-layout`).
 
-**Open Question (GraphQL crate name)** · `open:practice:graphql-name` The project's owner chooses the GraphQL-over-CBOR crate name with its interface design; naming waits for that design (`expl:practice:transport-scope`).
+**Decision (GraphQL crate name)** · `dec:practice:graphql-name` Name the specified domain-neutral GraphQL-over-CBOR library pn-graphql-cbor. The name describes query forms over CBOR without assigning consumer views or HTTP service to transport (`dec:graphql:library-direction`), (`expl:practice:transport-scope`).
 
 ## Consumers and changes · `sec:practice:consumers`
 
