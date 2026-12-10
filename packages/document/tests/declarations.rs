@@ -410,6 +410,9 @@ fn codec_budget_before_seal() {
     let word = [7; 32];
     let baseline = ExampleDoc::try_new(ExampleCase::Base, 42, String::from("hi"), word, limits()).expect("baseline");
     let exact = baseline.bytes().as_ref().len();
+    // Three fields take seven item visits; each of the two compared one-byte
+    // keys costs its encoded byte plus one, for four comparison units total.
+    let required_work = exact + 7 + 4;
     let cases = [
         (
             "bytes",
@@ -442,7 +445,7 @@ fn codec_budget_before_seal() {
         (
             "work",
             pn_cbor_serde::Limits {
-                work: exact + 6,
+                work: required_work - 1,
                 ..limits().codec
             },
         ),
@@ -485,7 +488,7 @@ fn codec_budget_before_seal() {
         items: 7,
         depth: 2,
         scratch: 1,
-        work: exact + 7,
+        work: required_work,
     };
     let admitted =
         ExampleDoc::try_new(ExampleCase::Base, 42, String::from("hi"), word, exact_allowance).expect("exact codec allowance");

@@ -208,6 +208,12 @@ impl<'a, 's> Encoder<'a, 's> {
         let end = self.output.written;
         if self.profile.mode() == Mode::Canonical {
             if let Some((from, to)) = self.frames[index].prior {
+                // The encoded key's length plus one matches the sink's comparison charge.
+                let work = end
+                    .checked_sub(start)
+                    .and_then(crate::canonical_key_comparison_work)
+                    .ok_or_else(|| self.account.fail(ErrorKind::Overflow, None))?;
+                self.account.count(work, None)?;
                 match self.output.bytes[from..to].cmp(&self.output.bytes[start..end]) {
                     std::cmp::Ordering::Less => {}
                     std::cmp::Ordering::Equal => return Err(self.account.fail(ErrorKind::DuplicateKey, None)),

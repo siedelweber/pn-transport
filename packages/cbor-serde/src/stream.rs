@@ -364,7 +364,7 @@ impl<S: ByteSink> StreamEncoder<'_, S> {
         if length > width {
             return self.codec(ErrorKind::Scratch);
         }
-        let Some(comparison_work) = length.checked_add(1) else {
+        let Some(comparison_work) = crate::canonical_key_comparison_work(length) else {
             return self.codec(ErrorKind::Overflow);
         };
         let result = self.account.count(comparison_work, None);

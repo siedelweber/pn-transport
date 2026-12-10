@@ -40,7 +40,7 @@ pub use de::{from_profiled_slice, from_seed, from_slice};
 pub use frame::Frame;
 #[cfg(feature = "serde")]
 #[doc(hidden)]
-pub use profile::{ChildProfile, Key, Layout, Member, Variant};
+pub use profile::{ChildProfile, Key, Layout, Member, Variant, canonical_key_comparison_work};
 #[cfg(feature = "serde")]
 pub use profile::{CodecProfile, Error, ErrorKind, Limits, Mode, NonePolicy, Profile, Repr};
 #[cfg(feature = "serde")]

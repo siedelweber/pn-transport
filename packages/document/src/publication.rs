@@ -248,6 +248,17 @@ fn checked_add(a: usize, b: usize) -> Result<usize, ResourceFailure> {
     a.checked_add(b).ok_or(ResourceFailure::Representation)
 }
 
+fn key_comparison_work(encoded_key_len: usize) -> Result<usize, ResourceFailure> {
+    pn_cbor_serde::canonical_key_comparison_work(encoded_key_len).ok_or(ResourceFailure::Representation)
+}
+
+fn envelope_key_comparison_work() -> Result<usize, ResourceFailure> {
+    // The slice writer compares keys one and two with their predecessors.
+    key_comparison_work(head_width(1))?
+        .checked_mul(2)
+        .ok_or(ResourceFailure::Representation)
+}
+
 fn reserve_retained_bytes(bytes: &[u8], ledger: &mut AllocationLedger) -> Result<Vec<u8>, ResourceFailure> {
     ledger.admit_shared(SHARED_OWNER_SIZE)?;
     let mut retained = Vec::new();
@@ -347,7 +358,10 @@ impl PublicationPlan {
             .unwrap_or_else(|| unreachable!("the held contribution slice bounds its map head and child count"));
         let frames = 1;
         let depth = 2;
-        let work = checked_add(output, items)?;
+        let comparisons = fields.iter().skip(1).try_fold(0, |total, field| {
+            checked_add(total, key_comparison_work(head_width(field.key))?)
+        })?;
+        let work = checked_add(checked_add(output, items)?, comparisons)?;
         let typed_with_owner = checked_add(typed, SHARED_OWNER_SIZE)?;
         if output > limits.output_bytes
             || output > limits.codec.bytes
@@ -408,7 +422,7 @@ impl PublicationPlan {
         let items = checked_add(10, body.len())?;
         let frames = 2;
         let depth = 3;
-        let work = checked_add(output, items)?;
+        let work = checked_add(checked_add(output, items)?, envelope_key_comparison_work()?)?;
         let typed_with_owner = checked_add(typed, SHARED_OWNER_SIZE)?;
         if output > limits.output_bytes
             || output > limits.codec.bytes
@@ -472,7 +486,7 @@ impl PublicationPlan {
         let items = checked_add(10, rows.checked_mul(3).ok_or(ResourceFailure::Representation)?)?;
         let frames = 3;
         let depth = if rows == 0 { 3 } else { 4 };
-        let work = checked_add(output, items)?;
+        let work = checked_add(checked_add(output, items)?, envelope_key_comparison_work()?)?;
         let typed_with_owner = checked_add(typed, SHARED_OWNER_SIZE)?;
         if output > limits.output_bytes
             || output > limits.codec.bytes
@@ -538,7 +552,12 @@ impl PublicationPlan {
         let items = checked_add(10, cells)?;
         let frames = 2;
         let depth = 3;
-        let work = checked_add(output, items)?;
+        let body_comparisons = entries
+            .saturating_sub(1)
+            .checked_mul(key_comparison_work(key)?)
+            .ok_or(ResourceFailure::Representation)?;
+        let comparisons = checked_add(envelope_key_comparison_work()?, body_comparisons)?;
+        let work = checked_add(checked_add(output, items)?, comparisons)?;
         let typed_with_owner = checked_add(typed, SHARED_OWNER_SIZE)?;
         let frame_bytes = std::mem::size_of::<Frame>()
             .checked_mul(frames)
@@ -601,7 +620,7 @@ impl PublicationPlan {
         let items = checked_add(10, count)?;
         let frames = 2;
         let depth = 3;
-        let work = checked_add(output, items)?;
+        let work = checked_add(checked_add(output, items)?, envelope_key_comparison_work()?)?;
         let frame_bytes = std::mem::size_of::<Frame>()
             .checked_mul(frames)
             .ok_or(ResourceFailure::Representation)?;
@@ -1202,7 +1221,8 @@ mod tests {
             assert_eq!(plan.items, 10 + 2 * entries);
             assert_eq!(plan.frames, 2);
             assert_eq!(plan.depth, 3);
-            assert_eq!(plan.work, output + 10 + 2 * entries);
+            // Two one-byte root keys and every body key after the first are compared.
+            assert_eq!(plan.work, output + 10 + 2 * entries + 4 + 35 * entries.saturating_sub(1));
         }
         for result in [
             PublicationPlan::derive_envelope_byte_map::<32, 32>(usize::MAX, [0, 0, 0], 1, 0, &limits),
@@ -1247,7 +1267,7 @@ mod tests {
             assert_eq!(plan.output(), output);
             assert_eq!(
                 (plan.items, plan.frames, plan.depth, plan.work),
-                (10 + count, 2, 3, output + 10 + count)
+                (10 + count, 2, 3, output + 10 + count + 4)
             );
             let mut short = limits;
             short.output_bytes = output - 1;

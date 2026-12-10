@@ -15,7 +15,6 @@ use std::alloc::Layout;
 use std::sync::Arc;
 
 const PROFILE_WALK_WORK: usize = 8;
-const ROOT_KEY_WORK: usize = 6;
 
 type NameState<R> = <<R as DeclaredNameRole>::Recipe as NameRecipe>::State;
 type SnapshotOf<S> = <<S as SealStore>::Transaction as SealTransaction>::Snapshot;
@@ -254,7 +253,10 @@ fn plan<const N: usize, B: StoredBinding>(count: usize, buffer: usize, limits: &
         checked_mul(count, checked_add(N, 1)?)?,
         checked_mul(count.saturating_sub(1), checked_add(N, 1)?)?,
     )?;
-    let codec_work = checked_add(checked_add(extent, items)?, checked_add(PROFILE_WALK_WORK, ROOT_KEY_WORK)?)?;
+    // The stream sink charges all three one-byte root keys during its entry walk.
+    let root_key_work = pn_cbor_serde::canonical_key_comparison_work(1).ok_or(ResourceFailure::Representation)?;
+    let root_key_work = checked_mul(3, root_key_work)?;
+    let codec_work = checked_add(checked_add(extent, items)?, checked_add(PROFILE_WALK_WORK, root_key_work)?)?;
     let hash_one = checked_add(
         checked_mul(extent, <B::Role as DeclaredNameRole>::Recipe::WORK_PER_BYTE)?,
         <B::Role as DeclaredNameRole>::Recipe::FIXED_WORK,

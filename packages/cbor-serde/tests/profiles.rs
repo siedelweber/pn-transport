@@ -1,7 +1,7 @@
 #![cfg(feature = "serde")]
 
 use pn_cbor_serde::serde::de::{self, MapAccess, SeqAccess, Visitor};
-use pn_cbor_serde::serde::ser::SerializeStruct;
+use pn_cbor_serde::serde::ser::{SerializeMap, SerializeStruct};
 use pn_cbor_serde::serde::{Deserialize, Serialize};
 use pn_cbor_serde::{
     CodecProfile, DecodeError, ErrorKind, Frame, Key, Layout, Limits, Member, Mode, NonePolicy, Profile, Ref, Repr,
@@ -17,6 +17,225 @@ fn limits() -> Limits {
         depth: 8,
         scratch: 1024,
         work: 512,
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct KeyPair<'a> {
+    first: &'a str,
+    second: &'a str,
+}
+
+impl Serialize for KeyPair<'_> {
+    fn serialize<S: pn_cbor_serde::serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(Some(2))?;
+        map.serialize_entry(self.first, &7u8)?;
+        map.serialize_entry(self.second, &8u8)?;
+        map.end()
+    }
+}
+
+impl<'de> Deserialize<'de> for KeyPair<'de> {
+    fn deserialize<D: de::Deserializer<'de>>(decoder: D) -> Result<Self, D::Error> {
+        struct PairVisitor;
+        impl<'de> Visitor<'de> for PairVisitor {
+            type Value = KeyPair<'de>;
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("a two-entry map")
+            }
+            fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+                let (first, _): (&'de str, u8) = map.next_entry()?.ok_or_else(|| de::Error::custom("missing first"))?;
+                let (second, _): (&'de str, u8) = map.next_entry()?.ok_or_else(|| de::Error::custom("missing second"))?;
+                Ok(KeyPair { first, second })
+            }
+        }
+        decoder.deserialize_map(PairVisitor)
+    }
+}
+
+#[derive(Debug)]
+struct EarlyOrder;
+
+impl<'de> Deserialize<'de> for EarlyOrder {
+    fn deserialize<D: de::Deserializer<'de>>(decoder: D) -> Result<Self, D::Error> {
+        struct EarlyVisitor;
+        impl<'de> Visitor<'de> for EarlyVisitor {
+            type Value = EarlyOrder;
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("a declared two-member map")
+            }
+            fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+                while map.next_key::<&str>()?.is_some() {
+                    let _: u8 = map.next_value()?;
+                }
+                Ok(EarlyOrder)
+            }
+        }
+        decoder.deserialize_struct("EarlyOrder", &["b", "a"], EarlyVisitor)
+    }
+}
+
+/// Each adjacent canonical key comparison spends the current encoded key's
+/// length plus one before it can classify order or duplicate membership.
+/// ´test:integration:canonical-key-comparison-work´
+#[test]
+fn canonical_key_comparison_work() {
+    let canonical = Profile::new(Mode::Canonical, Repr::Map, NonePolicy::Explicit);
+    let cases = [
+        ("ordered", "a", "b", None),
+        ("duplicate", "a", "a", Some(ErrorKind::DuplicateKey)),
+        ("descending", "b", "a", Some(ErrorKind::Canonical)),
+        ("common prefix", "aaaaaaaaaaaaaaa", "aaaaaaaaaaaaaab", None),
+        (
+            "common prefix descending",
+            "aaaaaaaaaaaaaab",
+            "aaaaaaaaaaaaaaa",
+            Some(ErrorKind::Canonical),
+        ),
+    ];
+    for (name, first, second, refusal) in cases {
+        // Every fixture key has a one-byte text head. A map head, each scalar
+        // value, and each key head cost one item and one emitted/read head;
+        // reading a text key also inspects its payload. The comparison adds
+        // the second key's encoded length plus one, independently of the
+        // bridge's accumulated counter.
+        let before_comparison = 2 + (2 + first.len()) + 2 + (2 + second.len());
+        let comparison = (1 + second.len()) + 1;
+        let required_at_key = before_comparison + comparison;
+        let required_complete = required_at_key + if refusal.is_some() { 0 } else { 2 };
+        let second_offset = 1 + (1 + first.len()) + 1;
+        let value = KeyPair { first, second };
+        let mut input = [0u8; 64];
+        input[0] = 0xa2;
+        let mut cursor = 1;
+        for (key, element) in [(first, 7u8), (second, 8u8)] {
+            input[cursor] = 0x60 | u8::try_from(key.len()).expect("short text key");
+            cursor += 1;
+            input[cursor..cursor + key.len()].copy_from_slice(key.as_bytes());
+            cursor += key.len();
+            input[cursor] = element;
+            cursor += 1;
+        }
+        assert_eq!(
+            input[second_offset],
+            0x60 | u8::try_from(second.len()).expect("short text key")
+        );
+        let mut frames = [Frame::empty(); 16];
+        let mut allowance = limits();
+        allowance.work = required_at_key - 1;
+        let error = from_slice::<KeyPair<'_>>(&input[..cursor], &canonical, &mut frames, allowance)
+            .expect_err("comparison work must be admitted before order");
+        assert_eq!(
+            (error.kind(), error.offset()),
+            (ErrorKind::Limit, Some(second_offset)),
+            "read {name}"
+        );
+        assert!(error.decode_cause().is_none(), "read {name} must reach comparison");
+        let mut output = [0xaau8; 64];
+        let error = to_slice(&value, &canonical, &mut output, &mut frames, allowance)
+            .expect_err("writer comparison work must be admitted before order");
+        assert_eq!((error.kind(), error.offset()), (ErrorKind::Limit, None), "write {name}");
+        if refusal.is_none() {
+            // The final value must consume the last unit after the comparison.
+            allowance.work = required_complete - 1;
+            assert_eq!(
+                from_slice::<KeyPair<'_>>(&input[..cursor], &canonical, &mut frames, allowance)
+                    .expect_err("ordered read needs its complete work")
+                    .kind(),
+                ErrorKind::Limit,
+                "read {name}"
+            );
+            assert_eq!(
+                to_slice(&value, &canonical, &mut output, &mut frames, allowance)
+                    .expect_err("ordered writer needs its complete work")
+                    .kind(),
+                ErrorKind::Limit,
+                "write {name}"
+            );
+        }
+        allowance.work = required_complete;
+        let read = from_slice::<KeyPair<'_>>(&input[..cursor], &canonical, &mut frames, allowance);
+        let written = to_slice(&value, &canonical, &mut output, &mut frames, allowance);
+        if let Some(kind) = refusal {
+            let error = read.expect_err("read order refusal");
+            assert_eq!((error.kind(), error.offset()), (kind, Some(second_offset)), "read {name}");
+            let error = written.expect_err("write order refusal");
+            assert_eq!((error.kind(), error.offset()), (kind, None), "write {name}");
+        } else {
+            assert_eq!(read.expect("ordered read"), value, "read {name}");
+            let used = written.expect("ordered write");
+            assert_eq!(&output[..used], &input[..cursor], "write {name}");
+        }
+    }
+}
+
+/// General semantic equality keeps its existing charge without a canonical debit.
+/// ´test:integration:general-key-comparison-work´
+#[test]
+fn general_key_comparison_work() {
+    // General mode re-reads both one-byte text heads and both payloads for
+    // semantic equality. It pays those four units, not a canonical debit.
+    let general = Profile::new(Mode::General, Repr::Map, NonePolicy::Explicit);
+    let value = KeyPair { first: "a", second: "b" };
+    let input = [0xa2, 0x61, b'a', 0x07, 0x61, b'b', 0x08];
+    let general_work = 2 + (2 + 1) + 2 + (2 + 1) + (2 + 1 + 1) + 2;
+    let mut allowance = limits();
+    allowance.work = general_work;
+    let mut frames = [Frame::empty(); 16];
+    assert_eq!(
+        from_slice::<KeyPair<'_>>(&input, &general, &mut frames, allowance).expect("general read"),
+        value
+    );
+    let mut output = [0u8; 16];
+    let used = to_slice(&value, &general, &mut output, &mut frames, allowance).expect("general write");
+    assert_eq!(&output[..used], &input);
+    allowance.work = general_work - 1;
+    assert_eq!(
+        from_slice::<KeyPair<'_>>(&input, &general, &mut frames, allowance)
+            .expect_err("general exact work")
+            .kind(),
+        ErrorKind::Limit
+    );
+    assert_eq!(
+        to_slice(&value, &general, &mut output, &mut frames, allowance)
+            .expect_err("general writer exact work")
+            .kind(),
+        ErrorKind::Limit
+    );
+}
+
+/// A declared member's early duplicate or descending branch charges before comparison.
+/// ´test:integration:declared-early-key-comparison-work´
+#[test]
+fn declared_early_key_comparison_work() {
+    static EARLY_LAYOUT: Layout = Layout::Struct(&[
+        Member::new("b", Key::Unsigned(1), child_option_u8),
+        Member::new("a", Key::Unsigned(2), child_u8),
+    ]);
+    let early = Profile::declared(Mode::Canonical, Repr::Map, NonePolicy::Omit, &EARLY_LAYOUT).expect("valid layout");
+    let mut frames = [Frame::empty(); 16];
+    for (name, input, searches, kind) in [
+        (
+            "declared duplicate",
+            [0xa2, 0x02, 0x09, 0x02, 0x08],
+            4,
+            ErrorKind::DuplicateKey,
+        ),
+        ("declared descending", [0xa2, 0x02, 0x09, 0x01, 0x08], 3, ErrorKind::Canonical),
+    ] {
+        // Two declared names, the map and two key heads, one value, the
+        // optional-member gap, and the stated member-search visits precede
+        // the early comparison. Its one-byte key costs two more units.
+        let before_comparison = 2 + 2 + 2 + searches + 1 + 2 + 2;
+        let required = before_comparison + 2;
+        let mut allowance = limits();
+        allowance.work = required - 1;
+        let error = from_slice::<EarlyOrder>(&input, &early, &mut frames, allowance).expect_err("early comparison work");
+        assert_eq!((error.kind(), error.offset()), (ErrorKind::Limit, Some(3)), "{name}");
+        assert!(error.decode_cause().is_none(), "{name} must reach early comparison");
+        allowance.work = required;
+        let error = from_slice::<EarlyOrder>(&input, &early, &mut frames, allowance).expect_err("early key order");
+        assert_eq!((error.kind(), error.offset()), (kind, Some(3)), "{name}");
     }
 }
 

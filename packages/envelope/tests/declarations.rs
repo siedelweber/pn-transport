@@ -2765,7 +2765,7 @@ fn byte_map_independent_resource_boundaries() {
         ("output", envelope, envelope - 1),
         ("codec_bytes", envelope, envelope - 1),
         ("items", 12, 11),
-        ("work", 110, 109),
+        ("work", 114, 113),
         ("depth", 3, 2),
         ("codec_depth", 3, 2),
         ("frames", 2, 1),
@@ -2798,6 +2798,22 @@ fn byte_map_independent_resource_boundaries() {
             "{field} short"
         );
     }
+    // Two entries emit 166 bytes and visit 14 items. The root's second and
+    // third keys cost four units; the second 32-byte body key has a two-byte
+    // head and costs 34 + 1 = 35 more comparison units.
+    let two_entries = byte_map_entries(2);
+    let two = ByteMapDoc::try_new(ExampleCase::Base, two_entries.clone(), full).expect("two map entries");
+    assert_eq!(two.bytes().as_ref().len(), 166);
+    let mut at = full;
+    at.codec.work = 219;
+    let exact = ByteMapDoc::try_new(ExampleCase::Base, two_entries.clone(), at).expect("two-entry exact work");
+    assert_eq!(exact.bytes().as_ref(), two.bytes().as_ref());
+    let mut below = full;
+    below.codec.work = 218;
+    assert!(matches!(
+        ByteMapDoc::try_new(ExampleCase::Base, two_entries, below),
+        Err(pn_envelope::DeclaredConstructError::Resource(ResourceFailure::Limit))
+    ));
     for (field, exact, short) in [
         ("input", envelope, envelope - 1),
         ("output", envelope, envelope - 1),
@@ -3218,7 +3234,7 @@ fn rows_published_boundaries_at_24() {
         ("output", 1683, 1682),
         ("codec_bytes", 1683, 1682),
         ("items", 82, 81),
-        ("work", 1765, 1764),
+        ("work", 1769, 1768),
         ("depth", 4, 3),
         ("codec_depth", 4, 3),
     ] {

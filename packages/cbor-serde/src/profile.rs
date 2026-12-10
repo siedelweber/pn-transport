@@ -449,7 +449,20 @@ pub struct Limits {
     /// declaration validation, member and variant searches in each pass;
     /// in the sink, the entry walk charges one per visited layout and each
     /// map key also charges its encoded length plus one for canonical comparison.
+    /// The slice reader and writer likewise charge the current encoded key's
+    /// length plus one before every adjacent canonical map-key comparison.
     pub work: usize,
+}
+
+/// Work charged for comparing one encoded canonical map key with its predecessor.
+///
+/// A writer that reserves work before publication uses this same formula as the
+/// canonical sink and slice bridges. The first map key has no predecessor in a
+/// slice bridge; the sink also charges it during its entry walk.
+#[doc(hidden)]
+#[must_use]
+pub const fn canonical_key_comparison_work(encoded_key_len: usize) -> Option<usize> {
+    encoded_key_len.checked_add(1)
 }
 
 /// The reason a slice bridge call refused.

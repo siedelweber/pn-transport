@@ -649,6 +649,12 @@ impl<'de> MapAccess<'de> for Access<'_, 'de, '_> {
                 if member < self.logical {
                     let end = self.decoder.position;
                     if let Some((from, to)) = self.decoder.frames[self.index].prior {
+                        // The encoded key's length plus one matches the sink's comparison charge.
+                        let work = end
+                            .checked_sub(start)
+                            .and_then(crate::canonical_key_comparison_work)
+                            .ok_or_else(|| self.decoder.fail(ErrorKind::Overflow))?;
+                        self.decoder.account.count(work, Some(start))?;
                         let cause = if self.decoder.input[from..to] == self.decoder.input[start..end] {
                             crate::DecodeError::DuplicateMapKey { offset: start }
                         } else {
@@ -674,6 +680,12 @@ impl<'de> MapAccess<'de> for Access<'_, 'de, '_> {
         let end = self.decoder.position;
         if self.decoder.profile.mode() == Mode::Canonical {
             if let Some((from, to)) = self.decoder.frames[self.index].prior {
+                // The encoded key's length plus one matches the sink's comparison charge.
+                let work = end
+                    .checked_sub(start)
+                    .and_then(crate::canonical_key_comparison_work)
+                    .ok_or_else(|| self.decoder.fail(ErrorKind::Overflow))?;
+                self.decoder.account.count(work, Some(start))?;
                 let cause = match self.decoder.input[from..to].cmp(&self.decoder.input[start..end]) {
                     std::cmp::Ordering::Less => None,
                     std::cmp::Ordering::Equal => Some(crate::DecodeError::DuplicateMapKey { offset: start }),
