@@ -1,5 +1,6 @@
 """Check transport feature declarations and development-only support edges."""
 
+import copy
 import json
 from pathlib import Path
 import sys
@@ -13,7 +14,7 @@ FEATURE_CLASSES = {
     "pn-envelope": {"default": "production", "derive": "production", "naming": "production"},
     "pn-interchange": {},
     "pn-hash": {"default": "production", "blake3": "production", "std-adapter": "production"},
-    "pn-graphql-cbor": {},
+    "pn-graphql-cbor": {"default": "production", "engine": "production"},
 }
 EXTERNAL_SUPPORT = {
     "cli-common": {"debug-observation": "production", "observation-test-hook": "development-only"},
@@ -44,7 +45,8 @@ def validate(metadata):
     local = {package["name"]: package for package in metadata["packages"] if package["id"] in members}
     if set(local) != set(FEATURE_CLASSES):
         fail("transport package inventory differs")
-    if {"async-graphql", "async-graphql-derive"} & {package["name"] for package in metadata["packages"]}:
+    resolved_ids = {node["id"] for node in metadata["resolve"]["nodes"]}
+    if {"async-graphql", "async-graphql-derive"} & {package["name"] for package in metadata["packages"] if package["id"] in resolved_ids}:
         fail("GraphQL parser-only selection resolves engine or derive")
     support = {package["name"]: package for package in metadata["packages"] if package["name"] in EXTERNAL_SUPPORT}
     if set(support) != set(EXTERNAL_SUPPORT):
@@ -82,9 +84,27 @@ def validate(metadata):
                 fail(f"{package['name']}: normal/build {target} development feature {sorted(forbidden)}")
 
 
+def probe_parser_only(metadata):
+    for name in ("async-graphql", "async-graphql-derive"):
+        altered = copy.deepcopy(metadata)
+        identity = f"feature-off-probe-{name}"
+        altered["packages"].append({"id": identity, "name": name, "dependencies": []})
+        altered["resolve"]["nodes"].append({"id": identity, "deps": []})
+        try:
+            validate(altered)
+        except ValueError as error:
+            if str(error) != "GraphQL parser-only selection resolves engine or derive":
+                fail(f"GraphQL feature-off probe reached another refusal: {error}")
+            print(f"FEATURE-PROBE={name} REFUSED={error}")
+        else:
+            fail(f"GraphQL feature-off probe admitted {name}")
+
+
 def main():
     try:
-        validate(json.loads(Path(sys.argv[1]).read_text()))
+        metadata = json.loads(Path(sys.argv[1]).read_text())
+        validate(metadata)
+        probe_parser_only(metadata)
     except (OSError, ValueError, KeyError, IndexError) as error:
         print(f"TESTKIT-STRUCTURAL-ERROR {error}", file=sys.stderr)
         return 2

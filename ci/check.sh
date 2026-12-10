@@ -118,6 +118,8 @@ step compiler-identity /usr/bin/bash -c 'rustc -vV; cargo -V; cargo clippy -V; r
 if [[ $failed == 0 ]]; then step metadata /usr/bin/bash -c 'cargo metadata --no-deps --locked --offline --format-version=1 > /output/metadata.json'; fi
 if [[ $failed == 0 ]]; then python3 -m json.tool /output/metadata.json > /dev/null || failed=1; fi
 if [[ $failed == 0 ]]; then step resolution /usr/bin/bash -c 'cargo metadata --locked --offline --format-version=1 > /output/resolution.json'; fi
+if [[ $failed == 0 ]]; then step graphql-off-resolution /usr/bin/bash -c 'cargo metadata --manifest-path packages/graphql-cbor/Cargo.toml --no-default-features --locked --offline --format-version=1 > /output/graphql-off-resolution.json'; fi
+if [[ $failed == 0 ]]; then step graphql-engine-resolution /usr/bin/bash -c 'cargo metadata --manifest-path packages/graphql-cbor/Cargo.toml --no-default-features --features engine --locked --offline --format-version=1 > /output/graphql-engine-resolution.json'; fi
 if [[ $failed == 0 ]]; then step fuzz-resolution /usr/bin/bash -c 'cargo metadata --manifest-path packages/interchange/fuzz/Cargo.toml --locked --offline --format-version=1 > /output/fuzz-resolution.json'; fi
 if [[ $failed == 0 ]]; then step discipline python3 -B ci/discipline.py; fi
 if [[ $failed == 0 ]]; then step feature-guard python3 -B ci/testkit_guard.py /output/resolution.json; fi
@@ -194,10 +196,17 @@ if [[ $failed == 0 ]]; then step test-envelope-declarations cargo test -p pn-env
 fi
 if [[ $failed == 0 ]]; then step test-envelope-declarations-release cargo test -p pn-envelope --no-default-features --features derive,naming --offline --locked --release --test declarations_release --test declarations
 fi
-if [[ $failed == 0 ]]; then step build-graphql-cbor cargo build --offline --locked --profile gate -p pn-graphql-cbor --all-targets; fi
-if [[ $failed == 0 ]]; then step lint-graphql-cbor cargo clippy --offline --locked --profile gate -p pn-graphql-cbor --all-targets --no-deps -- -D warnings; fi
-if [[ $failed == 0 ]]; then step test-graphql-cbor cargo test --offline --locked --profile gate -p pn-graphql-cbor; fi
-if [[ $failed == 0 ]]; then step doc-graphql-cbor cargo test --offline --locked --profile gate -p pn-graphql-cbor --doc; fi
+if [[ $failed == 0 ]]; then step build-graphql-cbor cargo build --offline --locked --profile gate -p pn-graphql-cbor --all-targets --no-default-features; fi
+if [[ $failed == 0 ]]; then step lint-graphql-cbor cargo clippy --offline --locked --profile gate -p pn-graphql-cbor --all-targets --no-default-features --no-deps -- -D warnings; fi
+if [[ $failed == 0 ]]; then step test-graphql-cbor cargo test --offline --locked --profile gate -p pn-graphql-cbor --no-default-features; fi
+if [[ $failed == 0 ]]; then step doc-graphql-cbor cargo test --offline --locked --profile gate -p pn-graphql-cbor --no-default-features --doc; fi
+if [[ $failed == 0 ]]; then step build-graphql-cbor-engine cargo build --offline --locked --profile gate -p pn-graphql-cbor --all-targets --no-default-features --features engine; fi
+if [[ $failed == 0 ]]; then step lint-graphql-cbor-engine cargo clippy --offline --locked --profile gate -p pn-graphql-cbor --all-targets --no-default-features --features engine --no-deps -- -D warnings; fi
+if [[ $failed == 0 ]]; then step test-graphql-cbor-engine cargo test --offline --locked --profile gate -p pn-graphql-cbor --no-default-features --features engine; fi
+if [[ $failed == 0 ]]; then step doc-graphql-cbor-engine cargo test --offline --locked --profile gate -p pn-graphql-cbor --no-default-features --features engine --doc; fi
+if [[ $failed == 0 ]]; then step test-graphql-cbor-reexport cargo test --offline --locked --manifest-path packages/graphql-cbor/tests/reexport-consumer/Cargo.toml; fi
+if [[ $failed == 0 ]]; then step fmt-graphql-cbor-reexport cargo +nightly fmt --manifest-path packages/graphql-cbor/tests/reexport-consumer/Cargo.toml -- --check; fi
+if [[ $failed == 0 ]]; then step lint-graphql-cbor-reexport cargo clippy --offline --locked --manifest-path packages/graphql-cbor/tests/reexport-consumer/Cargo.toml --all-targets --no-deps -- -D warnings; fi
 if [[ $failed == 0 ]]; then step fuzz-bins cargo +nightly build --manifest-path packages/interchange/fuzz/Cargo.toml --bins --locked --offline; fi
 gate_resource_sample /output/gate-quiet-after-start.raw "$root"
 sleep 1

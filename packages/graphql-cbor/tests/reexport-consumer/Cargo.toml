@@ -1,0 +1,10 @@
+[package]
+name = "pn-graphql-cbor-reexport-consumer"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+pn-graphql-cbor = { path = "../..", default-features = false, features = ["engine"] }

@@ -12,6 +12,10 @@ version = "0.1.0"
 license = "AGPL-3.0-only"
 
 [workspace.dependencies]
+async-graphql = { version = "=7.2.1", default-features = false }
+async-graphql-derive = { version = "=7.2.1", default-features = false }
+async-graphql-parser = { version = "=7.2.1", default-features = false }
+async-graphql-value = { version = "=7.2.1", default-features = false }
 blake3 = { version = "1.8.8", default-features = false, features = ["std"] }
 regexml = { git = "https://github.com/siedelweber/regexml", rev = "3f9fe69c2d6364087409caac7aacee6d56b17f92", version = "0.2.2" }
 proptest = "1"

@@ -11,4 +11,11 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-async-graphql-parser = { version = "=7.2.1", default-features = false }
+async-graphql-parser.workspace = true
+async-graphql = { workspace = true, optional = true }
+async-graphql-derive = { workspace = true, optional = true }
+async-graphql-value = { workspace = true, optional = true }
+
+[features]
+default = []
+engine = ["dep:async-graphql", "dep:async-graphql-derive", "dep:async-graphql-value"]

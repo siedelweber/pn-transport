@@ -107,7 +107,17 @@ def manifest_inputs(paths, config_paths=None):
         value = tomllib.loads(config.read_text())
         if "patch" in value or "source" in value or "paths" in value or "registries" in value:
             fail(f"Cargo configuration override: {config}")
-    lock_inputs((ROOT / "Cargo.lock", ROOT / "packages/interchange/fuzz/Cargo.lock"), admitted_registry())
+    lock_inputs((ROOT / "Cargo.lock", ROOT / "packages/interchange/fuzz/Cargo.lock", ROOT / "packages/graphql-cbor/tests/reexport-consumer/Cargo.lock"), admitted_registry())
+
+
+def graphql_codec(metadata):
+    packages = {package["id"]: package["name"] for package in metadata["packages"]}
+    for node in metadata["resolve"]["nodes"]:
+        name = packages[node["id"]]
+        if name == "serde_cbor":
+            fail("graphql-codec: independent serde CBOR codec resolved")
+        if name == "async-graphql" and "cbor" in node.get("features", []):
+            fail("graphql-codec: upstream CBOR feature resolved")
 
 
 def resolved_graph(metadata):
@@ -427,6 +437,8 @@ def main():
         metadata = json.loads(Path(os.environ["PN_TRANSPORT_METADATA"]).read_text())
         manifest_inputs(paths)
         resolved_graph(metadata)
+        graphql_codec(json.loads(Path("/output/graphql-off-resolution.json").read_text()))
+        graphql_codec(json.loads(Path("/output/graphql-engine-resolution.json").read_text()))
         source_inputs(paths)
         xchg_checks(*xchg_inputs(ROOT), metadata, ROOT)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, subprocess.CalledProcessError) as error:
@@ -698,6 +710,36 @@ def negative_controls():
                 failures.append(f"fuzz-lock-checksum: wrong refusal: {error}")
         else:
             failures.append("fuzz-lock-checksum: accepted")
+        selected = json.loads(Path("/output/graphql-engine-resolution.json").read_text())
+        try:
+            graphql_codec(selected)
+            print("PROBE=graphql-codec-admitted ACCEPTED=no independent CBOR codec")
+        except ValueError as error:
+            failures.append(f"graphql-codec-admitted: wrong refusal: {error}")
+        engine = next(package for package in selected["packages"] if package["name"] == "async-graphql")
+        mutated = copy.deepcopy(selected)
+        next(node for node in mutated["resolve"]["nodes"] if node["id"] == engine["id"])["features"].append("cbor")
+        try:
+            graphql_codec(mutated)
+        except ValueError as error:
+            if "graphql-codec: upstream CBOR feature resolved" in str(error):
+                print(f"PROBE=graphql-codec-feature REFUSED={error}")
+            else:
+                failures.append(f"graphql-codec-feature: wrong refusal: {error}")
+        else:
+            failures.append("graphql-codec-feature: accepted")
+        mutated = copy.deepcopy(selected)
+        mutated["packages"].append({"id": "serde-cbor-probe", "name": "serde_cbor"})
+        mutated["resolve"]["nodes"].append({"id": "serde-cbor-probe", "features": []})
+        try:
+            graphql_codec(mutated)
+        except ValueError as error:
+            if "graphql-codec: independent serde CBOR codec resolved" in str(error):
+                print(f"PROBE=graphql-codec-crate REFUSED={error}")
+            else:
+                failures.append(f"graphql-codec-crate: wrong refusal: {error}")
+        else:
+            failures.append("graphql-codec-crate: accepted")
         local = [
             {"id": name, "name": name, "source": None, "manifest_path": str(ROOT / "packages" / directory / "Cargo.toml")}
             for name, directory in (("pn-cbor-serde", "cbor-serde"), ("pn-cddl-serde", "cddl-serde"), ("pn-document", "document"), ("pn-document-derive", "document-derive"), ("pn-envelope", "envelope"), ("pn-interchange", "interchange"), ("pn-hash", "hash"), ("pn-graphql-cbor", "graphql-cbor"))
