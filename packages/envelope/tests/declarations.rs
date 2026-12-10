@@ -195,7 +195,7 @@ const EVIDENCE: pn_document::internal::limits::ReadLimits = pn_document::interna
     },
 };
 
-#[envelope(owner = "ENVELOPE", namespace = ExampleNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = assignment, evidence = EVIDENCE)]
+#[envelope(owner = "ENVELOPE", namespace = ExampleNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = assignment, evidence = EVIDENCE)]
 struct ExampleDoc {
     #[field(body = 0)]
     active: bool,
@@ -206,14 +206,66 @@ impl Namespace for CollisionNamespace {
     const LABEL: Result<NamespaceLiteral, pn_envelope::LabelScanError> = NamespaceLiteral::checked("com.example");
 }
 
-#[envelope(owner = "ENVELOPE", namespace = CollisionNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = assignment, evidence = EVIDENCE)]
+#[envelope(owner = "ENVELOPE", namespace = CollisionNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = assignment, evidence = EVIDENCE)]
 struct CollisionEnvelope {
     #[field(body = 0)]
     __item: bool,
 }
 
-#[envelope(owner = "ENVELOPE", namespace = ExampleNamespace, major = 1, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = assignment, evidence = EVIDENCE)]
+const NOMINAL_ONE_RELATION: pn_envelope::StampRelation = pn_envelope::StampRelation::SameMajorOrAlias(Version::new(0, 0, 0));
+
+#[envelope(owner = "ENVELOPE", namespace = ExampleNamespace, major = 1, stamp_relation = NOMINAL_ONE_RELATION, cases = CASES, schemas = SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = assignment, evidence = EVIDENCE)]
 struct NominalMajorOne {
+    #[field(body = 0)]
+    active: bool,
+}
+
+struct NonzeroAliasNamespace;
+impl Namespace for NonzeroAliasNamespace {
+    const LABEL: Result<NamespaceLiteral, pn_envelope::LabelScanError> = NamespaceLiteral::checked("com.example.alias-seven");
+}
+const NONZERO_ALIAS_CASES: &[CaseSpec<ExampleCase>] = &[CaseSpec {
+    case: ExampleCase::Base,
+    stamp: Version::new(7, 4, 9),
+}];
+const NONZERO_ALIAS_RELATION: pn_envelope::StampRelation = pn_envelope::StampRelation::SameMajorOrAlias(Version::new(7, 4, 9));
+
+#[cfg(debug_assertions)]
+fn nonzero_alias_schema() -> Result<&'static Schema, pn_document::__private::SchemaEvidenceError> {
+    static SCHEMA: OnceLock<Schema> = OnceLock::new();
+    let _ = SCHEMA.get_or_init(|| {
+        let limits = SchemaLimits { source_bytes: 4096, output_bytes: 4096, allocation_bytes: 4 * 1024 * 1024, work: 4096, depth: 16 };
+        parse_schema("; @pn-envelope 1\n; @pn-namespace \"com.example.alias-seven\"\n; @pn-version 7 4 9\nroot = {0 => \"com.example.alias-seven\", 1 => [7, 4, uint], 2 => [bool]}", limits)
+            .expect("nonzero alias schema parses")
+            .into_builder(limits).expect("nonzero alias schema builder")
+            .finish().expect("nonzero alias schema resolves")
+    });
+    SCHEMA.get().ok_or(pn_document::__private::SchemaEvidenceError::Provider)
+}
+
+#[cfg(debug_assertions)]
+fn nonzero_alias_assignment() -> Result<&'static Registry, pn_envelope::AssignmentEvidenceError> {
+    static REGISTRY: OnceLock<Registry> = OnceLock::new();
+    let _ = REGISTRY.get_or_init(|| {
+        let mut registry = Registry::new();
+        let label = NamespaceLabel::parse("com.example.alias-seven").expect("nonzero alias label");
+        let coordinate = Coordinate::new(label, 7, 4);
+        let theory = Theory::parse("root = {0 => \"com.example.alias-seven\", 1 => [7, 4, uint], 2 => [bool]}")
+            .expect("nonzero alias theory");
+        registry.acquire(coordinate, theory).expect("nonzero alias assignment");
+        registry
+    });
+    REGISTRY.get().ok_or(pn_envelope::AssignmentEvidenceError::Unavailable)
+}
+
+#[cfg(debug_assertions)]
+const NONZERO_ALIAS_SCHEMAS: &[pn_envelope::CaseEvidence<ExampleCase>] = &[pn_envelope::CaseEvidence {
+    case: ExampleCase::Base,
+    schema: nonzero_alias_schema,
+}];
+
+#[envelope(owner = "ENVELOPE", namespace = NonzeroAliasNamespace, major = 2, stamp_relation = NONZERO_ALIAS_RELATION, cases = NONZERO_ALIAS_CASES, schemas = NONZERO_ALIAS_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = nonzero_alias_assignment, evidence = EVIDENCE)]
+struct NonzeroAliasDoc {
     #[field(body = 0)]
     active: bool,
 }
@@ -254,7 +306,7 @@ const WORDS_SCHEMAS: &[pn_envelope::CaseEvidence<ExampleCase>] = &[pn_envelope::
     schema: words_schema,
 }];
 
-#[envelope(owner = "ENVELOPE", namespace = WordsNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = WORDS_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = words_assignment, evidence = EVIDENCE)]
+#[envelope(owner = "ENVELOPE", namespace = WordsNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = WORDS_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = words_assignment, evidence = EVIDENCE)]
 struct WordsDoc {
     #[field(body = 0, reference)]
     child: [u8; 32],
@@ -302,7 +354,7 @@ fn distinct_first(rows: Rows<'_>, work: &mut PredicateWork) -> Result<bool, Pred
     rows.unique_first_references(work)
 }
 
-#[envelope(owner = "ENVELOPE", namespace = RowsNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = ROWS_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = rows_assignment, evidence = EVIDENCE)]
+#[envelope(owner = "ENVELOPE", namespace = RowsNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = ROWS_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = rows_assignment, evidence = EVIDENCE)]
 #[body_rule(label = "rule:identity:common-document-reading", fields(pairs), check = distinct_first)]
 struct RowsDoc {
     #[field(body, rows(arrays, cells(reference, reference)))]
@@ -627,7 +679,7 @@ const BYTE_MAP_SCHEMAS: &[pn_envelope::CaseEvidence<ExampleCase>] = &[pn_envelop
     schema: byte_map_schema,
 }];
 
-#[envelope(owner = "ENVELOPE", namespace = ByteMapNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = BYTE_MAP_CASES, schemas = BYTE_MAP_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = byte_map_assignment, evidence = EVIDENCE)]
+#[envelope(owner = "ENVELOPE", namespace = ByteMapNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = BYTE_MAP_CASES, schemas = BYTE_MAP_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = byte_map_assignment, evidence = EVIDENCE)]
 struct ByteMapDoc {
     #[field(body, rows(maps, cells(bytes(width = 32), bytes(width = 32))))]
     entries: Vec<([u8; 32], [u8; 32])>,
@@ -716,7 +768,7 @@ const REFERENCE_SEQUENCE_SCHEMAS: &[pn_envelope::CaseEvidence<ExampleCase>] = &[
     schema: reference_sequence_schema,
 }];
 
-#[envelope(owner = "ENVELOPE", namespace = SequenceNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = PLAIN_SEQUENCE_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = plain_sequence_assignment, evidence = EVIDENCE)]
+#[envelope(owner = "ENVELOPE", namespace = SequenceNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = PLAIN_SEQUENCE_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = plain_sequence_assignment, evidence = EVIDENCE)]
 struct PlainSequenceDoc {
     #[field(body, sequence(cell = bytes(width = 32), order = ascending_bytes, distinct = true, nonempty = true, rule = "rule:xchg:document-sequences"))]
     words: Vec<[u8; 32]>,
@@ -809,7 +861,7 @@ impl Namespace for NamedSequenceNamespace {
     const LABEL: Result<NamespaceLiteral, pn_envelope::LabelScanError> = NamespaceLiteral::checked("com.example.sequence");
 }
 #[cfg(feature = "naming")]
-#[envelope(owner = "ENVELOPE", namespace = NamedSequenceNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = PLAIN_SEQUENCE_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = plain_sequence_assignment, evidence = EVIDENCE, name_role = SequenceNameRole)]
+#[envelope(owner = "ENVELOPE", namespace = NamedSequenceNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = PLAIN_SEQUENCE_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = plain_sequence_assignment, evidence = EVIDENCE, name_role = SequenceNameRole)]
 struct NamedSequenceDoc {
     #[field(body, sequence(cell = bytes(width = 32), order = ascending_bytes, distinct = true, nonempty = true, rule = "rule:xchg:document-sequences"))]
     words: Vec<[u8; 32]>,
@@ -821,7 +873,7 @@ impl Namespace for ZeroWorkSequenceNamespace {
     const LABEL: Result<NamespaceLiteral, pn_envelope::LabelScanError> = NamespaceLiteral::checked("com.example.sequence");
 }
 #[cfg(feature = "naming")]
-#[envelope(owner = "ENVELOPE", namespace = ZeroWorkSequenceNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = PLAIN_SEQUENCE_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = plain_sequence_assignment, evidence = EVIDENCE, name_role = ZeroWorkSequenceRole)]
+#[envelope(owner = "ENVELOPE", namespace = ZeroWorkSequenceNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = PLAIN_SEQUENCE_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = plain_sequence_assignment, evidence = EVIDENCE, name_role = ZeroWorkSequenceRole)]
 struct ZeroWorkSequenceDoc {
     #[field(body, sequence(cell = bytes(width = 32), order = ascending_bytes, distinct = true, nonempty = true, rule = "rule:xchg:document-sequences"))]
     words: Vec<[u8; 32]>,
@@ -1609,7 +1661,7 @@ mod sequence_seal_controls {
         );
     }
 }
-#[envelope(owner = "ENVELOPE", namespace = ReferenceSequenceNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = REFERENCE_SEQUENCE_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = reference_sequence_assignment, evidence = EVIDENCE)]
+#[envelope(owner = "ENVELOPE", namespace = ReferenceSequenceNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = REFERENCE_SEQUENCE_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = reference_sequence_assignment, evidence = EVIDENCE)]
 struct ReferenceSequenceDoc {
     #[field(body, sequence(cell = reference, order = ascending_bytes, distinct = true, nonempty = false, rule = "rule:xchg:document-sequences"))]
     words: Vec<[u8; 32]>,
@@ -1646,7 +1698,7 @@ impl pn_document::NameRecipe for ReferenceSequenceRecipe {
     }
 }
 #[cfg(feature = "naming")]
-#[envelope(owner = "ENVELOPE", namespace = NamedReferenceSequenceNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = REFERENCE_SEQUENCE_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = reference_sequence_assignment, evidence = EVIDENCE, name_role = ReferenceSequenceNameRole)]
+#[envelope(owner = "ENVELOPE", namespace = NamedReferenceSequenceNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = REFERENCE_SEQUENCE_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = reference_sequence_assignment, evidence = EVIDENCE, name_role = ReferenceSequenceNameRole)]
 struct NamedReferenceSequenceDoc {
     #[field(body, sequence(cell = reference, order = ascending_bytes, distinct = true, nonempty = false, rule = "rule:xchg:document-sequences"))]
     words: Vec<[u8; 32]>,
@@ -1960,7 +2012,7 @@ fn flat_sequence_descriptor_kind_assertion_mutant() {
         profile: <__plain_sequence_doc_wire::Body<'static> as pn_cbor_serde::CodecProfile>::PROFILE,
         namespace: SequenceNamespace::LABEL.expect("namespace"),
         major: 0,
-        stamp_relation: pn_envelope::StampRelation::InitialReleasePair,
+        stamp_relation: pn_envelope::StampRelation::SameMajor,
         case: &CASES[0],
         operation: &operation,
         schemas: PLAIN_SEQUENCE_SCHEMAS,
@@ -2080,7 +2132,7 @@ const NAMED_BYTE_MAP_SCHEMAS: &[pn_envelope::CaseEvidence<ExampleCase>] = &[pn_e
     schema: named_byte_map_schema,
 }];
 
-#[envelope(owner = "ENVELOPE", namespace = AliasedByteMapNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = ALIASED_BYTE_MAP_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = aliased_byte_map_assignment, evidence = EVIDENCE)]
+#[envelope(owner = "ENVELOPE", namespace = AliasedByteMapNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = ALIASED_BYTE_MAP_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = aliased_byte_map_assignment, evidence = EVIDENCE)]
 struct AliasedByteMapDoc {
     #[field(body, rows(maps, cells(bytes(width = 32), bytes(width = 32))))]
     entries: Vec<([u8; 32], [u8; 32])>,
@@ -2111,7 +2163,7 @@ impl pn_document::NameRecipe for ByteMapRecipe {
     }
 }
 #[cfg(feature = "naming")]
-#[envelope(owner = "ENVELOPE", namespace = NamedByteMapNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = NAMED_BYTE_MAP_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = named_byte_map_assignment, evidence = EVIDENCE, name_role = ByteMapNameRole)]
+#[envelope(owner = "ENVELOPE", namespace = NamedByteMapNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = NAMED_BYTE_MAP_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = named_byte_map_assignment, evidence = EVIDENCE, name_role = ByteMapNameRole)]
 struct NamedByteMapDoc {
     #[field(body, rows(maps, cells(bytes(width = 32), bytes(width = 32))))]
     entries: Vec<([u8; 32], [u8; 32])>,
@@ -2137,7 +2189,7 @@ macro_rules! width_map_fixture {
             }
             #[cfg(debug_assertions)]
             const SCHEMAS: &[pn_envelope::CaseEvidence<ExampleCase>] = &[pn_envelope::CaseEvidence { case: ExampleCase::Base, schema }];
-            #[envelope(owner = "ENVELOPE", namespace = Ns, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = assignment, evidence = EVIDENCE)]
+            #[envelope(owner = "ENVELOPE", namespace = Ns, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = assignment, evidence = EVIDENCE)]
             struct Doc {
                 #[field(body, rows(maps, cells(bytes(width = $key), bytes(width = $value))))]
                 entries: Vec<([u8; $key], [u8; $value])>,
@@ -2208,7 +2260,7 @@ macro_rules! map_local_hygiene_fixture {
             }
             #[cfg(debug_assertions)]
             const SCHEMAS: &[pn_envelope::CaseEvidence<ExampleCase>] = &[pn_envelope::CaseEvidence { case: ExampleCase::Base, schema }];
-            #[envelope(owner = "ENVELOPE", namespace = Ns, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = assignment, evidence = EVIDENCE)]
+            #[envelope(owner = "ENVELOPE", namespace = Ns, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = assignment, evidence = EVIDENCE)]
             struct Doc {
                 #[field(body, rows(maps, cells(bytes(width = 32), bytes(width = 32))))]
                 $field: Vec<([u8; 32], [u8; 32])>,
@@ -2947,14 +2999,14 @@ impl Namespace for MissingRuleNamespace {
     const LABEL: Result<NamespaceLiteral, pn_envelope::LabelScanError> = NamespaceLiteral::checked("com.example.rows");
 }
 
-#[envelope(owner = "ENVELOPE", namespace = WrongRuleNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = WRONG_RULE_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = rows_assignment, evidence = EVIDENCE)]
+#[envelope(owner = "ENVELOPE", namespace = WrongRuleNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = WRONG_RULE_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = rows_assignment, evidence = EVIDENCE)]
 #[body_rule(label = "rule:identity:common-document-reading", fields(pairs), check = distinct_first)]
 struct WrongRuleRowsDoc {
     #[field(body, rows(arrays, cells(reference, reference)))]
     pairs: Vec<([u8; 32], [u8; 32])>,
 }
 
-#[envelope(owner = "ENVELOPE", namespace = MissingRuleNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = MISSING_RULE_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = rows_assignment, evidence = EVIDENCE)]
+#[envelope(owner = "ENVELOPE", namespace = MissingRuleNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = MISSING_RULE_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = rows_assignment, evidence = EVIDENCE)]
 #[body_rule(label = "rule:identity:common-document-reading", fields(pairs), check = distinct_first)]
 struct MissingRuleRowsDoc {
     #[field(body, rows(arrays, cells(reference, reference)))]
@@ -2966,7 +3018,7 @@ impl Namespace for HeaderRowsNamespace {
     const LABEL: Result<NamespaceLiteral, pn_envelope::LabelScanError> = NamespaceLiteral::checked("com.example.rows");
 }
 
-#[envelope(owner = "ENVELOPE", namespace = HeaderRowsNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = ROWS_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = rows_assignment, evidence = EVIDENCE)]
+#[envelope(owner = "ENVELOPE", namespace = HeaderRowsNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = ROWS_SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = rows_assignment, evidence = EVIDENCE)]
 #[body_rule(label = "rule:identity:common-document-reading", fields(header), check = distinct_first)]
 struct HeaderRowsDoc {
     #[field(body, rows(arrays, cells(reference, reference)))]
@@ -3442,6 +3494,24 @@ fn same_namespace_different_major() {
     assert!(matches!(
         NominalMajorOne::read(&unoffered, limits()),
         Err(pn_envelope::DeclaredReadError::Fields(_))
+    ));
+
+    let aliased = NonzeroAliasDoc::try_new(ExampleCase::Base, true, limits()).expect("nonzero alias case");
+    assert_eq!(aliased.version(), Version::new(7, 4, 9));
+    let bytes = aliased.bytes();
+    assert_eq!(
+        NonzeroAliasDoc::read(bytes.as_ref(), limits()).expect("nonzero alias read"),
+        aliased
+    );
+    let mut near_miss = bytes.as_ref().to_vec();
+    let version = near_miss
+        .windows(5)
+        .position(|window| window == [1, 0x83, 7, 4, 9])
+        .expect("fixed version header");
+    near_miss[version + 4] = 8;
+    assert!(matches!(
+        NonzeroAliasDoc::read(&near_miss, limits()),
+        Err(pn_envelope::DeclaredReadError::Pair(pn_envelope::PairFault::Major))
     ));
 }
 

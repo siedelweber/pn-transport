@@ -36,11 +36,12 @@ pub enum PairFault {
 
 /// A declaration's compiled relation between its nominal major and offered stamp.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum StampRelation {
     /// Only a stamp with the nominal major is paired.
     SameMajor,
-    /// The nominal major also pairs with exact 0.0.0 when it is one.
-    InitialReleasePair,
+    /// The nominal major also pairs with this exact declared alias stamp.
+    SameMajorOrAlias(Version),
 }
 
 /// Construction refusal before a stamped document escapes.
@@ -268,8 +269,8 @@ pub fn advance_declared(current: Stage, next: Stage) -> Stage {
     next
 }
 
-/// A selected initial-release relation pairs nominal major one with exact 0.0.0.
-/// A declaration without an initial-release selection cannot pair nominal one with 0.0.0:
+/// A selected alias pairs its exact stamp with the nominal major.
+/// Without an alias selection, nominal major one cannot pair with 0.0.0:
 ///
 /// ```compile_fail,E0080
 /// use pn_envelope::Version;
@@ -277,6 +278,28 @@ pub fn advance_declared(current: Stage, next: Stage) -> Stage {
 ///     pn_envelope::__private::declared_pair_accepts(1, Version::new(0, 0, 0), pn_envelope::StampRelation::SameMajor),
 ///     "inv:xchg:declared-envelope-pair: offered stamp belongs to the nominal major",
 /// );
+/// ```
+///
+/// A near miss of a declared exact alias is also refused:
+///
+/// ```compile_fail,E0080
+/// use pn_envelope::{StampRelation, Version};
+/// const _: () = assert!(pn_envelope::__private::declared_pair_accepts(
+///     1, Version::new(0, 0, 1),
+///     StampRelation::SameMajorOrAlias(Version::new(0, 0, 0)),
+/// ));
+/// ```
+///
+/// An external match must account for future declared relations:
+///
+/// ```compile_fail,E0004
+/// use pn_envelope::StampRelation;
+/// fn alias_selected(relation: StampRelation) -> bool {
+///     match relation {
+///         StampRelation::SameMajor => false,
+///         StampRelation::SameMajorOrAlias(_) => true,
+///     }
+/// }
 /// ```
 #[cfg_attr(
     feature = "derive",
@@ -317,7 +340,7 @@ const EVIDENCE: pn_document::internal::limits::ReadLimits = pn_document::interna
         allocation_bytes: 4096, evaluation: pn_document::internal::limits::EvalLimits { scratch_bytes: 4096, work: 4096 } },
 };
 fn wrong(values: &[FieldValue<'_>], _: &mut PredicateWork) -> Result<bool, PredicateFailure> { Ok(values.is_empty()) }
-#[envelope(owner = "ENVELOPE", namespace = Ns, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = SCHEMAS,
+#[envelope(owner = "ENVELOPE", namespace = Ns, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = SCHEMAS,
     case_type = Case, operation = Op, assignment = assignment, evidence = EVIDENCE)]
 #[body_rule(label = "rule:identity:common-document-reading", fields(pairs), check = wrong)]
 struct Doc {
@@ -367,7 +390,7 @@ const EVIDENCE: pn_document::internal::limits::ReadLimits = pn_document::interna
         allocation_bytes: 4096, evaluation: pn_document::internal::limits::EvalLimits { scratch_bytes: 4096, work: 4096 } },
 };
 fn right(_: Rows<'_>, _: &mut PredicateWork) -> Result<bool, PredicateFailure> { Ok(true) }
-#[envelope(owner = "ENVELOPE", namespace = Ns, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = SCHEMAS,
+#[envelope(owner = "ENVELOPE", namespace = Ns, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = SCHEMAS,
     case_type = Case, operation = Op, assignment = assignment, evidence = EVIDENCE)]
 #[body_rule(label = "rule:identity:common-document-reading", fields(pairs), check = right)]
 struct Doc {
@@ -382,11 +405,10 @@ fn main() {}
 #[must_use]
 pub const fn declared_pair_accepts(major: u64, stamp: Version, relation: StampRelation) -> bool {
     stamp.major() == major
-        || (matches!(relation, StampRelation::InitialReleasePair)
-            && major == 1
-            && stamp.major() == 0
-            && stamp.minor() == 0
-            && stamp.patch() == 0)
+        || match relation {
+            StampRelation::SameMajor => false,
+            StampRelation::SameMajorOrAlias(alias) => exact_stamp(stamp, alias),
+        }
 }
 
 /// An exact selected stamp is all three components, including patch.
@@ -440,20 +462,28 @@ mod stage_tests {
         let zero = Version::new(0, 0, 0);
         let one = Version::new(1, 0, 0);
         assert!(!declared_pair_accepts(1, zero, StampRelation::SameMajor));
-        assert!(declared_pair_accepts(1, zero, StampRelation::InitialReleasePair));
-        assert!(declared_pair_accepts(1, one, StampRelation::InitialReleasePair));
-        assert!(!declared_pair_accepts(
-            1,
-            Version::new(0, 0, 1),
-            StampRelation::InitialReleasePair
-        ));
-        assert!(!declared_pair_accepts(
-            1,
-            Version::new(0, 1, 0),
-            StampRelation::InitialReleasePair
-        ));
-        assert!(!declared_pair_accepts(2, zero, StampRelation::InitialReleasePair));
+        assert!(declared_pair_accepts(1, one, StampRelation::SameMajor));
+        assert!(declared_pair_accepts(1, Version::new(1, 4, 9), StampRelation::SameMajor));
         assert!(declared_pair_accepts(2, Version::new(2, 4, 9), StampRelation::SameMajor));
+        assert!(!declared_pair_accepts(2, zero, StampRelation::SameMajor));
+        let zero_alias = StampRelation::SameMajorOrAlias(zero);
+        assert!(declared_pair_accepts(1, zero, zero_alias));
+        assert!(declared_pair_accepts(1, one, zero_alias));
+        assert!(!declared_pair_accepts(1, Version::new(0, 0, 1), zero_alias));
+        assert!(!declared_pair_accepts(1, Version::new(0, 1, 0), zero_alias));
+        assert!(!declared_pair_accepts(1, Version::new(2, 0, 0), zero_alias));
+        assert!(declared_pair_accepts(2, zero, zero_alias));
+        let nonzero_alias = StampRelation::SameMajorOrAlias(Version::new(7, 4, 9));
+        assert!(declared_pair_accepts(2, Version::new(7, 4, 9), nonzero_alias));
+        assert!(declared_pair_accepts(2, Version::new(2, 4, 9), nonzero_alias));
+        assert!(!declared_pair_accepts(2, Version::new(7, 4, 8), nonzero_alias));
+        assert!(!declared_pair_accepts(2, Version::new(7, 5, 9), nonzero_alias));
+        assert!(!declared_pair_accepts(2, Version::new(8, 4, 9), nonzero_alias));
+        assert!(declared_pair_accepts(
+            2,
+            Version::new(2, 4, 9),
+            StampRelation::SameMajorOrAlias(Version::new(2, 0, 0))
+        ));
     }
 }
 
@@ -466,7 +496,11 @@ mod seal_tests {
     #[should_panic(expected = "inv:xchg:declared-envelope-pair: sealed pair")]
     /// ´test:unit:changed-pair-at-seal´
     fn changed_pair_at_seal() {
-        assert_declared_pair(1, Version::new(2, 0, 0), StampRelation::InitialReleasePair);
+        assert_declared_pair(
+            1,
+            Version::new(2, 0, 0),
+            StampRelation::SameMajorOrAlias(Version::new(0, 0, 0)),
+        );
     }
 
     #[test]

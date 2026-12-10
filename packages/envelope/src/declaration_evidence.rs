@@ -45,7 +45,7 @@ pub struct EnvelopeEvidenceSpec<'a, C, O> {
     pub namespace: NamespaceLiteral,
     /// Nominal major of this declaration.
     pub major: u64,
-    /// The declaration's compiled nominal-major relation.
+    /// The declaration's compiled stamp relation.
     pub stamp_relation: StampRelation,
     /// Its single case and offered stamp.
     pub case: &'a CaseSpec<C>,

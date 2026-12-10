@@ -17,7 +17,7 @@ const CASES: &[CaseSpec<ReleaseCase>] = &[CaseSpec {
     case: ReleaseCase::Base,
     stamp: Version::new(0, 0, 0),
 }];
-#[envelope(owner = "ENVELOPE", namespace = ReleaseNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = ABSENT_IN_RELEASE, case_type = ReleaseCase, operation = ReleaseOperation, assignment = ABSENT_IN_RELEASE, evidence = ABSENT_IN_RELEASE)]
+#[envelope(owner = "ENVELOPE", namespace = ReleaseNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = ABSENT_IN_RELEASE, case_type = ReleaseCase, operation = ReleaseOperation, assignment = ABSENT_IN_RELEASE, evidence = ABSENT_IN_RELEASE)]
 struct ReleaseDoc {
     #[field(body = 0)]
     active: bool,
@@ -45,7 +45,8 @@ const STABLE_CASES: &[CaseSpec<ReleaseCase>] = &[CaseSpec {
     case: ReleaseCase::Base,
     stamp: Version::new(1, 0, 0),
 }];
-#[envelope(owner = "ENVELOPE", namespace = StableNamespace, major = 1, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = STABLE_CASES, schemas = ABSENT_IN_RELEASE, case_type = ReleaseCase, operation = ReleaseOperation, assignment = ABSENT_IN_RELEASE, evidence = ABSENT_IN_RELEASE)]
+const STABLE_RELATION: pn_envelope::StampRelation = pn_envelope::StampRelation::SameMajorOrAlias(Version::new(0, 0, 0));
+#[envelope(owner = "ENVELOPE", namespace = StableNamespace, major = 1, stamp_relation = STABLE_RELATION, cases = STABLE_CASES, schemas = ABSENT_IN_RELEASE, case_type = ReleaseCase, operation = ReleaseOperation, assignment = ABSENT_IN_RELEASE, evidence = ABSENT_IN_RELEASE)]
 struct StableDoc {
     #[field(body = 0)]
     active: bool,
@@ -61,7 +62,7 @@ impl Namespace for ReleaseRowsNamespace {
     const LABEL: Result<NamespaceLiteral, pn_envelope::LabelScanError> = NamespaceLiteral::checked("com.example.release.rows");
 }
 
-#[envelope(owner = "ENVELOPE", namespace = ReleaseRowsNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = ABSENT_IN_RELEASE, case_type = ReleaseCase, operation = ReleaseOperation, assignment = ABSENT_IN_RELEASE, evidence = ABSENT_IN_RELEASE)]
+#[envelope(owner = "ENVELOPE", namespace = ReleaseRowsNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = ABSENT_IN_RELEASE, case_type = ReleaseCase, operation = ReleaseOperation, assignment = ABSENT_IN_RELEASE, evidence = ABSENT_IN_RELEASE)]
 #[body_rule(label = "rule:identity:common-document-reading", fields(pairs), check = distinct_first)]
 struct ReleaseRows {
     #[field(body, rows(arrays, cells(reference, reference)))]
@@ -153,7 +154,7 @@ impl Namespace for ReleaseByteMapNamespace {
         NamespaceLiteral::checked("com.example.release.byte-map");
 }
 
-#[envelope(owner = "ENVELOPE", namespace = ReleaseByteMapNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = ABSENT_IN_RELEASE, case_type = ReleaseCase, operation = ReleaseOperation, assignment = ABSENT_IN_RELEASE, evidence = ABSENT_IN_RELEASE)]
+#[envelope(owner = "ENVELOPE", namespace = ReleaseByteMapNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = ABSENT_IN_RELEASE, case_type = ReleaseCase, operation = ReleaseOperation, assignment = ABSENT_IN_RELEASE, evidence = ABSENT_IN_RELEASE)]
 struct ReleaseByteMap {
     #[field(body, rows(maps, cells(bytes(width = 32), bytes(width = 32))))]
     entries: Vec<([u8; 32], [u8; 32])>,
@@ -257,13 +258,13 @@ impl Namespace for ReleaseReferenceSequenceNamespace {
         NamespaceLiteral::checked("com.example.release.references");
 }
 
-#[envelope(owner = "ENVELOPE", namespace = ReleaseSequenceNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = ABSENT_IN_RELEASE, case_type = ReleaseCase, operation = ReleaseOperation, assignment = ABSENT_IN_RELEASE, evidence = ABSENT_IN_RELEASE)]
+#[envelope(owner = "ENVELOPE", namespace = ReleaseSequenceNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = ABSENT_IN_RELEASE, case_type = ReleaseCase, operation = ReleaseOperation, assignment = ABSENT_IN_RELEASE, evidence = ABSENT_IN_RELEASE)]
 struct ReleaseSequencePlain {
     #[field(body, sequence(cell = bytes(width = 32), order = ascending_bytes, distinct = true, nonempty = true, rule = "rule:xchg:document-sequences"))]
     words: Vec<[u8; 32]>,
 }
 
-#[envelope(owner = "ENVELOPE", namespace = ReleaseReferenceSequenceNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = ABSENT_IN_RELEASE, case_type = ReleaseCase, operation = ReleaseOperation, assignment = ABSENT_IN_RELEASE, evidence = ABSENT_IN_RELEASE)]
+#[envelope(owner = "ENVELOPE", namespace = ReleaseReferenceSequenceNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = ABSENT_IN_RELEASE, case_type = ReleaseCase, operation = ReleaseOperation, assignment = ABSENT_IN_RELEASE, evidence = ABSENT_IN_RELEASE)]
 struct ReleaseSequenceReferences {
     #[field(body, sequence(cell = reference, order = ascending_bytes, distinct = true, nonempty = false, rule = "rule:xchg:document-sequences"))]
     words: Vec<[u8; 32]>,
@@ -496,7 +497,7 @@ impl Namespace for ReleaseNamedByteMapNamespace {
         NamespaceLiteral::checked("com.example.release.byte-map.named");
 }
 #[cfg(feature = "naming")]
-#[envelope(owner = "ENVELOPE", namespace = ReleaseNamedByteMapNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::InitialReleasePair, cases = CASES, schemas = ABSENT_IN_RELEASE, case_type = ReleaseCase, operation = ReleaseOperation, assignment = ABSENT_IN_RELEASE, evidence = ABSENT_IN_RELEASE, name_role = ReleaseByteMapNameRole)]
+#[envelope(owner = "ENVELOPE", namespace = ReleaseNamedByteMapNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = ABSENT_IN_RELEASE, case_type = ReleaseCase, operation = ReleaseOperation, assignment = ABSENT_IN_RELEASE, evidence = ABSENT_IN_RELEASE, name_role = ReleaseByteMapNameRole)]
 struct ReleaseNamedByteMap {
     #[field(body, rows(maps, cells(bytes(width = 32), bytes(width = 32))))]
     entries: Vec<([u8; 32], [u8; 32])>,

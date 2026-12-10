@@ -2011,7 +2011,7 @@ fn emit_envelope_descriptor(context: &EnvelopeContext) -> TokenStream {
         }
         const _: () = assert!(
             ::pn_envelope::__private::declared_pair_accepts(#major, #case_binding.stamp, #stamp_relation),
-            "inv:xchg:declared-envelope-pair: offered stamp belongs to the nominal major",
+            "inv:xchg:declared-envelope-pair: offered stamp belongs to the nominal major or declared exact alias",
         );
         #[cfg(all(debug_assertions, not(doc)))]
         const #operation_binding: #operation = #operation;
