@@ -1,4 +1,4 @@
-**Record (GraphQL over CBOR concept)** · `rec:graphql:concept` Status: examined and finished for design; the parser, engine re-export and consumer uptake are specified, not built. Scope: the domain-neutral boundary and first bounded parser cut for GraphQL carried over CBOR. Depends on: (`dec:practice:graphql-name`), (`spec:graphql:design`) and (`guide:graphql:integration`). Does not establish: a consumer invariant, interchange law, schema, execution adapter, CBOR byte entry or HTTP service (`cav:graphql:scope`).
+**Record (GraphQL over CBOR concept)** · `rec:graphql:concept` Status: examined and finished for design; the parser is built, while the engine re-export and consumer uptake remain specified and unbuilt. Scope: the domain-neutral boundary and first bounded parser cut for GraphQL carried over CBOR. Depends on: (`dec:practice:graphql-name`), (`spec:graphql:design`) and (`guide:graphql:integration`). Does not establish: a consumer invariant, interchange law, schema, execution adapter, CBOR byte entry or HTTP service (`cav:graphql:scope`).
 
 # GraphQL over CBOR · `spec:graphql:concept`
 

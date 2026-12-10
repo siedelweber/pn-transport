@@ -12,7 +12,7 @@ import tomllib
 
 
 ROOT = Path(__file__).resolve().parent.parent
-PACKAGES = {"pn-cbor-serde", "pn-cddl-serde", "pn-document", "pn-document-derive", "pn-envelope", "pn-interchange", "pn-hash"}
+PACKAGES = {"pn-cbor-serde", "pn-cddl-serde", "pn-document", "pn-document-derive", "pn-envelope", "pn-interchange", "pn-hash", "pn-graphql-cbor"}
 COMMON_REV = "887b5d9d01ed853dc193c90a5214309453603b68"
 REGEX_REV = "3f9fe69c2d6364087409caac7aacee6d56b17f92"
 GIT_SOURCES = {
@@ -700,7 +700,7 @@ def negative_controls():
             failures.append("fuzz-lock-checksum: accepted")
         local = [
             {"id": name, "name": name, "source": None, "manifest_path": str(ROOT / "packages" / directory / "Cargo.toml")}
-            for name, directory in (("pn-cbor-serde", "cbor-serde"), ("pn-cddl-serde", "cddl-serde"), ("pn-document", "document"), ("pn-document-derive", "document-derive"), ("pn-envelope", "envelope"), ("pn-interchange", "interchange"), ("pn-hash", "hash"))
+            for name, directory in (("pn-cbor-serde", "cbor-serde"), ("pn-cddl-serde", "cddl-serde"), ("pn-document", "document"), ("pn-document-derive", "document-derive"), ("pn-envelope", "envelope"), ("pn-interchange", "interchange"), ("pn-hash", "hash"), ("pn-graphql-cbor", "graphql-cbor"))
         ]
         registry_source = "registry+https://github.com/rust-lang/crates.io-index"
         consumer = {"id": "third-party", "name": "unrelated-consumer", "source": registry_source, "manifest_path": "/cargo/registry/unrelated-consumer/Cargo.toml"}

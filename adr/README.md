@@ -8,7 +8,7 @@
 
 ## GraphQL over CBOR sets · `sec:graphql:record-set`
 
-**Document (GraphQL set route)** · `guide:graphql:record-set` The [concept](013-graphql-cbor-concept.md) states the domain-neutral boundary and parser restriction; the [design](../docs/design/graphql-cbor.md) assigns stages, refusals and engine re-export; the [guide](../docs/graphql-cbor-guide.md) gives a neutral consumer sequence. [The package home](../packages/graphql-cbor/README.md) records that no crate is built yet. Concept, design and guide examinations occur in that order before code (`rule:practice:development-order`), (`crit:practice:finished-set`).
+**Document (GraphQL set route)** · `guide:graphql:record-set` The [concept](013-graphql-cbor-concept.md) states the domain-neutral boundary and parser restriction; the [design](../docs/design/graphql-cbor.md) assigns stages, refusals and engine re-export; the [guide](../docs/graphql-cbor-guide.md) gives a neutral consumer sequence. [The package home](../packages/graphql-cbor/README.md) records the built parser and the unbuilt engine re-export. Concept, design and guide examinations preceded parser code (`rule:practice:development-order`), (`crit:practice:finished-set`).
 
 **Report (Concept examination)** · `rep:graphql:concept-examination` On 2026-12-10 the concept was examined against (`crit:practice:finished-set`) and the lexical, phase, counting and default-document premises in peer-network-rs `aff45bc59f5f0577e13e3ae1afca38ed7ab673b0`. Its kinds and grounds matched those premises and the node executor's present behaviour. The front matter, source-accounting ground and default-document scope have been corrected; the concept is finished for design (`rec:graphql:concept`), (`rule:practice:completion-record`).
 

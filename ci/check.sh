@@ -194,6 +194,10 @@ if [[ $failed == 0 ]]; then step test-envelope-declarations cargo test -p pn-env
 fi
 if [[ $failed == 0 ]]; then step test-envelope-declarations-release cargo test -p pn-envelope --no-default-features --features derive,naming --offline --locked --release --test declarations_release --test declarations
 fi
+if [[ $failed == 0 ]]; then step build-graphql-cbor cargo build --offline --locked --profile gate -p pn-graphql-cbor --all-targets; fi
+if [[ $failed == 0 ]]; then step lint-graphql-cbor cargo clippy --offline --locked --profile gate -p pn-graphql-cbor --all-targets --no-deps -- -D warnings; fi
+if [[ $failed == 0 ]]; then step test-graphql-cbor cargo test --offline --locked --profile gate -p pn-graphql-cbor; fi
+if [[ $failed == 0 ]]; then step doc-graphql-cbor cargo test --offline --locked --profile gate -p pn-graphql-cbor --doc; fi
 if [[ $failed == 0 ]]; then step fuzz-bins cargo +nightly build --manifest-path packages/interchange/fuzz/Cargo.toml --bins --locked --offline; fi
 gate_resource_sample /output/gate-quiet-after-start.raw "$root"
 sleep 1

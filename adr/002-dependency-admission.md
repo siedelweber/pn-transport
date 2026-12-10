@@ -1,6 +1,6 @@
 # Dependency admission · `rec:extraction:dependencies`
 
-**Fact (Locked closure)** · `fact:extraction:locked-closure` The selected root lock has 201 reachable identities: seven local transport packages, 190 registry packages and four Git packages. The four Git packages are cli-common, pn-environment-context and pn-testkit from pn-common at `887b5d9d01ed853dc193c90a5214309453603b68`, and regexml 0.2.2 from the corrected fork at `3f9fe69c2d6364087409caac7aacee6d56b17f92`. The detached fuzz lock independently selects the same regexml Git source (`fact:extraction:source-tree`).
+**Fact (Locked closure)** · `fact:extraction:locked-closure` The selected root lock has 211 reachable identities: eight local transport packages, 199 registry packages and four Git packages. The four Git packages are cli-common, pn-environment-context and pn-testkit from pn-common at `887b5d9d01ed853dc193c90a5214309453603b68`, and regexml 0.2.2 from the corrected fork at `3f9fe69c2d6364087409caac7aacee6d56b17f92`. The detached fuzz lock independently selects the same regexml Git source (`fact:extraction:source-tree`).
 
 **Decision (Held source selection)** · `dec:extraction:held-revisions` Select each Git dependency by its full revision while the packages lack an admitted stable registry release. The hold fixes one reviewed source and feature graph for consumers; it ends with a stable release and renewed dependency admission, rather than a floating branch substitution. A new source or feature request requires the source, licence, compiler and operation evidence of (`[PEERNETWORK-rule:decomposition:stable-dependencies]`), (`[PEERNETWORK-rule:decomposition:fork-revisions]`).
 
@@ -18,7 +18,7 @@
 
 **Fact (Producer evidence)** · `fact:extraction:producer-evidence` At the selected tree the isolated entry built every target of the seven and passed workspace Clippy with warnings denied, release and no-default checks, tests, doctests, example and benchmark compilation, the source entry's thirty package rows and the detached fuzz build with rustc 1.102.0-nightly (d25cb0721 2026-12-06) on x86_64-unknown-linux-gnu. Compared with (`fact:extraction:source-tree`), the package targets, the ordinary and ignored test and doctest names of the thirteen selections and of each package's defaults, the package-selected dependency and feature trees of all twenty-three selections, the fuzz targets and trees, and the retained lock identities were equal (`alg:extraction:consumer-comparison`), (`alg:extraction:isolated-entry`).
 
-**Fact (Direct registry review)** · `fact:extraction:direct-registry-review` The public crates.io registry was examined from 2026-12-07T13:36:10Z through 2026-12-07T13:37:02Z for the eleven direct workspace requirements, the detached fuzz package's libfuzzer-sys requirement and its separately locked arbitrary and jobserver selections. All locked releases are unyanked. The table gives each locked version, latest stable release found, licence expression and the locked release's declared Rust floor; "not declared" means the registry did not state one. In the syn row, 3.0.10 serves the direct `syn = "3"` requirement, while 2.0.119 is locked through other packages' syn 2 requirements; the latest-stable comparison applies to the direct line (`fact:extraction:registry-admission`), (`[PEERNETWORK-rule:decomposition:stable-dependencies]`).
+**Fact (Direct registry review)** · `fact:extraction:direct-registry-review` The public crates.io registry was examined from 2026-12-07T13:36:10Z through 2026-12-07T13:37:02Z for the eleven original direct workspace requirements, the detached fuzz package's libfuzzer-sys requirement and its separately locked arbitrary and jobserver selections. The parser package's direct async-graphql-parser 7.2.1 requirement was examined in the public crates.io sparse registry index on 2026-12-10T14:48:42Z–2026-12-10T14:48:43Z: it is unyanked, was the latest stable release found and declares no Rust floor; its archive manifest declares MIT OR Apache-2.0. All listed locked releases are unyanked. The table gives the twelve direct requirements and the detached fuzz selections, each with its locked version, latest stable release found, licence expression and the locked release's declared Rust floor; "not declared" means the registry did not state one. In the syn row, 3.0.10 serves the direct `syn = "3"` requirement, while 2.0.119 is locked through other packages' syn 2 requirements; the latest-stable comparison applies to the direct line (`fact:extraction:registry-admission`), (`[PEERNETWORK-rule:decomposition:stable-dependencies]`).
 
 **Table (Direct registry examination)** · `tab:extraction:direct-registry`
 
@@ -35,6 +35,7 @@
 |syn|2.0.119, 3.0.10|3.0.10|MIT OR Apache-2.0|1.71|
 |quote|1.0.47|1.0.47|MIT OR Apache-2.0|1.71|
 |proc-macro2|1.0.107|1.0.107|MIT OR Apache-2.0|1.71|
+|async-graphql-parser|7.2.1|7.2.1|MIT OR Apache-2.0|not declared|
 |libfuzzer-sys|0.4.13|0.4.13|(MIT OR Apache-2.0) AND NCSA|not declared|
 |arbitrary|1.4.2|1.5.0|MIT OR Apache-2.0|1.63.0|
 |jobserver|0.1.35|0.1.35|MIT OR Apache-2.0|1.85|
@@ -43,7 +44,25 @@
 
 **Decision (Selected requirement forms)** · `dec:extraction:requirement-forms` tracing stays on its pre-1.0 minor line, whose API the moved packages use; criterion is measurement-only, without plotting or parallel analysis for the selected smoke runs; and serde_core is a private canonical-bridge traversal without derive or allocating collection policy (`fact:extraction:source-tree`), (`fact:extraction:direct-registry-review`).
 
-**Fact (Registry identities)** · `fact:extraction:registry-admission` The registry identities below retain the name, version and checksum of the selected source commit's locks (`fact:extraction:source-tree`) without refreshing resolution. The root-lock rows are the complete reachable registry set in the selected producer root lock; the detached fuzz lock's arbitrary, jobserver and libfuzzer-sys identities join them for checksum admission. Each source is `registry+https://github.com/rust-lang/crates.io-index`. The direct requirements and detached fuzz selections were separately examined against the public crates.io registry (`fact:extraction:direct-registry-review`), (`fact:extraction:locked-closure`), (`[PEERNETWORK-rule:decomposition:stable-dependencies]`).
+**Fact (Registry identities)** · `fact:extraction:registry-admission` The registry identities below retain every name, version and checksum from the selected source commit's locks (`fact:extraction:source-tree`) and add the nine identities admitted under (`dec:graphql:parser-admission`). The root-lock rows are the complete 199-identity registry set in this root lock; the detached fuzz lock's arbitrary, jobserver and libfuzzer-sys identities join them for checksum admission. Each source is `registry+https://github.com/rust-lang/crates.io-index`. The direct requirements and detached fuzz selections were separately examined against the public crates.io registry (`fact:extraction:direct-registry-review`), (`fact:extraction:locked-closure`), (`[PEERNETWORK-rule:decomposition:stable-dependencies]`).
+
+**Decision (Bounded parser closure)** · `dec:graphql:parser-admission` Admit async-graphql-parser 7.2.1 with upstream defaults off as pn-graphql-cbor's sole direct normal dependency. Its selected closure adds the nine registry identities in (`tab:graphql:parser-closure`); serde_json is a normal transitive edge for parser and value representation, not a JSON transport route. The selected parser closure has permissive terms, including ar_archive_writer's Apache-2.0 WITH LLVM-exception, memchr's Unlicense OR MIT, and unicode-ident's Unicode-3.0 conjunction, which can accompany the AGPL-3.0-only first-party source without relicensing it; this source-only tree copies no dependency source, each OR alternative qualifies without an exclusive selection, and a later binary distribution requires renewed notice assessment under (`dec:practice:licence-text`) and (`fact:extraction:fuzz-licence-handoff`). This admission covers the selected source, licence, compiler and build operations in (`fact:graphql:parser-evidence`) and does not admit an execution engine or consumer schema (`spec:graphql:design`), (`verif:graphql:closure-admission`).
+
+**Fact (Bounded parser source examination)** · `fact:graphql:parser-evidence` The parser 7.2.1 archive declares MIT OR Apache-2.0, carries both licence files, has no build script and declares no Rust floor; the selected nightly compiler is newer than the transitive floors examined, including psm and ar_archive_writer at 1.88.0. The dependency grammar ignores the tested BOM and line-comment forms, accepts escaped block quotes and returns a typed recursion-depth refusal; its own depth guard follows grammar parsing and does not replace caller ceilings (`assum:graphql:parser-grammar`), (`verif:graphql:focused-controls`). The selected x86_64 Linux closure compiles psm assembly through cc with target and ABI dispatch; psm exposes unsafe stack switching. stacker builds native support on Windows and uses unsafe stack growth and guard operations; pest_stack_guard's build script enables its native guard only for named target triples and reaches stacker and psm. object probes the compiler to set cfg and uses unsafe object-reading representations; ar_archive_writer has no build script, is compiled as psm's build dependency but runs only for a selected prebuilt assembly object such as wasm32, carries Apache-2.0 WITH LLVM-exception and has no src-level unsafe block in the examined archive. On the selected x86_64 Linux target, cc compiles and archives psm's assembly instead. This is a source and selected-build admission, not a total memory or parser-validation-time bound (`dec:graphql:parser-admission`), (`cav:graphql:resource-evidence`).
+
+**Table (Bounded parser closure)** · `tab:graphql:parser-closure` These nine new identities and 22 existing identities form the parser's 31-identity root-lock closure; their checksums are recorded in (`tab:extraction:registry-lock`). The existing normal and target identities are bytes, cfg-if, equivalent, hashbrown, indexmap, itoa, libc, memchr, serde, serde_core, serde_json, windows-link, windows-sys and zmij; the build and proc-macro identities are cc, find-msvc-tools, shlex, proc-macro2, quote, serde_derive, syn 3.0.10 and unicode-ident. Workspace resolution enables serde for bytes and indexmap, and serde_core for indexmap (`dec:graphql:parser-admission`).
+
+|New registry identity|Role in selected closure|
+|---------------------|------------------------|
+|async-graphql-parser 7.2.1|Executable syntax and typed parser depth|
+|async-graphql-value 7.2.1|Parser value representation|
+|pest 2.9.6|Grammar parser|
+|ucd-trie 0.1.7|Grammar character tables|
+|pest_stack_guard 1.0.1|Parser stack guard|
+|stacker 0.1.25|Native stack growth|
+|psm 0.1.32|Assembly stack switch|
+|object 0.39.1|Build-host object reading|
+|ar_archive_writer 0.5.5|Compiled build dependency of psm; archive writing only for selected prebuilt assembly objects, not x86_64 Linux|
 
 **Table (Selected registry lock identities)** · `tab:extraction:registry-lock`
 
@@ -59,8 +78,11 @@
 |anstyle-query|1.1.5|40c48f72fd53cd289104fc64099abca73db4166ad86ea0b4341abe65af83dadc|
 |anstyle-wincon|3.0.11|291e6a250ff86cd4a820112fb8898808a366d8f9f58ce16d1f538353ad55747d|
 |anyhow|1.0.104|330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470|
+|ar_archive_writer|0.5.5|523e5e187fff36fcb8d1d19ccf0ca4ca43ec3d158316057f66dc6f72716bc5ec|
 |arbitrary|1.4.2|c3d036a3c4ab069c7b410a2ce876bd74808d2d0888a82667669f8e783a898bf1|
 |arrayvec|0.7.8|d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56|
+|async-graphql-parser|7.2.1|e64ef70f77a1c689111e52076da1cd18f91834bcb847de0a9171f83624b07fbf|
+|async-graphql-value|7.2.1|3e3ef112905abea9dea592fc868a6873b10ebd3f983e83308f995d6284e9ba41|
 |async-trait|0.1.92|82f6aeea286b8eb4dd3431a1be1b59d290ace00f5bfd8e2a159bc2a05e2c1667|
 |autocfg|1.5.1|f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53|
 |bit-set|0.11.1|56d87354e4229f54a44f7bf2435906a4656dba36026ab6eaca629a2c436a691c|
@@ -143,6 +165,7 @@
 |metrics|0.24.6|89550ee9f79e88fef3119de263694973a8adb26c21d75322164fb8c493039fe2|
 |nu-ansi-term|0.50.3|7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5|
 |num-traits|0.2.19|071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841|
+|object|0.39.1|2e5a6c098c7a3b6547378093f5cc30bc54fd361ce711e05293a5cc589562739b|
 |once_cell|1.21.4|9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50|
 |once_cell_polyfill|1.70.2|384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe|
 |oorandom|11.1.5|d6790f58c7ff633d8771f42965289203411a5e5c68388703c06e14f24770b41e|
@@ -153,6 +176,8 @@
 |opentelemetry_sdk|0.33.1|372a912db2974d1990207006fd0e3aa0ef3fd4ad3be43c65cfaadf2206866061|
 |page_size|0.6.0|30d5b2194ed13191c1999ae0704b7839fb18384fa22e49b57eeaa97d79ce40da|
 |percent-encoding|2.3.2|9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220|
+|pest|2.9.6|5ec53fd1d256900a9a771bf2720d42cef6f8bc91b4e25065fbd291e3e7222576|
+|pest_stack_guard|1.0.1|9ac6154fd4418b8f0b82532c59c26f303f9ca59a64c883e8ce3971fd82733439|
 |pin-project-lite|0.2.17|a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd|
 |portable-atomic|1.15.0|05c8b63e8d9609db387f0324918f81d68fe27748f084ef092fb35954d0539a85|
 |ppv-lite86|0.2.21|85eae3c4ed2f50dcfe72643da4befc30deadb458a9b590d720cde2f2b1e97da9|
@@ -161,6 +186,7 @@
 |proptest|1.12.0|b8530004ccb15eae51c7e40009fbe317f341f804db54dc033eec1c50be28cfa0|
 |prost|0.14.4|528ac67416ff8646872a3c02cad9cc4ee5dc9f9540c9b10771855c95cb2e5ae1|
 |prost-derive|0.14.4|b570b25f7617e43d59005d0990ccb79e950a423952cea19671b7a876da390adf|
+|psm|0.1.32|4dcd034599e63b970727f70d79e02d62390a4a84f7c6b827c27c46d5ac3fa622|
 |quick-error|1.2.3|a1d01941d82fa2ab50be1e79e6714289dd7cde78eba4c074bc5a4374f650dfe0|
 |quote|1.0.47|1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001|
 |r-efi|5.3.0|69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f|
@@ -190,6 +216,7 @@
 |slab|0.4.12|0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5|
 |smallvec|1.16.3|5b3dc8af474f516a851ff4bd12db780f948b9250ad37211e4eec0bccea54e01b|
 |stable_deref_trait|1.2.1|6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596|
+|stacker|0.1.25|707f49d46706bacf8a2b00d51dace3f9de527c13eec3778f570c411f89e69967|
 |strsim|0.11.1|7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f|
 |syn|2.0.119|872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297|
 |syn|3.0.10|4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79|
@@ -211,6 +238,7 @@
 |tracing-serde|0.2.0|704b1aeb7be0d0a84fc9828cae51dab5970fee5088f83d1dd7ee6f6246fc6ff1|
 |tracing-subscriber|0.3.23|cb7f578e5945fb242538965c2d0b04418d38ec25c79d160cd279bf0731c8d319|
 |typenum|1.20.1|b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20|
+|ucd-trie|0.1.7|2896d95c02a80c6d6a5d6e953d479f5ddf2dfdb6a244441010e373ac0fb88971|
 |unarray|0.1.4|eaea85b334db583fe3274d12b4cd1880032beab409c0d774be044d4480ab9a94|
 |unicode-ident|1.0.27|a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563|
 |utf8parse|0.2.2|06abde3611657adf66d383f00b093d7faecc7fa57071cce2578660c9f1010821|

@@ -13,6 +13,7 @@ FEATURE_CLASSES = {
     "pn-envelope": {"default": "production", "derive": "production", "naming": "production"},
     "pn-interchange": {},
     "pn-hash": {"default": "production", "blake3": "production", "std-adapter": "production"},
+    "pn-graphql-cbor": {},
 }
 EXTERNAL_SUPPORT = {
     "cli-common": {"debug-observation": "production", "observation-test-hook": "development-only"},
@@ -43,6 +44,8 @@ def validate(metadata):
     local = {package["name"]: package for package in metadata["packages"] if package["id"] in members}
     if set(local) != set(FEATURE_CLASSES):
         fail("transport package inventory differs")
+    if {"async-graphql", "async-graphql-derive"} & {package["name"] for package in metadata["packages"]}:
+        fail("GraphQL parser-only selection resolves engine or derive")
     support = {package["name"]: package for package in metadata["packages"] if package["name"] in EXTERNAL_SUPPORT}
     if set(support) != set(EXTERNAL_SUPPORT):
         fail("support package inventory differs")

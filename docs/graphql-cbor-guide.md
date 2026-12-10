@@ -1,6 +1,6 @@
 # GraphQL over CBOR integration · `guide:graphql:integration`
 
-**Document (Parser-first integration)** · `guide:graphql:integration-route` This guide describes the specified pn-graphql-cbor boundary before its package is built. A consumer supplies finite `Limits`, runs the ordered stages of (`sig:graphql:bounds-api`), maps their typed refusals at its own boundary and validates only the returned `Admitted` document. It retains schema, resolver, edition, cancellation, deadline, cost, byte presentation and HTTP decisions (`dec:graphql:library-direction`), (`cav:graphql:scope`).
+**Document (Parser-first integration)** · `guide:graphql:integration-route` This guide describes the built pn-graphql-cbor parser boundary. A consumer supplies finite `Limits`, runs the ordered stages of (`sig:graphql:bounds-api`), maps their typed refusals at its own boundary and validates only the returned `Admitted` document. It retains schema, resolver, edition, cancellation, deadline, cost, byte presentation and HTTP decisions (`dec:graphql:library-direction`), (`cav:graphql:scope`).
 
 ## Checked document sequence · `sec:graphql:integration-sequence`
 
@@ -14,7 +14,7 @@
 
 **Algorithm (Verifying the integration)** · `alg:graphql:verification` At the parser commit, run the focused lexical, graph, expansion, default-document and typed-refusal controls, including each exact and one-below allowance; then run the producer's full entry with the new package selected. At the re-export commit, run the separate consumer test, formatting and warning-denied lint selections with the engine feature, plus package-alone metadata for both feature states. At consumer uptake, compare its old and new byte, message class, ceiling key and refusal-order witnesses before replacing direct family dependencies (`verif:graphql:focused-controls`), (`verif:graphql:reexport-consumer`), (`rule:practice:consumer-notice`).
 
-**Table (Planned verification batteries)** · `tab:graphql:batteries` These commands become runnable when their corresponding package or witness is added; they are obligations, not evidence that the present seven-member tree executes them (`alg:graphql:verification`).
+**Table (Verification batteries)** · `tab:graphql:batteries` The parser rows run for the built eighth member; the engine and independent witness rows remain obligations until those selections are added (`alg:graphql:verification`).
 
 |Selection|Command|
 |---------|-------|

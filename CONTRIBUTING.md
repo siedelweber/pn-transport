@@ -26,9 +26,9 @@
 
 **Rule (Recording completion)** · `rule:practice:completion-record` Name the covered documents in the set's entry document and record their examination against (`crit:practice:finished-set`). Record open decisions and what waits on them so a later stage does not silently treat an open choice as settled.
 
-**Fact (Declared document homes)** · `fact:practice:document-homes` [.linter/owners.toml](.linter/owners.toml) admits adr/ for records, docs/ for documents and the seven built package trees for their retained owners and the pn-graphql-cbor documentation home for GRAPHQLCBOR. It also covers the isolated entry and root configuration; an unowned tracked path fails the current check (`dec:practice:code-home`).
+**Fact (Declared document homes)** · `fact:practice:document-homes` [.linter/owners.toml](.linter/owners.toml) admits adr/ for records, docs/ for documents and the eight built package trees for their owners, including pn-graphql-cbor for GRAPHQLCBOR. It also covers the isolated entry and root configuration; an unowned tracked path fails the current check (`dec:practice:code-home`).
 
-**Decision (Code home)** · `dec:practice:code-home` The seven built package paths retain their CBORSERDE, CDDLSERDE, DOCMODEL, DOCDERIVE, ENVELOPE, INTERCHANGE and HASH partitions; the specified pn-graphql-cbor documentation home has the exclusive GRAPHQLCBOR partition. Their Rust comments, tests, examples, benches and fuzz targets receive the applicable owner policy, with selected item-local exceptions kept in the source blobs (`fact:practice:document-homes`), (`dec:extraction:package-ownership`), (`obs:practice:linter-boundary`).
+**Decision (Code home)** · `dec:practice:code-home` The original seven package paths retain their CBORSERDE, CDDLSERDE, DOCMODEL, DOCDERIVE, ENVELOPE, INTERCHANGE and HASH partitions; the built pn-graphql-cbor package has the exclusive GRAPHQLCBOR partition. Their Rust comments, tests, examples, benches and fuzz targets receive the applicable owner policy, with selected item-local exceptions kept in the source blobs (`fact:practice:document-homes`), (`dec:extraction:package-ownership`), (`obs:practice:linter-boundary`).
 
 ## Give each statement a home · `sec:practice:statement-homes`
 
