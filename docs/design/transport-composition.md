@@ -52,7 +52,7 @@
 
 ## Explicit following · `sec:transport:transport-composition-explicit-following`
 
-**Rule (Explicit following)** · `rule:composition:explicit-following` Make following a reference an explicit action separate from checking it, without automatic recursive following or an invented graph-depth policy, and subject requested fetch/check work to the caller allowance and distinct exhaustion requirements (`inv:execution:the-allowance-bounds-library-work-and-resolver-calls`), (`inv:execution:exhaustion-cannot-masquerade-as-completion`), (`inv:composition:reference-checking-is-not-implicit-traversal`).
+**Rule (Explicit following)** · `rule:composition:explicit-following` Make following a reference an explicit action separate from checking it, without automatic recursive following or an invented graph-depth policy, and subject requested fetch/check work to the caller allowance and distinct exhaustion requirements (`inv:execution:the-allowance-bounds-library-work-and-resolver-calls`), (`inv:execution:exhaustion-cannot-masquerade-as-completion`), (`inv:composition:reference-checking-is-not-implicit-traversal`), (`rule:execution:caller-allowance-and-fallback`), (`rule:execution:counted-library-work`), (`rule:execution:no-calls-after-exhaustion`), (`rule:execution:distinct-exhaustion-error`).
 
 **Verification (Explicit following conformance)** · `verif:composition:explicit-following-conformance` Check a document with further references and observe no unrequested resolver calls; explicitly follow a deep or circular graph with a finite allowance and confirm accounted exhaustion with no subsequent calls (`rule:composition:explicit-following`).
 
