@@ -41,7 +41,7 @@
 
 ## Scope boundary · `sec:xchg:scope`
 
-**Convention (Out of scope)** · `conv:xchg:out-of-scope` Domain truth, authentication, deployment lifecycle and storage policy remain outside the library. Names, contract authoring/readback support, composition, explicit retrieval and GraphQL rules/execution are inside its scope. The old assigned-registry helper supplies none of those merely by accepting an envelope.
+**Convention (Out of scope)** · `conv:xchg:out-of-scope` Domain truth, authentication, deployment lifecycle and storage policy remain outside the library. Names, contract authoring/readback support, composition, explicit retrieval and GraphQL rules/execution are inside its scope. The old assigned-registry helper supplies none of those merely by accepting an envelope (`rule:documents:two-deterministic-contract-kinds`), (`rule:documents:exact-cddl-text-body`), (`rule:documents:contract-head-directives`), (`rule:documents:cddl-query-contents`).
 
 ## Verification · `sec:xchg:verification`
 
