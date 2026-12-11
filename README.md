@@ -10,7 +10,7 @@
 
 **Principle (Domain facts stay with consumers)** · `prin:practice:domain-boundary` Transport decides from syntax, bytes, declared schemas and resource allowances. A decision needing a consumer's token, account, chain or other domain fact belongs with that consumer. This makes encoding and refusals reviewable at their boundary (`arg:practice:local-reasoning`).
 
-**Caveat (What this repository does not supply)** · `cav:practice:no-domain` This repository supplies no application schema, view type, identity recipe, domain validation, storage service or network protocol (`prin:practice:domain-boundary`). The Peer Network's API control carriers stay in its node package (`dec:practice:api-carriers`). A carried document keeps its canonical name and acceptance laws; carriage adds no meaning to its contents (`[PEERNETWORK-amend:interchange:api-messages]`).
+**Caveat (What this repository does not supply)** · `cav:practice:no-domain` The library supplies no application domain truth, authentication policy, storage service or network lifecycle. Consumers retain their schemas, meaning contracts, resolver semantics and domain naming recipes. A carried child keeps its own declared form and exact named bytes; carriage imposes neither a universal canonical form nor the assigned-registry compatibility laws (`prin:representation:strict-where-bytes-must-be-reproduced-faithful-elsewhere`).
 
 ## Transport crates · `sec:practice:crates`
 

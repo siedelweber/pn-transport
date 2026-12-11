@@ -1,6 +1,6 @@
 # Transport extraction · `rec:extraction:source`
 
-**Decision (Package ownership)** · `dec:extraction:package-ownership` pn-cbor-serde, pn-cddl-serde, pn-document, pn-document-derive, pn-envelope, pn-interchange and pn-hash retain CBORSERDE, CDDLSERDE, DOCMODEL, DOCDERIVE, ENVELOPE, INTERCHANGE and HASH ownership, respectively. Their package statements move with the nineteen library invariants and four extensions adopted locally in (`dec:extraction:invariant-adoption`); consumer record duties remain PEERNETWORK-owned (`rule:practice:invariant-adoption`), (`alg:practice:registry-renewal`).
+**Decision (Package ownership)** · `dec:extraction:package-ownership` The extracted package ownership partitions remain unchanged. Their local invariants and extensions have the scoped status recorded in document foundations; consumer record duties remain PEERNETWORK-owned. The new transport basis belongs to PNTRANSPORT and creates no consumer-domain adoption.
 
 **Fact (Selected source)** · `fact:extraction:source-tree` At the import, the 149 selected package paths had the modes and blobs of peer-network-rs commit `1ced8a616489696479928e12f27a699f1242186e`, tree `a58fd03bf8b844b0dd56ac45a3c79f91733fbbd5`, in SHA-1 Git object format. The earlier comparison source is `f7b381f67a7e5e1167e071650ab606c338c92707`; the transport foundation is `05fbc24a8125d4b96b5209e3239e1bc61e6be515`. These identities bind provenance, not a future published producer revision (`dec:extraction:package-ownership`).
 
