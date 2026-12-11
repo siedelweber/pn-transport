@@ -1,6 +1,6 @@
 # GraphQL over CBOR integration · `guide:graphql:integration`
 
-**Document (Parser-first integration)** · `guide:graphql:integration-route` This guide describes the built pn-graphql-cbor parser boundary. A consumer supplies finite `Limits`, runs the ordered stages of (`sig:graphql:bounds-api`), maps their typed refusals at its own boundary and validates only the returned `Admitted` document. It retains schema, resolver, edition, cancellation, deadline, cost, byte presentation and HTTP decisions (`dec:graphql:library-direction`), (`cav:graphql:scope`).
+**Document (Parser-first integration)** · `guide:graphql:integration-route` This guide covers the built parser helper and present consumer integration, not the complete library exchange. Consumer validation, cost admission and byte presentation in that integration are gaps relative to library ownership; domain meaning, resolver behavior, deployment, cancellation and wire remain consumer concerns (`rule:graphql:rules-ownership`).
 
 ## Checked document sequence · `sec:graphql:integration-sequence`
 

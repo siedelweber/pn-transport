@@ -121,3 +121,81 @@
 **Rule (Contract retrieval agreement)** · `rule:graphql:contract-retrieval-agreement` On a CDDL query, fetch the named CDDL document through the common route, check its name and compare the fetched text's head namespace and three-part version with the query document, reporting the contract finding separately from value conformance (`inv:graphql:every-sdl-defined-type-has-its-pinned-meaning-contract`), (`inv:composition:retrieved-bytes-match-their-name`), (`inv:evidence:findings-stay-specific-to-their-evidence`).
 
 **Verification (Contract retrieval agreement conformance)** · `verif:graphql:contract-retrieval-agreement-conformance` Return a correctly named document with mismatching namespace or version, then mismatching bytes with apparently correct directives; neither produces a successful contract-agreement finding, and neither changes the independent value finding into success (`rule:graphql:contract-retrieval-agreement`).
+
+## Rules ownership · `sec:transport:transport-graphql-rules-ownership`
+
+**Rule (Rules ownership)** · `rule:graphql:rules-ownership` Keep parsing, validation, coercion, field collection and request/answer forms in the library-owned rules layer below execution, leaving consumer schema content, views, resolver semantics and domain errors to consumers and keeping consumer restrictions explicit (`inv:graphql:representation-does-not-change-operation-meaning`), (`inv:execution:the-consumer-contract-is-independent-of-the-engine`), (`inv:execution:published-sdl-pins-layout-and-meaning-contracts`), (`inv:architecture:dependencies-preserve-ownership-boundaries`), (`inv:architecture:rules-can-judge-an-answer-without-execution`).
+
+**Verification (Rules ownership conformance)** · `verif:graphql:rules-ownership-conformance` Inspect public responsibilities and dependencies, then run invalid-operation and response-shape checks without delegating their decisions to an interim execution engine or generic codec policy (`rule:graphql:rules-ownership`).
+
+## Engine-independent answer checking · `sec:transport:transport-graphql-engine-independent-answer-checking`
+
+**Rule (Engine-independent answer checking)** · `rule:graphql:engine-independent-answer-checking` Check a stored answer's GraphQL validity, response form and type-contract conformance from the necessary operation, variables, published SDL and pinned contracts without an execution engine or rerunning resolvers (`inv:evidence:findings-stay-specific-to-their-evidence`), (`inv:architecture:dependencies-preserve-ownership-boundaries`), (`inv:architecture:rules-can-judge-an-answer-without-execution`).
+
+**Verification (Engine-independent answer checking conformance)** · `verif:graphql:engine-independent-answer-checking-conformance` Check retained valid and invalid answers with resolver invocation unavailable; remove necessary bound material and confirm that the limitation is reported rather than filled by a current schema or a fresh execution (`rule:graphql:engine-independent-answer-checking`).
+
+## Collected response order · `sec:transport:transport-graphql-collected-response-order`
+
+**Rule (Collected response order)** · `rule:graphql:collected-response-order` Write ordinary CBOR response-object maps in collected response-name order and preserve that order on library reading, accounting for aliases, applicable fragments, merged repeated selections, variable-dependent `@skip` and `@include` and runtime fragment conditions rather than resolver completion timing (`inv:representation:faithful-representation-retains-presentation`), (`inv:graphql:representation-does-not-change-operation-meaning`), (`inv:presentation:produced-presentation-follows-the-operation`).
+
+**Verification (Collected response order conformance)** · `verif:graphql:collected-response-order-conformance` Vary aliases, variables, runtime types and resolver completion timing in a query with fragments and repeated selections, then compare produced and read-back order with the collected response names (`rule:graphql:collected-response-order`).
+
+## Order apart from validity · `sec:transport:transport-graphql-order-apart-from-validity`
+
+**Rule (Order apart from validity)** · `rule:graphql:order-apart-from-validity` Report a valid received answer as “valid, in collected order” or “valid, not in collected order,” without rejecting it solely for order or reordering the received answer (`inv:representation:a-reader-checks-bytes-and-never-rewrites-them`), (`inv:presentation:order-findings-do-not-alter-validity-or-bytes`), (`inv:evidence:findings-stay-specific-to-their-evidence`).
+
+**Verification (Order apart from validity conformance)** · `verif:graphql:order-apart-from-validity-conformance` Check two otherwise equal valid answers with different field orders; compare equal validity, different order findings and unchanged received bytes (`rule:graphql:order-apart-from-validity`).
+
+## Schema binding in extensions · `sec:transport:transport-graphql-schema-binding-in-extensions`
+
+**Rule (Schema binding in extensions)** · `rule:graphql:schema-binding-in-extensions` Bind every response to the consumer's schema namespace-and-edition label and blob name of its published SDL under the library's reverse-domain key in `extensions`, placing all library extension entries there and retaining only `data`, `errors` and `extensions` as top-level fields; the library key is `io.github.siedelweber.pntransport`, and the schema-binding field layout is specified in the rules-layer design stage (`dec:transport:library-namespace-root`), (`inv:execution:published-sdl-pins-layout-and-meaning-contracts`), (`inv:documents:reading-declarations-remain-attached-to-their-object`), (`inv:documents:declaration-roles-do-not-collapse-into-one-another`), (`inv:evidence:an-answer-retains-its-claimed-context`).
+
+**Verification (Schema binding in extensions conformance)** · `verif:graphql:schema-binding-in-extensions-conformance` Inspect successful and error responses for their schema binding and top-level shape, and combine library entries with tracing and consumer extensions without unnamespaced collisions (`rule:graphql:schema-binding-in-extensions`).
+
+## Optional durable record · `sec:transport:transport-graphql-optional-durable-record`
+
+**Rule (Optional durable record)** · `rule:graphql:optional-durable-record` Make durable mode consumer-chosen, wrapping the plain response as tag-24 bytes and binding its operation name, operation identity and variables without changing the enclosed response; the durable record takes one label under `io.github.siedelweber.pntransport`, with that label and its exact field layout specified in the rules-layer design stage (`dec:transport:library-namespace-root`), (`inv:composition:encapsulation-preserves-the-named-child`), (`inv:evidence:an-answer-retains-its-claimed-context`).
+
+**Verification (Optional durable record conformance)** · `verif:graphql:optional-durable-record-conformance` Compare plain and durable modes for the same delivered response, inspecting exact enclosed bytes and all contextual bindings while varying the operation name and variables independently (`rule:graphql:optional-durable-record`).
+
+## Named operation text · `sec:transport:transport-graphql-named-operation-text`
+
+**Rule (Named operation text)** · `rule:graphql:named-operation-text` Give every bound operation a blob name over its exact source text, with the text carried inline or retrieved by that name through the common route (`inv:representation:a-name-keeps-its-declared-promise`), (`inv:composition:retrieved-bytes-match-their-name`), (`inv:evidence:an-answer-retains-its-claimed-context`).
+
+**Verification (Named operation text conformance)** · `verif:graphql:named-operation-text-conformance` Bind two operation texts returning equal data, verify their exact text names and exercise both inline and fetched delivery without collapsing their identities (`rule:graphql:named-operation-text`).
+
+## Variable bindings · `sec:transport:transport-graphql-variable-bindings`
+
+**Rule (Variable bindings)** · `rule:graphql:variable-bindings` Allow durable variable bindings inline or by name at the consumer's choice, preserving the bound variables and omission/null distinctions in either form; the exact binding layout is specified in the rules-layer design stage (`inv:graphql:representation-does-not-change-operation-meaning`), (`inv:documents:reading-declarations-remain-attached-to-their-object`), (`inv:evidence:an-answer-retains-its-claimed-context`).
+
+**Verification (Variable bindings conformance)** · `verif:graphql:variable-bindings-conformance` Compare inline and named bindings for the same variables, then vary or omit a variable and inspect the changed context; unavailable named values remain unavailable rather than replaced or treated as secret (`rule:graphql:variable-bindings`).
+
+## Response blob identity · `sec:transport:transport-graphql-response-blob-identity`
+
+**Rule (Response blob identity)** · `rule:graphql:response-blob-identity` Name a durable response only as a blob over its exact delivered bytes, preserving those bytes in its durable record under (`rule:composition:named-child-carriage`), (`inv:representation:a-name-keeps-its-declared-promise`), (`inv:composition:encapsulation-preserves-the-named-child`), (`inv:presentation:produced-presentation-follows-the-operation`), (`inv:evidence:an-answer-retains-its-claimed-context`).
+
+**Verification (Response blob identity conformance)** · `verif:graphql:response-blob-identity-conformance` Name a delivered response, carry it through durable-record handling and verify the retained bytes; a separately re-encoded response must be checked as its own bytes rather than inheriting the old blob name (`rule:graphql:response-blob-identity`).
+
+## No response canonicalization contract · `sec:transport:transport-graphql-no-response-canonicalization-contract`
+
+**Rule (No response canonicalization contract)** · `rule:graphql:no-response-canonicalization-contract` Supply no response-wide reproducible name, query-order deterministic naming profile, canonical naming copy or error-order rule, keeping reproducible names with independently canonical embedded documents (`inv:representation:a-name-keeps-its-declared-promise`), (`inv:representation:faithful-representation-retains-presentation`), (`inv:composition:encapsulation-preserves-the-named-child`), (`inv:presentation:produced-presentation-follows-the-operation`), (`inv:presentation:order-findings-do-not-alter-validity-or-bytes`).
+
+**Verification (No response canonicalization contract conformance)** · `verif:graphql:no-response-canonicalization-contract-conformance` Inspect response naming and checking interfaces for these absent promises and test that a canonical child can reproduce its name while the containing response retains only its delivered-byte blob claim (`rule:graphql:no-response-canonicalization-contract`).
+
+## Separate answer findings · `sec:transport:transport-graphql-separate-answer-findings`
+
+**Rule (Separate answer findings)** · `rule:graphql:separate-answer-findings` Report separately bytes against their name, schema identity against fetched SDL, validity for operation and schema, collected order, each SDL-defined-type value against its type's CDDL, each contract's name and directive agreement with its query document, and each reference's outcome, with no overall “verified” status or success inferred from an absent finding; exact report encoding is specified in the rules-layer design stage (`inv:graphql:every-sdl-defined-type-has-its-pinned-meaning-contract`), (`inv:execution:published-sdl-pins-layout-and-meaning-contracts`), (`inv:execution:exhaustion-cannot-masquerade-as-completion`), (`inv:composition:retrieved-bytes-match-their-name`), (`inv:composition:availability-and-completeness-claims-remain-honest`), (`inv:presentation:order-findings-do-not-alter-validity-or-bytes`), (`inv:evidence:an-answer-retains-its-claimed-context`), (`inv:evidence:findings-stay-specific-to-their-evidence`), (`inv:architecture:rules-can-judge-an-answer-without-execution`).
+
+**Verification (Separate answer findings conformance)** · `verif:graphql:separate-answer-findings-conformance` Combine a byte-name match with a layout-valid but CDDL-invalid value and a correctly named contract with mismatching directives; inspect independent findings, then interrupt checking and confirm that unfinished checks remain unreported as success (`rule:graphql:separate-answer-findings`).
+
+## External authenticity · `sec:transport:transport-graphql-external-authenticity`
+
+**Rule (External authenticity)** · `rule:graphql:external-authenticity` Provide no signature field in the library's durable record while supporting its carriage as a named tag-24 document inside a consumer's signed document (`inv:composition:encapsulation-preserves-the-named-child`), (`inv:evidence:an-answer-retains-its-claimed-context`), (`inv:evidence:a-check-does-not-claim-domain-truth-or-authenticity`).
+
+**Verification (External authenticity conformance)** · `verif:graphql:external-authenticity-conformance` Inspect the record description for absence of a signature field and carry a named record in an outer document without altering its bytes or attributing the outer signature policy to the library (`rule:graphql:external-authenticity`).
+
+## Limited evidence claims · `sec:transport:transport-graphql-limited-evidence-claims`
+
+**Rule (Limited evidence claims)** · `rule:graphql:limited-evidence-claims` Define each finding in naming, validation and evidence reports by the check it performed and the inputs it covered, and include no result, status or field asserting authenticity, authorization, domain truth, secrecy, collision resistance, deterministic resolver effects, termination or later availability (`inv:execution:exhaustion-cannot-masquerade-as-completion`), (`inv:composition:availability-and-completeness-claims-remain-honest`), (`inv:evidence:findings-stay-specific-to-their-evidence`), (`inv:evidence:a-check-does-not-claim-domain-truth-or-authenticity`).
+
+**Verification (Limited evidence claims conformance)** · `verif:graphql:limited-evidence-claims-conformance` Check a structurally valid but false domain statement, an unsigned record and a named guessable variable; inspect that successful structural and byte findings neither authenticate them nor claim secrecy, truth or availability (`rule:graphql:limited-evidence-claims`).
