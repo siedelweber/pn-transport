@@ -48,7 +48,7 @@
 
 **Rule (CDDL query contents)** · `rule:documents:cddl-query-contents` Put the contract namespace, three-part version and self-describing CDDL document name in the CDDL query document, with no type-name field because the SDL supplies the association; the exact field layout is specified in the rules-layer design stage (`inv:graphql:every-sdl-defined-type-has-its-pinned-meaning-contract`), (`inv:documents:reading-declarations-remain-attached-to-their-object`), (`inv:documents:declaration-roles-do-not-collapse-into-one-another`).
 
-**Verification (CDDL query contents conformance)** · `verif:documents:cddl-query-contents-conformance` Decode a query without fetching anything and recover all three requested facts; inspect its description for the absence of a type-name field and compare its contract metadata with the fetched head directives through the separately specified retrieval agreement (`rule:documents:cddl-query-contents`).
+**Verification (CDDL query contents conformance)** · `verif:documents:cddl-query-contents-conformance` Decode a query without fetching anything and recover all three requested facts; inspect its description for the absence of a type-name field and compare its contract metadata with the fetched head directives through the separately specified retrieval agreement (`rule:graphql:contract-retrieval-agreement`), (`rule:documents:cddl-query-contents`).
 
 ## Accepted external byte sets · `sec:transport:transport-documents-accepted-external-byte-sets`
 
