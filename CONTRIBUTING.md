@@ -12,7 +12,7 @@
 
 **Rule (Consumer notice before landing)** · `rule:practice:consumer-notice` Tell every known consumer before landing a change that alters, relative to the published commit it pins, bytes, names, refusals, bounds or charges it relies on. Identify the old and proposed behavior, the pinned published commit and the proposed change's reviewed tree; its signed public ID follows at publication. Identify required adaptation and let each consumer judge its own domain consequences. This applies to hashing selections and framing as well as schema and codec behavior (`outlook:practice:consumer-pins`), (`fact:practice:hash-selection`).
 
-**Requirement (Outside hashers)** · `req:practice:outside-hasher` Keep the 32-byte Hash and Hasher protocol usable as a public contract by an outside implementation. Its generic byte-writing interface must not require the optional BLAKE3 backend; production document-name selection remains a consumer choice (`sig:xchg:hash-pair-api`), (`dec:practice:hash-selection-point`).
+**Requirement (Outside hashers)** · `req:practice:outside-hasher` Keep the public hashing contract independent of CBOR and usable by outside implementations: bytes in, digest out, with an algorithm identifier, a fixed output length for each algorithm and published test vectors. Supply BLAKE3 with a 32-byte output initially; another algorithm uses its own identifier and declared length. Document and composition facilities own name encoding and checking (`rule:composition:minimal-hashing-contract`).
 
 ## How the work grows · `sec:practice:development`
 

@@ -1,6 +1,6 @@
 # Transport extraction design · `guide:extraction:design`
 
-**Goal (A shared transport boundary)** · `goal:extraction:boundary` The extracted packages retain their provenance while the library's intended boundary is CBOR-native GraphQL with separately useful representation, document and composition facilities and independent hashing. The selected fixed-width hashing interface is an implementation limitation.
+**Goal (A shared transport boundary)** · `goal:extraction:boundary` The extracted packages retain their provenance while the library's intended boundary is CBOR-native GraphQL with separately useful representation, document and composition facilities and independent hashing. The selected fixed-width hashing interface is an implementation limitation (`rule:composition:minimal-hashing-contract`).
 
 **Argument (One-way package graph)** · `arg:extraction:direction` The selected workspace has seven path packages and admits external registry, pn-common and regexml sources. A consumer-owned package, source checkout or generated domain input in the producer's resolved graph would make the shared transport boundary depend on its first consumer. The isolated entry therefore checks source identity and refuses undeclared runtime paths, while package tests use only their selected metadata handoff (`goal:extraction:boundary`), (`fact:extraction:locked-closure`).
 

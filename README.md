@@ -6,11 +6,11 @@
 
 ## The boundary · `sec:practice:boundary`
 
-**Explanation (What travels)** · `expl:practice:transport-scope` CBOR values/codecs and CDDL descriptions form the foundation; declaration-bearing documents and composition use independent hashing; GraphQL rules sit below execution. These facilities are separately importable within the GraphQL-led scope. Existing canonical Value, assigned-envelope and parser APIs are implementation subsets, not the complete library contract (`rule:cbor:faithful-default`).
+**Explanation (What travels)** · `expl:practice:transport-scope` CBOR values/codecs and CDDL descriptions form the foundation; declaration-bearing documents and composition use independent hashing; GraphQL rules sit below execution. These facilities are separately importable within the GraphQL-led scope. Existing canonical Value, assigned-envelope and parser APIs are implementation subsets, not the complete library contract (`rule:cbor:faithful-default`), (`rule:composition:minimal-hashing-contract`).
 
 **Principle (Domain facts stay with consumers)** · `prin:practice:domain-boundary` Transport decides from syntax, bytes, declared schemas and resource allowances. A decision needing a consumer's token, account, chain or other domain fact belongs with that consumer. This makes encoding and refusals reviewable at their boundary (`arg:practice:local-reasoning`).
 
-**Caveat (What this repository does not supply)** · `cav:practice:no-domain` The library supplies no application domain truth, authentication policy, storage service or network lifecycle. Consumers retain their schemas, meaning contracts, resolver semantics and domain naming recipes. A carried child keeps its own declared form and exact named bytes; carriage imposes neither a universal canonical form nor the assigned-registry compatibility laws (`prin:representation:strict-where-bytes-must-be-reproduced-faithful-elsewhere`).
+**Caveat (What this repository does not supply)** · `cav:practice:no-domain` The library supplies no application domain truth, authentication policy, storage service or network lifecycle. Consumers retain their schemas, meaning contracts, resolver semantics and domain naming recipes. A carried child keeps its own declared form and exact named bytes; carriage imposes neither a universal canonical form nor the assigned-registry compatibility laws (`prin:representation:strict-where-bytes-must-be-reproduced-faithful-elsewhere`), (`rule:composition:independent-child-forms`).
 
 ## Transport crates · `sec:practice:crates`
 
@@ -29,9 +29,9 @@
 |pn-hash|32-byte hash protocol and optional hashers|
 |pn-graphql-cbor|Bounded GraphQL parsing and optional engine-family re-export|
 
-**Fact (Hasher selection)** · `fact:practice:hash-selection` This repository owns the 32-byte Hash and Hasher protocol and an optional BLAKE3 backend. Each consumer declares its own name recipe and selects a conforming hasher; the Peer Network selects BLAKE3 for its declared roles (`sig:xchg:hash-pair-api`), (`[PEERNETWORK-rule:identity:platform-hash]`), (`dec:practice:hash-selection-point`).
+**Fact (Hasher selection)** · `fact:practice:hash-selection` The current Hash and Hasher interface returns 32 bytes and has an optional BLAKE3 backend. This is the present implementation, not conformance to the algorithm-identified, per-algorithm-length contract; consumer recipe selection remains distinct from the library's initially supplied BLAKE3 algorithm (`rule:composition:minimal-hashing-contract`), (`rule:composition:hash-test-vectors`).
 
-**Decision (Document-name selection point)** · `dec:practice:hash-selection-point` The declared role's consumer binds the recipe and its hasher; transport supplies the neutral naming route without choosing a consumer recipe or backend (`fact:practice:hash-selection`), (`[PEERNETWORK-rule:identity:recipe-permanence]`).
+**Decision (Document-name selection point)** · `dec:practice:hash-selection-point` Consumers retain their domain preimage and recipe choices. The library supplies BLAKE3-32 initially and accepts consumer algorithms under their own namespaces through its independent hashing contract; its self-describing name format records algorithm, kind and digest and identifies the covering profile for reproducible names (`rule:documents:self-describing-cbor-names`), (`rule:composition:minimal-hashing-contract`).
 
 **Decision (API control carrier placement)** · `dec:practice:api-carriers` The Peer Network's closed control schema, register and publishers live in its node package; pn-interchange carries only generic transport entries (`prin:practice:domain-boundary`), (`dec:xchg:crate-layout`).
 
