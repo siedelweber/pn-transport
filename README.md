@@ -6,15 +6,15 @@
 
 ## The boundary · `sec:practice:boundary`
 
-**Explanation (What travels)** · `expl:practice:transport-scope` CBOR values/codecs and CDDL descriptions form the foundation; declaration-bearing documents and composition use independent hashing; GraphQL rules sit below execution. These facilities are separately importable within the GraphQL-led scope. Existing canonical Value, assigned-envelope and parser APIs are implementation subsets, not the complete library contract (`rule:cbor:faithful-default`), (`rule:composition:minimal-hashing-contract`).
+**Explanation (What travels)** · `expl:practice:transport-scope` CBOR values/codecs and CDDL descriptions form the foundation; declaration-bearing documents and composition use independent hashing; GraphQL rules sit below execution. These facilities are separately importable within the GraphQL-led scope. Existing canonical Value, assigned-envelope and parser APIs are implementation subsets, not the complete library contract (`rule:cbor:faithful-default`), (`rule:composition:minimal-hashing-contract`), (`rule:compatibility:directional-separately-useful-facilities`).
 
 **Principle (Domain facts stay with consumers)** · `prin:practice:domain-boundary` Transport decides from syntax, bytes, declared schemas and resource allowances. A decision needing a consumer's token, account, chain or other domain fact belongs with that consumer. This makes encoding and refusals reviewable at their boundary (`arg:practice:local-reasoning`).
 
-**Caveat (What this repository does not supply)** · `cav:practice:no-domain` The library supplies no application domain truth, authentication policy, storage service or network lifecycle. Consumers retain their schemas, meaning contracts, resolver semantics and domain naming recipes. A carried child keeps its own declared form and exact named bytes; carriage imposes neither a universal canonical form nor the assigned-registry compatibility laws (`prin:representation:strict-where-bytes-must-be-reproduced-faithful-elsewhere`), (`rule:composition:independent-child-forms`).
+**Caveat (What this repository does not supply)** · `cav:practice:no-domain` The library supplies no application domain truth, authentication policy, storage service or network lifecycle. Consumers retain their schemas, meaning contracts, resolver semantics and domain naming recipes. A carried child keeps its own declared form and exact named bytes; carriage imposes neither a universal canonical form nor the assigned-registry compatibility laws (`prin:representation:strict-where-bytes-must-be-reproduced-faithful-elsewhere`), (`rule:composition:independent-child-forms`), (`rule:compatibility:mechanisms-without-host-policy`).
 
 ## Transport crates · `sec:practice:crates`
 
-**Decision (The crate split)** · `dec:practice:crate-plan` The package split is an implementation arrangement beneath the ownership order from CBOR/CDDL through documents and composition to GraphQL rules and execution, with hashing independent. Package count does not define the architecture.
+**Decision (The crate split)** · `dec:practice:crate-plan` The package split is an implementation arrangement beneath the ownership order from CBOR/CDDL through documents and composition to GraphQL rules and execution, with hashing independent. Package count does not define the architecture (`rule:compatibility:directional-separately-useful-facilities`).
 
 **Table (Transport crates and adjacent work)** · `tab:practice:transport-crates`
 

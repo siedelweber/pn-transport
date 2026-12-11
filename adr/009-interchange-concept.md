@@ -12,7 +12,7 @@
 
 **Formulation (Purpose)** · `formul:xchg:purpose` The extracted interchange implementation provides a restricted canonical codec, assigned-envelope convention and structural checking helpers. These support the CBOR-native GraphQL library where their contracts fit; they are not its complete purpose or a universal requirement that every exchange be canonical (`sec:transport:transport-vision-1-the-vision`).
 
-**Signature (Consumers)** · `sig:xchg:consumers` Potential consumers are packages emitting or reading externally consumed interchange documents; none is established by this record. Consumers need one envelope validator and acceptance function; namespace allocation and identity admission remain separate obligations. The crate’s own test suite is a consumer by design: the metatheorems become executable obligations (`conv:xchg:metatheorems-as-tests`). The crate remains workspace-internal until a recorded decision says otherwise.
+**Signature (Consumers)** · `sig:xchg:consumers` Consumers may use independently importable facilities without adopting a universal assigned-registry policy. Namespace and domain identity choices remain consumer-owned; the library's own forms and initially supplied algorithms have the transport contract. Publishability is required by stable, not inferred from present workspace-only packaging (`rule:compatibility:publishable-forks`), (`rule:compatibility:directional-separately-useful-facilities`).
 
 ## Requirements · `sec:xchg:requirements`
 

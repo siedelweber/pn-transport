@@ -1,6 +1,6 @@
 ## Interchange conventions · `sec:interchange:record`
 
-**Record (Interchange conventions)** · `rec:interchange:decision` This record defines an optional assigned-registry convention over a restricted canonical envelope format. Its patch/minor laws, floors, companions and immutable holdings apply only to consumers explicitly selecting that convention; they do not govern all transport documents or prescribe host compatibility policy. The transport basis governs faithful values, declared reproducibility and library forms (`rule:cbor:faithful-default`).
+**Record (Interchange conventions)** · `rec:interchange:decision` This record defines an optional assigned-registry convention over a restricted canonical envelope format. Its patch/minor laws, floors, companions and immutable holdings apply only to consumers explicitly selecting that convention; they do not govern all transport documents or prescribe host compatibility policy. The transport basis governs faithful values, declared reproducibility and library forms (`rule:cbor:faithful-default`), (`rule:compatibility:mechanisms-without-host-policy`).
 
 **Explanation (Decision, Context 1)** · `expl:interchange:decision-context-1` *A model-theoretic statement* (`rec:interchange:decision`).
 
