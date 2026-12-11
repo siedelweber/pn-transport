@@ -1,6 +1,6 @@
 # Transport invariants · `spec:transport:transport-invariants-record`
 
-**Document (Scope and grounds)** · `guide:transport:transport-invariants-scope` This record states and argues the first fourteen adopted target properties. Their counterexamples and proposed observations describe what would test them; they are not claims of completed implementation evidence.
+**Document (Scope and grounds)** · `guide:transport:transport-invariants-scope` This record states and argues the twenty-nine adopted target properties. Their counterexamples and proposed observations describe what would test them; they are not claims of completed implementation evidence.
 
 ## A name keeps its declared promise · `sec:transport:transport-invariants-a-name-keeps-its-declared-promise`
 
@@ -141,3 +141,153 @@
 **Counterexample (Declaration roles do not collapse into one another violation)** · `cex:documents:declaration-roles-do-not-collapse-into-one-another-violation` Two names with the same digest are treated as the same promise despite one being a blob name and the other reproducible, or a library release number is treated as the schema edition.
 
 **Verification (Declaration roles do not collapse into one another observation)** · `verif:documents:declaration-roles-do-not-collapse-into-one-another-observation` Vary each declaration while holding the others fixed and inspect interpretation and unsupported-form outcomes; unknown identifiers must not inherit a supported algorithm or profile merely because a digest has a familiar length.
+
+## A document leaf has one authoritative position contract · `sec:transport:transport-invariants-a-document-leaf-has-one-authoritative-position-contract`
+
+**Argument (A document leaf has one authoritative position contract grounds)** · `arg:composition:a-document-leaf-has-one-authoritative-position-contract-grounds` Composition cannot preserve independent document meaning if GraphQL can select through its leaf or a reference can introduce a competing expected-kind declaration.
+
+**Invariant (A document leaf has one authoritative position contract)** · `inv:composition:a-document-leaf-has-one-authoritative-position-contract` Every embedded-document or reference position has an unambiguous reading contract determined by its declared scalar, whose document contents remain outside GraphQL selection (`arg:composition:a-document-leaf-has-one-authoritative-position-contract-grounds`), (`dec:transport:invariant-contract`), (`prin:graphql:native-representation-serves-graphql-meaning`), (`prin:documents:declare-what-a-reader-needs-to-distinguish`), (`prin:composition:compose-documents-without-dissolving-their-boundaries`), (`sec:transport:vision-four-dependencies`).
+
+**Counterexample (A document leaf has one authoritative position contract violation)** · `cex:composition:a-document-leaf-has-one-authoritative-position-contract-violation` A reference at an Evidence position asserts a different expected document kind that overrides the scalar contract, or the library accepts a GraphQL field selection into the embedded bytes.
+
+**Verification (A document leaf has one authoritative position contract observation)** · `verif:composition:a-document-leaf-has-one-authoritative-position-contract-observation` Check selection and insertion/reference admission against the position's scalar contract, including an incompatible document and an attempted selection through the leaf; distinguish the name's blob/reproducible kind from the position's expected document kind.
+
+## Encapsulation preserves the named child · `sec:transport:transport-invariants-encapsulation-preserves-the-named-child`
+
+**Argument (Encapsulation preserves the named child grounds)** · `arg:composition:encapsulation-preserves-the-named-child-grounds` Independent naming is lost if parent encoding can rewrite a child's bytes, and parent canonicality cannot establish a different promise for a faithful child.
+
+**Invariant (Encapsulation preserves the named child)** · `inv:composition:encapsulation-preserves-the-named-child` Library handling of a containing document preserves each carried named child's exact bytes and independent form, including a durable record's carried response (`arg:composition:encapsulation-preserves-the-named-child-grounds`), (`dec:transport:invariant-contract`), (`prin:representation:strict-where-bytes-must-be-reproduced-faithful-elsewhere`), (`prin:representation:deterministic-spelling-preserves-distinctions`), (`prin:composition:compose-documents-without-dissolving-their-boundaries`), (`prin:presentation:preserve-the-presentation-of-an-answer`), (`sec:transport:vision-four-dependencies`), (`sec:transport:vision-how-parts-fit`).
+
+**Counterexample (Encapsulation preserves the named child violation)** · `cex:composition:encapsulation-preserves-the-named-child-violation` Canonicalizing a parent sorts the map inside a faithful named child, or handling a durable record re-encodes its response and invalidates the response's blob name.
+
+**Verification (Encapsulation preserves the named child observation)** · `verif:composition:encapsulation-preserves-the-named-child-observation` Compare carried child bytes before and after parent encoding or checking, using both faithful and canonical children and a durable response; verify the child separately and do not infer that the parent's own blob name survived a change to the parent.
+
+## Retrieved bytes match their name · `sec:transport:transport-invariants-retrieved-bytes-match-their-name`
+
+**Argument (Retrieved bytes match their name grounds)** · `arg:composition:retrieved-bytes-match-their-name-grounds` A retrieval route that can return unchecked bytes as the requested named content makes a reference or type contract unreliable precisely where the consumer's storage can return a mistake.
+
+**Invariant (Retrieved bytes match their name)** · `inv:composition:retrieved-bytes-match-their-name` Every successful by-name retrieval result contains bytes matching the requested name under its declared algorithm (`arg:composition:retrieved-bytes-match-their-name-grounds`), (`dec:transport:invariant-contract`), (`prin:documents:declare-what-a-reader-needs-to-distinguish`), (`prin:composition:compose-documents-without-dissolving-their-boundaries`), (`prin:evidence:make-evidence-inspectable-without-enlarging-its-claim`), (`sec:transport:vision-four-dependencies`).
+
+**Counterexample (Retrieved bytes match their name violation)** · `cex:composition:retrieved-bytes-match-their-name-violation` Storage returns different SDL bytes for a schema blob name, and the library hands them to its caller as that schema before discovering the mismatch.
+
+**Verification (Retrieved bytes match their name observation)** · `verif:composition:retrieved-bytes-match-their-name-observation` Return mismatching bytes, missing bytes and an unsupported algorithm from a consumer resolver and inspect the route's result; no failed check may appear as successful retrieval of the requested content, and hash agreement alone must not claim profile conformance, schema validity or authenticity.
+
+## Reference checking is not implicit traversal · `sec:transport:transport-invariants-reference-checking-is-not-implicit-traversal`
+
+**Argument (Reference checking is not implicit traversal grounds)** · `arg:composition:reference-checking-is-not-implicit-traversal-grounds` A bounded check cannot remain a check if merely encountering another reference silently expands the work into an arbitrarily deep or circular graph.
+
+**Invariant (Reference checking is not implicit traversal)** · `inv:composition:reference-checking-is-not-implicit-traversal` Following a reference is always an explicit action, never an implicit consequence of checking another reference (`arg:composition:reference-checking-is-not-implicit-traversal-grounds`), (`dec:transport:invariant-contract`), (`prin:execution:own-shared-execution-leave-meaning-with-consumers`), (`prin:composition:compose-documents-without-dissolving-their-boundaries`), (`sec:transport:vision-four-dependencies`).
+
+**Counterexample (Reference checking is not implicit traversal violation)** · `cex:composition:reference-checking-is-not-implicit-traversal-violation` Checking document A automatically follows A's reference to B and B's reference back to A, initiating unrequested retrievals or bypassing the allowance.
+
+**Verification (Reference checking is not implicit traversal observation)** · `verif:composition:reference-checking-is-not-implicit-traversal-observation` Check a document containing further references and observe that it initiates no automatic following; explicitly follow a deep or circular graph under a finite allowance and inspect charging and the distinct exhaustion outcome.
+
+## Availability and completeness claims remain honest · `sec:transport:transport-invariants-availability-and-completeness-claims-remain-honest`
+
+**Argument (Availability and completeness claims remain honest grounds)** · `arg:composition:availability-and-completeness-claims-remain-honest-grounds` A name or bundle can describe material that is absent or not yet checked; treating either as complete verified evidence would erase the distinction between compact delivery and self-contained evidence.
+
+**Invariant (Availability and completeness claims remain honest)** · `inv:composition:availability-and-completeness-claims-remain-honest` The library preserves declared completeness and distinguishes each reference's actual checking outcome without treating absent, unchecked, mismatching or unsupported-algorithm material as verified evidence (`arg:composition:availability-and-completeness-claims-remain-honest-grounds`), (`dec:transport:invariant-contract`), (`prin:execution:own-shared-execution-leave-meaning-with-consumers`), (`prin:composition:compose-documents-without-dissolving-their-boundaries`), (`prin:evidence:make-evidence-inspectable-without-enlarging-its-claim`), (`sec:transport:vision-four-dependencies`), (`sec:transport:vision-how-parts-fit`), (`sec:transport:transport-vision-4-tensions-and-limits`).
+
+**Counterexample (Availability and completeness claims remain honest violation)** · `cex:composition:availability-and-completeness-claims-remain-honest-violation` A record declares that evidence needs later retrieval, but its consumer-facing check result presents all evidence as verified merely because the references have names.
+
+**Verification (Availability and completeness claims remain honest observation)** · `verif:composition:availability-and-completeness-claims-remain-honest-observation` Compare a self-contained bundle with a record requiring later retrieval, and exercise each reference outcome independently; inspect that missing, mismatching and unsupported material remain distinguishable and that unfinished checking does not become a positive finding.
+
+## Produced presentation follows the operation · `sec:transport:transport-invariants-produced-presentation-follows-the-operation`
+
+**Argument (Produced presentation follows the operation grounds)** · `arg:presentation:produced-presentation-follows-the-operation-grounds` A response is faithful to the query only if the operation's collected fields, rather than resolver completion timing or generic key sorting, determine its presentation.
+
+**Invariant (Produced presentation follows the operation)** · `inv:presentation:produced-presentation-follows-the-operation` Every library-produced response presents response-object fields in the operation's collected order, and library reading preserves the presented order (`arg:presentation:produced-presentation-follows-the-operation-grounds`), (`dec:transport:invariant-contract`), (`prin:representation:strict-where-bytes-must-be-reproduced-faithful-elsewhere`), (`prin:graphql:native-representation-serves-graphql-meaning`), (`prin:presentation:preserve-the-presentation-of-an-answer`), (`sec:transport:vision-four-dependencies`).
+
+**Counterexample (Produced presentation follows the operation violation)** · `cex:presentation:produced-presentation-follows-the-operation-violation` A fast resolver's field appears first even though another selected response name precedes it in collected order, or the library reader discards that order.
+
+**Verification (Produced presentation follows the operation observation)** · `verif:presentation:produced-presentation-follows-the-operation-observation` Compare output and read-back order with field collection for aliases, merged selections, applicable fragments and variable-dependent directives while varying resolver completion timing; do not require response bytes to be reproducible across executions.
+
+## Order findings do not alter validity or bytes · `sec:transport:transport-invariants-order-findings-do-not-alter-validity-or-bytes`
+
+**Argument (Order findings do not alter validity or bytes grounds)** · `arg:presentation:order-findings-do-not-alter-validity-or-bytes-grounds` Presentation fidelity is not CBOR map meaning, and a checker cannot retain the named evidence if it silently repairs its order.
+
+**Invariant (Order findings do not alter validity or bytes)** · `inv:presentation:order-findings-do-not-alter-validity-or-bytes` An otherwise valid GraphQL response remains GraphQL-valid irrespective of its response-object field order, with the library reporting order separately and preserving the received response rather than reordering it (`arg:presentation:order-findings-do-not-alter-validity-or-bytes-grounds`), (`dec:transport:invariant-contract`), (`prin:representation:deterministic-spelling-preserves-distinctions`), (`prin:presentation:preserve-the-presentation-of-an-answer`), (`prin:evidence:make-evidence-inspectable-without-enlarging-its-claim`), (`sec:transport:vision-four-dependencies`).
+
+**Counterexample (Order findings do not alter validity or bytes violation)** · `cex:presentation:order-findings-do-not-alter-validity-or-bytes-violation` A valid received answer is rejected solely because two response fields are out of collected order, or the checker sorts them before returning its finding.
+
+**Verification (Order findings do not alter validity or bytes observation)** · `verif:presentation:order-findings-do-not-alter-validity-or-bytes-observation` Compare otherwise identical valid responses with different map orders; validity remains the same, order findings differ as appropriate, and each original byte sequence remains the object checked under its own blob name.
+
+## An answer retains its claimed context · `sec:transport:transport-invariants-an-answer-retains-its-claimed-context`
+
+**Argument (An answer retains its claimed context grounds)** · `arg:evidence:an-answer-retains-its-claimed-context-grounds` Equal returned values can answer different requests or have different meanings under different schemas, so values alone cannot identify the claim an answer makes.
+
+**Invariant (An answer retains its claimed context)** · `inv:evidence:an-answer-retains-its-claimed-context` Every response identifies its intended schema and exact published SDL, which pins types and layout and meaning through a CDDL query document for each named type that SDL defines, and every durable answer additionally binds its operation identity, operation name and variables without conflating equal values from different contexts (`arg:evidence:an-answer-retains-its-claimed-context-grounds`), (`dec:transport:invariant-contract`), (`prin:execution:own-shared-execution-leave-meaning-with-consumers`), (`prin:documents:declare-what-a-reader-needs-to-distinguish`), (`prin:evidence:make-evidence-inspectable-without-enlarging-its-claim`), (`sec:transport:vision-four-dependencies`), (`sec:transport:vision-how-parts-fit`).
+
+**Counterexample (An answer retains its claimed context violation)** · `cex:evidence:an-answer-retains-its-claimed-context-violation` A response identifies only a mutable schema edition label, or a durable record drops the variable binding and treats two requests returning the same value as the same contextual answer.
+
+**Verification (An answer retains its claimed context observation)** · `verif:evidence:an-answer-retains-its-claimed-context-observation` Vary SDL layout, pinned type contracts, operation text, operation name and variables independently and inspect the bindings, including inline and named delivery; a missing bound item must remain unavailable rather than being silently replaced by a convenient current value.
+
+## Findings stay specific to their evidence · `sec:transport:transport-invariants-findings-stay-specific-to-their-evidence`
+
+**Argument (Findings stay specific to their evidence grounds)** · `arg:evidence:findings-stay-specific-to-their-evidence-grounds` A matching digest does not establish GraphQL validity, and an answer can fit its layout while a value fails its type's CDDL contract or a fetched contract fails the query document's namespace and version.
+
+**Invariant (Findings stay specific to their evidence)** · `inv:evidence:findings-stay-specific-to-their-evidence` An answer's check reports its findings separately, including conformance to the type's CDDL contract for each value whose type the published SDL defines and each contract's name and directive agreement with its query document, without promoting another finding or unavailable evidence into one overall “verified” claim (`arg:evidence:findings-stay-specific-to-their-evidence-grounds`), (`dec:transport:invariant-contract`), (`prin:graphql:native-representation-serves-graphql-meaning`), (`prin:execution:own-shared-execution-leave-meaning-with-consumers`), (`prin:documents:declare-what-a-reader-needs-to-distinguish`), (`prin:composition:compose-documents-without-dissolving-their-boundaries`), (`prin:presentation:preserve-the-presentation-of-an-answer`), (`prin:evidence:make-evidence-inspectable-without-enlarging-its-claim`), (`sec:transport:vision-how-parts-fit`).
+
+**Counterexample (Findings stay specific to their evidence violation)** · `cex:evidence:findings-stay-specific-to-their-evidence-violation` A response is called verified because its blob name matches, although an object value violates its type's CDDL or the fetched CDDL document's directives disagree with its query document despite matching the requested name.
+
+**Verification (Findings stay specific to their evidence observation)** · `verif:evidence:findings-stay-specific-to-their-evidence-observation` Combine a matching name with a layout-valid but contract-invalid value, or a named CDDL document with mismatching namespace/version directives, and inspect both additional findings independently of schema, GraphQL-validity, order and reference outcomes; interrupt checking through exhaustion and confirm no unfinished check is reported as successful.
+
+## A check does not claim domain truth or authenticity · `sec:transport:transport-invariants-a-check-does-not-claim-domain-truth-or-authenticity`
+
+**Argument (A check does not claim domain truth or authenticity grounds)** · `arg:evidence:a-check-does-not-claim-domain-truth-or-authenticity-grounds` Byte agreement and structural or GraphQL validity do not establish that a resolver computed a true result or that the claimed producer authored it.
+
+**Invariant (A check does not claim domain truth or authenticity)** · `inv:evidence:a-check-does-not-claim-domain-truth-or-authenticity` Library naming, validation and evidence reports make no claim that those checks establish authenticity, authorization, domain truth, secrecy, collision resistance or deterministic execution effects (`arg:evidence:a-check-does-not-claim-domain-truth-or-authenticity-grounds`), (`dec:transport:invariant-contract`), (`prin:execution:own-shared-execution-leave-meaning-with-consumers`), (`prin:documents:declare-what-a-reader-needs-to-distinguish`), (`prin:evidence:make-evidence-inspectable-without-enlarging-its-claim`), (`sec:transport:transport-vision-1-the-vision`), (`sec:transport:vision-how-parts-fit`), (`sec:transport:transport-vision-4-tensions-and-limits`).
+
+**Counterexample (A check does not claim domain truth or authenticity violation)** · `cex:evidence:a-check-does-not-claim-domain-truth-or-authenticity-violation` A structurally valid but false report is described as authenticated truth because its hash matches, or a named guessable variable is described as secret because its value is not inline.
+
+**Verification (A check does not claim domain truth or authenticity observation)** · `verif:evidence:a-check-does-not-claim-domain-truth-or-authenticity-observation` Inspect findings for a validly encoded false domain statement and for an unsigned durable record with matching names; the reports must limit themselves to the performed checks and leave any consumer evidence or signature claim distinct.
+
+## Dependencies preserve ownership boundaries · `sec:transport:transport-invariants-dependencies-preserve-ownership-boundaries`
+
+**Argument (Dependencies preserve ownership boundaries grounds)** · `arg:architecture:dependencies-preserve-ownership-boundaries-grounds` A supposedly reusable lower facility cannot retain its responsibility if it requires GraphQL execution, consumer schema code, delivery machinery or a higher layer's policy to work.
+
+**Invariant (Dependencies preserve ownership boundaries)** · `inv:architecture:dependencies-preserve-ownership-boundaries` The library's dependencies follow the decided ownership direction, so a lower facility does not acquire a build-time dependency on a higher facility or on a particular consumer's schema or deployment (`arg:architecture:dependencies-preserve-ownership-boundaries-grounds`), (`dec:transport:invariant-contract`), (`prin:graphql:native-representation-serves-graphql-meaning`), (`prin:execution:own-shared-execution-leave-meaning-with-consumers`), (`prin:composition:compose-documents-without-dissolving-their-boundaries`), (`prin:architecture:replaceable-parts-serve-one-centre`), (`sec:transport:vision-four-dependencies`), (`sec:transport:vision-how-parts-fit`).
+
+**Counterexample (Dependencies preserve ownership boundaries violation)** · `cex:architecture:dependencies-preserve-ownership-boundaries-violation` Using the CBOR codec requires a GraphQL engine and application schema, or implementing generic document composition requires GraphQL field collection.
+
+**Verification (Dependencies preserve ownership boundaries observation)** · `verif:architecture:dependencies-preserve-ownership-boundaries-observation` Examine declared dependencies and the facilities needed to use each public boundary independently; distinguish a consumer description supplied as runtime data from a build dependency on that consumer's code, without requiring one package per concept.
+
+## Rules can judge an answer without execution · `sec:transport:transport-invariants-rules-can-judge-an-answer-without-execution`
+
+**Argument (Rules can judge an answer without execution grounds)** · `arg:architecture:rules-can-judge-an-answer-without-execution-grounds` A stored answer cannot be independently checked, and an engine cannot be cleanly replaced, if the only owner of validity and response interpretation is the execution engine.
+
+**Invariant (Rules can judge an answer without execution)** · `inv:architecture:rules-can-judge-an-answer-without-execution` Given the necessary operation, variables, published SDL, pinned CDDL contracts and answer, the library's rules determine GraphQL validity, response-form and type-contract-conformance findings without requiring an execution engine or rerunning consumer resolvers (`arg:architecture:rules-can-judge-an-answer-without-execution-grounds`), (`dec:transport:invariant-contract`), (`prin:execution:own-shared-execution-leave-meaning-with-consumers`), (`prin:presentation:preserve-the-presentation-of-an-answer`), (`prin:evidence:make-evidence-inspectable-without-enlarging-its-claim`), (`prin:architecture:replaceable-parts-serve-one-centre`), (`sec:transport:transport-vision-1-the-vision`), (`sec:transport:vision-four-dependencies`), (`sec:transport:vision-how-parts-fit`).
+
+**Counterexample (Rules can judge an answer without execution violation)** · `cex:architecture:rules-can-judge-an-answer-without-execution-violation` Validating a retained answer requires constructing the interim engine and executing the query again, which also makes the finding depend on changed external data.
+
+**Verification (Rules can judge an answer without execution observation)** · `verif:architecture:rules-can-judge-an-answer-without-execution-observation` Apply the rules boundary to stored inputs with no execution engine or resolver invocation available, comparing GraphQL-validity, order and type-contract-conformance findings with the same layout and meaning contracts used for produced answers; unavailable bound material remains a separate limitation.
+
+## Hashing is a minimal deterministic byte contract · `sec:transport:transport-invariants-hashing-is-a-minimal-deterministic-byte-contract`
+
+**Argument (Hashing is a minimal deterministic byte contract grounds)** · `arg:architecture:hashing-is-a-minimal-deterministic-byte-contract-grounds` A name cannot be independently checked if its algorithm changes output for the same bytes, and a consumer hasher ceases to be minimal if it must understand CBOR names or GraphQL.
+
+**Invariant (Hashing is a minimal deterministic byte contract)** · `inv:architecture:hashing-is-a-minimal-deterministic-byte-contract` Under an identified hashing contract, the same input bytes determine the same fixed-length digest without dependence on document interpretation, name encoding, another library facility or a particular consumer or network stack (`arg:architecture:hashing-is-a-minimal-deterministic-byte-contract-grounds`), (`dec:transport:invariant-contract`), (`prin:documents:declare-what-a-reader-needs-to-distinguish`), (`prin:composition:compose-documents-without-dissolving-their-boundaries`), (`prin:architecture:replaceable-parts-serve-one-centre`), (`sec:transport:vision-four-dependencies`), (`sec:transport:vision-how-parts-fit`).
+
+**Counterexample (Hashing is a minimal deterministic byte contract violation)** · `cex:architecture:hashing-is-a-minimal-deterministic-byte-contract-violation` The same algorithm identifier sometimes returns another digest length, or a hasher requires a codec and canonicalizes the input document before hashing it.
+
+**Verification (Hashing is a minimal deterministic byte contract observation)** · `verif:architecture:hashing-is-a-minimal-deterministic-byte-contract-observation` Compare repeated results and published vectors for each algorithm, check its declared output length, and exercise the byte boundary without codec or name-format dependencies; matching vectors do not establish collision resistance.
+
+## Each library identifier keeps one meaning · `sec:transport:transport-invariants-each-library-identifier-keeps-one-meaning`
+
+**Argument (Each library identifier keeps one meaning grounds)** · `arg:compatibility:each-library-identifier-keeps-one-meaning-grounds` Names made under an old meaning remain in the world, and disclosure cannot tell a reader which of two meanings an unchanged identifier was meant to carry.
+
+**Invariant (Each library identifier keeps one meaning)** · `inv:compatibility:each-library-identifier-keeps-one-meaning` A library form or identifier keeps one meaning, and any change in meaning, whether disclosed or silent, takes a new identifier or edition (`arg:compatibility:each-library-identifier-keeps-one-meaning-grounds`), (`dec:transport:invariant-contract`), (`prin:representation:strict-where-bytes-must-be-reproduced-faithful-elsewhere`), (`prin:execution:own-shared-execution-leave-meaning-with-consumers`), (`prin:documents:declare-what-a-reader-needs-to-distinguish`), (`prin:architecture:replaceable-parts-serve-one-centre`), (`prin:compatibility:compatibility-promises-have-distinct-subjects`), (`sec:transport:transport-vision-4-tensions-and-limits`).
+
+**Counterexample (Each library identifier keeps one meaning violation)** · `cex:compatibility:each-library-identifier-keeps-one-meaning-violation` The built-in profile acquires another key ordering under its existing identifier even with a public notice, or the required contract directive is reinterpreted under an unchanged identity.
+
+**Verification (Each library identifier keeps one meaning observation)** · `verif:compatibility:each-library-identifier-keeps-one-meaning-observation` Keep published example vectors for the name format, durable record, CDDL document, CDDL query document, required contract directive, built-in profile and the library's own algorithm identifiers, and re-check every release against them; a changed meaning requires a new identifier or edition even when disclosed, without imposing perpetual support for a host's editions.
+
+## Interface compatibility claims match the public contract · `sec:transport:transport-invariants-interface-compatibility-claims-match-the-public-contract`
+
+**Argument (Interface compatibility claims match the public contract grounds)** · `arg:compatibility:interface-compatibility-claims-match-the-public-contract-grounds` Compatibility becomes unreliable if a version claim and the interface actually exposed can disagree, even when the internal engine is intentionally replaceable.
+
+**Invariant (Interface compatibility claims match the public contract)** · `inv:compatibility:interface-compatibility-claims-match-the-public-contract` Whenever a library release claims public-interface compatibility with another release, its exposed public contract satisfies that claimed compatibility (`arg:compatibility:interface-compatibility-claims-match-the-public-contract-grounds`), (`dec:transport:invariant-contract`), (`prin:execution:own-shared-execution-leave-meaning-with-consumers`), (`prin:compatibility:compatibility-promises-have-distinct-subjects`), (`sec:transport:transport-vision-4-tensions-and-limits`).
+
+**Counterexample (Interface compatibility claims match the public contract violation)** · `cex:compatibility:interface-compatibility-claims-match-the-public-contract-violation` A stable release claims compatibility under its public-interface version while removing a required resolver-facing method without the corresponding compatibility change.
+
+**Verification (Interface compatibility claims match the public contract observation)** · `verif:compatibility:interface-compatibility-claims-match-the-public-contract-observation` Compare public signatures and promised behavior against the compatibility claimed by their versions; distinguish those promises from unchanged counts, host support windows, resolver side effects or external data, none of which this invariant promises.
