@@ -686,6 +686,85 @@ impl Subscriber for SpanCapture {
     }
 }
 
+#[cfg(debug_assertions)]
+#[derive(Clone)]
+struct MembershipCapture(Arc<Mutex<Vec<std::collections::BTreeMap<String, String>>>>);
+
+#[cfg(debug_assertions)]
+#[derive(Default)]
+struct MembershipFields(std::collections::BTreeMap<String, String>);
+
+#[cfg(debug_assertions)]
+impl Visit for MembershipFields {
+    fn record_str(&mut self, field: &Field, value: &str) {
+        self.0.insert(field.name().to_owned(), value.to_owned());
+    }
+    fn record_debug(&mut self, field: &Field, value: &dyn std::fmt::Debug) {
+        self.record_str(field, format!("{value:?}").trim_matches('"'));
+    }
+}
+
+#[cfg(debug_assertions)]
+impl Subscriber for MembershipCapture {
+    fn enabled(&self, metadata: &Metadata<'_>) -> bool {
+        metadata.is_event() && *metadata.level() <= tracing::Level::DEBUG
+    }
+    fn register_callsite(&self, metadata: &'static Metadata<'static>) -> Interest {
+        if metadata.is_event() {
+            Interest::always()
+        } else {
+            Interest::never()
+        }
+    }
+    fn new_span(&self, _: &Attributes<'_>) -> Id {
+        panic!("membership capture disables parent spans")
+    }
+    fn record(&self, _: &Id, _: &Record<'_>) {}
+    fn record_follows_from(&self, _: &Id, _: &Id) {}
+    fn enter(&self, _: &Id) {}
+    fn exit(&self, _: &Id) {}
+    fn event(&self, event: &Event<'_>) {
+        assert!(event.parent().is_none(), "membership event has no explicit parent");
+        let mut fields = MembershipFields::default();
+        event.record(&mut fields);
+        if fields
+            .0
+            .get("source_item")
+            .is_some_and(|item| item == "assert_fixed_membership")
+        {
+            fields.0.insert("event_name".to_owned(), event.metadata().name().to_owned());
+            fields
+                .0
+                .insert("event_level".to_owned(), event.metadata().level().to_string());
+            self.0.lock().expect("membership capture").push(fields.0);
+        }
+    }
+}
+
+#[cfg(debug_assertions)]
+fn assert_membership_attribution(fields: &std::collections::BTreeMap<String, String>, outcome: &str) {
+    for (name, expected) in [
+        ("event_name", "inv:xchg:document-description"),
+        ("event_level", "DEBUG"),
+        ("claim_owner", "PNTRANSPORT"),
+        ("claim_label", "inv:xchg:document-description"),
+        ("execution_owner", "DOCMODEL"),
+        ("operation", "fixed_membership"),
+        ("event_kind", "completion"),
+        ("source_item", "assert_fixed_membership"),
+        ("outcome", outcome),
+    ] {
+        assert_eq!(fields.get(name).map(String::as_str), Some(expected), "{name}");
+    }
+    for name in ["evaluation_work", "evaluation_scratch_bytes", "evaluation_allocation_calls"] {
+        fields
+            .get(name)
+            .expect("resource field")
+            .parse::<usize>()
+            .expect("numeric resource field");
+    }
+}
+
 /// ´test:integration:declaration-observation-placement´
 #[test]
 fn declaration_observation_placement() {
@@ -756,5 +835,23 @@ fn declaration_observation_placement() {
             .collect::<Vec<_>>();
         assert_eq!(membership.len(), 2);
         assert!(membership.iter().all(|(_, _, outcome)| outcome == "accepted"));
+    }
+    #[cfg(debug_assertions)]
+    {
+        let doc =
+            ExampleDoc::try_new(ExampleCase::Base, 42, String::from("hi"), [7; 32], limits()).expect("fixed membership fixture");
+        let bytes = doc.bytes();
+        let capture = MembershipCapture(Arc::new(Mutex::new(Vec::new())));
+        let observed = capture.0.clone();
+        tracing::subscriber::with_default(capture, || {
+            drop(ExampleDoc::read(bytes.as_ref(), limits()).expect("accepted membership read"));
+            let mut bounded = limits();
+            bounded.validation_work = 4;
+            drop(ExampleDoc::read(bytes.as_ref(), bounded).expect("insufficient membership allowance still reads"));
+        });
+        let events = observed.lock().expect("membership events");
+        assert_eq!(events.len(), 2);
+        assert_membership_attribution(&events[0], "accepted");
+        assert_membership_attribution(&events[1], "skipped");
     }
 }

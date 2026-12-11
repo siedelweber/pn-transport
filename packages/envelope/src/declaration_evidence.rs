@@ -253,8 +253,14 @@ pub fn assert_envelope_membership(bytes: &[u8], limits: &InstanceLimits, cell: &
     let (membership, evaluation_usage) = fixed_membership_with_usage(bytes, limits, binding);
     match membership {
         FixedMembership::Holds => tracing::event!(
+            name: "inv:xchg:document-description",
             tracing::Level::DEBUG,
+            // (´[PNTRANSPORT-inv:xchg:document-description]´) The completed membership check is attributable even without its parent span.
+            claim_owner = "PNTRANSPORT",
+            claim_label = "inv:xchg:document-description",
             execution_owner = "ENVELOPE",
+            operation = "envelope_membership",
+            event_kind = "completion",
             source_item = "assert_envelope_membership",
             outcome = "accepted",
             evaluation_work = evaluation_usage.work,
@@ -266,8 +272,14 @@ pub fn assert_envelope_membership(bytes: &[u8], limits: &InstanceLimits, cell: &
             debug_assert!(false, "inv:xchg:document-description: sealed envelope mismatch");
         }
         FixedMembership::Unable => tracing::event!(
+            name: "inv:xchg:document-description",
             tracing::Level::DEBUG,
+            // (´[PNTRANSPORT-inv:xchg:document-description]´) An unable check reports its attribution without claiming membership.
+            claim_owner = "PNTRANSPORT",
+            claim_label = "inv:xchg:document-description",
             execution_owner = "ENVELOPE",
+            operation = "envelope_membership",
+            event_kind = "completion",
             source_item = "assert_envelope_membership",
             outcome = "skipped",
             evaluation_work = evaluation_usage.work,

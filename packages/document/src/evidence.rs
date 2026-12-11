@@ -796,8 +796,14 @@ pub fn assert_fixed_membership(bytes: &[u8], limits: &InstanceLimits, cell: &Evi
     let mut evaluation_usage = EvalUsage::default();
     match membership_outcome(bytes, limits, binding, &mut evaluation_usage) {
         Ok(()) => tracing::event!(
+            name: "inv:xchg:document-description",
             tracing::Level::DEBUG,
+            // (´[PNTRANSPORT-inv:xchg:document-description]´) The completed membership check is attributable even without its parent span.
+            claim_owner = "PNTRANSPORT",
+            claim_label = "inv:xchg:document-description",
             execution_owner = "DOCMODEL",
+            operation = "fixed_membership",
+            event_kind = "completion",
             source_item = "assert_fixed_membership",
             outcome = "accepted",
             evaluation_work = evaluation_usage.work,
@@ -810,8 +816,14 @@ pub fn assert_fixed_membership(bytes: &[u8], limits: &InstanceLimits, cell: &Evi
         }
         Err(cause) => {
             tracing::event!(
+                name: "inv:xchg:document-description",
                 tracing::Level::DEBUG,
+                // (´[PNTRANSPORT-inv:xchg:document-description]´) An unable check reports its attribution without claiming membership.
+                claim_owner = "PNTRANSPORT",
+                claim_label = "inv:xchg:document-description",
                 execution_owner = "DOCMODEL",
+                operation = "fixed_membership",
+                event_kind = "completion",
                 source_item = "assert_fixed_membership",
                 outcome = "skipped",
                 ?cause,

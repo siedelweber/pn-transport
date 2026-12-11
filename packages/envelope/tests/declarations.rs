@@ -41,19 +41,24 @@ impl Visit for MembershipFields {
 #[cfg(debug_assertions)]
 impl Subscriber for MembershipCapture {
     fn enabled(&self, metadata: &Metadata<'_>) -> bool {
-        *metadata.level() <= tracing::Level::DEBUG
+        metadata.is_event() && *metadata.level() <= tracing::Level::DEBUG
     }
-    fn register_callsite(&self, _: &'static Metadata<'static>) -> Interest {
-        Interest::always()
+    fn register_callsite(&self, metadata: &'static Metadata<'static>) -> Interest {
+        if metadata.is_event() {
+            Interest::always()
+        } else {
+            Interest::never()
+        }
     }
     fn new_span(&self, _: &Attributes<'_>) -> Id {
-        Id::from_u64(1)
+        panic!("membership capture disables parent spans")
     }
     fn record(&self, _: &Id, _: &Record<'_>) {}
     fn record_follows_from(&self, _: &Id, _: &Id) {}
     fn enter(&self, _: &Id) {}
     fn exit(&self, _: &Id) {}
     fn event(&self, event: &Event<'_>) {
+        assert!(event.parent().is_none(), "membership event has no explicit parent");
         let mut fields = MembershipFields(std::collections::BTreeMap::new());
         event.record(&mut fields);
         if fields
@@ -61,8 +66,36 @@ impl Subscriber for MembershipCapture {
             .get("source_item")
             .is_some_and(|item| item == "assert_envelope_membership")
         {
+            fields.0.insert("event_name".to_owned(), event.metadata().name().to_owned());
+            fields
+                .0
+                .insert("event_level".to_owned(), event.metadata().level().to_string());
             self.0.lock().expect("membership capture").push(fields.0);
         }
+    }
+}
+
+#[cfg(debug_assertions)]
+fn assert_membership_attribution(fields: &std::collections::BTreeMap<String, String>, outcome: &str) {
+    for (name, expected) in [
+        ("event_name", "inv:xchg:document-description"),
+        ("event_level", "DEBUG"),
+        ("claim_owner", "PNTRANSPORT"),
+        ("claim_label", "inv:xchg:document-description"),
+        ("execution_owner", "ENVELOPE"),
+        ("operation", "envelope_membership"),
+        ("event_kind", "completion"),
+        ("source_item", "assert_envelope_membership"),
+        ("outcome", outcome),
+    ] {
+        assert_eq!(fields.get(name).map(String::as_str), Some(expected), "{name}");
+    }
+    for name in ["evaluation_work", "evaluation_scratch_bytes", "evaluation_allocation_calls"] {
+        fields
+            .get(name)
+            .expect("resource field")
+            .parse::<usize>()
+            .expect("numeric resource field");
     }
 }
 
@@ -2958,8 +2991,8 @@ fn byte_map_evaluator_boundary() {
     });
     let events = observed.lock().expect("evaluator boundary events");
     assert_eq!(events.len(), 2);
-    assert_eq!(events[0].get("outcome").map(String::as_str), Some("accepted"));
-    assert_eq!(events[1].get("outcome").map(String::as_str), Some("skipped"));
+    assert_membership_attribution(&events[0], "accepted");
+    assert_membership_attribution(&events[1], "skipped");
     assert_eq!(events[0].get("evaluation_work").map(String::as_str), Some("981454"));
 }
 
@@ -3356,7 +3389,7 @@ fn membership_usage_holds() {
     let events = observed.lock().expect("membership capture");
     assert_eq!(events.len(), 6);
     for (index, fields) in events.iter().enumerate() {
-        assert_eq!(fields.get("outcome").map(String::as_str), Some("accepted"), "event {index}");
+        assert_membership_attribution(fields, "accepted");
         let values = ["evaluation_work", "evaluation_scratch_bytes", "evaluation_allocation_calls"].map(|name| {
             fields
                 .get(name)
