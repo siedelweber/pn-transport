@@ -1,12 +1,12 @@
 # Peer Network Transport · `guide:practice:overview`
 
-**Goal (A shared document transport)** · `goal:practice:shared-transport` Peer Network Transport (pn-transport) provides libraries for writing, reading and carrying documents without deciding what they mean to an application. It gives programs a shared account of bytes, schemas, envelopes and bounded work while consumer domain rules stay with their owners (`prin:practice:domain-boundary`), (`dec:extraction:package-ownership`).
+**Goal (A shared document transport)** · `goal:practice:shared-transport` pn-transport is a CBOR-native GraphQL library. Its separately useful CBOR/CDDL, document, composition and hashing facilities support library-owned GraphQL rules and execution while consumers retain domain meaning and deployment (`sec:transport:transport-vision-1-the-vision`).
 
 **Fact (Present state)** · `fact:practice:present-state` This repository holds the eight built crates in (`tab:practice:transport-crates`), their selected implementation, direct documents and isolated gate. The original seven have import provenance in peer-network-rs at the commit in (`fact:extraction:source-tree`); the library records and adopted invariants are indexed in (`guide:extraction:library-records`), while consumer records remain source-owned. The eighth, pn-graphql-cbor, builds a bounded parser and an optional engine-family re-export; later adapters remain unbuilt. The consumer node still owns GraphQL execution and its control carriers, while generic CBOR message entries remain in pn-interchange. A consumer's published pin invokes (`rule:practice:consumer-notice`).
 
 ## The boundary · `sec:practice:boundary`
 
-**Explanation (What travels)** · `expl:practice:transport-scope` The original seven crates cover CBOR, a compact binary format for values, with one canonical document spelling; CDDL, a language describing CBOR values, with parsing, printing and name resolution; bounded CDDL checks; and build-host attributes prepared during compilation. Envelopes identify assigned schemas and versions; a registry accepts their assignments; interchange adds the canonical encoding route and tested schema and registry claims. pn-hash supplies a 32-byte hashing protocol. pn-graphql-cbor now supplies domain-neutral GraphQL parsing and bounds over source text, with an optional engine-family re-export; request forms over CBOR remain unbuilt. Consumers retain schema content, views, resolver semantics, domain errors and edition content. Data structure and encoding, parsing and validation, bounds and counting, costs, execution and request/response forms can be transport work when they meet (`crit:graphql:shared-form`); HTTP, hyper, tower, listeners, connections, service and lifecycle belong to consumers (`def:graphql:meaning-forms-wire`), (`dec:graphql:library-direction`), (`[PEERNETWORK-dec:decomposition:document-crates]`).
+**Explanation (What travels)** · `expl:practice:transport-scope` CBOR values/codecs and CDDL descriptions form the foundation; declaration-bearing documents and composition use independent hashing; GraphQL rules sit below execution. These facilities are separately importable within the GraphQL-led scope. Existing canonical Value, assigned-envelope and parser APIs are implementation subsets, not the complete library contract.
 
 **Principle (Domain facts stay with consumers)** · `prin:practice:domain-boundary` Transport decides from syntax, bytes, declared schemas and resource allowances. A decision needing a consumer's token, account, chain or other domain fact belongs with that consumer. This makes encoding and refusals reviewable at their boundary (`arg:practice:local-reasoning`).
 
@@ -14,7 +14,7 @@
 
 ## Transport crates · `sec:practice:crates`
 
-**Decision (The crate split)** · `dec:practice:crate-plan` The split in (`tab:practice:transport-crates`) follows the source's transport packages and document layers (`[PEERNETWORK-dec:decomposition:document-crates]`), and adds the specified pn-graphql-cbor boundary under (`dec:graphql:library-direction`), (`dec:practice:graphql-name`).
+**Decision (The crate split)** · `dec:practice:crate-plan` The package split is an implementation arrangement beneath the ownership order from CBOR/CDDL through documents and composition to GraphQL rules and execution, with hashing independent. Package count does not define the architecture.
 
 **Table (Transport crates and adjacent work)** · `tab:practice:transport-crates`
 

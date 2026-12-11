@@ -1,16 +1,16 @@
-**Record (Interchange concept)** · `rec:xchg:concept-record` Status: accepted. Scope: The pn-interchange concept and its implementation obligations. Depends on: (`rec:interchange:decision`). Does not establish: Implementation readiness establishes no external consumer or namespace allocation.
+**Record (Interchange concept)** · `rec:xchg:concept-record` This record describes the extracted canonical-envelope and assigned-registry concept. Its optional facilities and historical verification obligations remain distinct from the target transport concept, which permits faithful values and owns GraphQL exchange.
 
 # The Interchange Crate — Concept · `spec:xchg:concept`
 
 **Explanation (Concept, Context 1)** · `expl:xchg:concept-context-1` *Concept. The requirements and verification obligations below define the design boundary.* (`spec:xchg:concept`).
 
-**Explanation (Concept, Context 2)** · `expl:xchg:concept-context-2` This document is the concept for pn-interchange at `packages/interchange` (selected source: https://github.com/siedelweber/pn-transport/tree/9a38f4143c5d9624a0a874ab1ebe54e224c15ed2/packages/interchange): one first-party CBOR and CDDL library implementing the adopted conventions for producers and readers. Canonical bytes and structural satisfaction must have one implementation shared by every producer and reader. It states why the crate exists, who consumes it, what it must do, what it will not do, and how it is verified. The adopted conventions provide a bounded domain for establishing these practices before domain packages consume the library (`spec:xchg:concept`).
+**Explanation (Concept, Context 2)** · `expl:xchg:concept-context-2` The extracted interchange concept provides one implementation of its optional canonical-envelope conventions. The target transport concept adds faithful representation, declaration-bearing documents, names and composition in service of CBOR-native GraphQL; shared byte and structural machinery remain useful implementation constraints.
 
 **Explanation (Concept, Context 3)** · `expl:xchg:concept-context-3` The document practices the labeling discipline: the label at each heading or environment head is that environment's mint; a parenthesized label in running text is a same-owner citation; material in fenced blocks and double-backtick spans is displayed without participating. Every label minted here has area `xchg`; the document title mints nothing. Citations of the conventions resolve to record 008; the implementation records share the PEERNETWORK owner (`spec:xchg:concept`).
 
 ## Purpose · `sec:xchg:purpose`
 
-**Formulation (Purpose)** · `formul:xchg:purpose` The project needs exactly one implementation of the interchange conventions — the deterministic CBOR data language, the envelope, namespace labels, versions, theories, and acceptance — so that every producer and consumer of interchange documents in the repository shares one notion of canonical bytes and one verdict function. The conventions are a small, constrained domain, fully specified in one adopted document with its metatheory already proved on paper; implementing them first-party removes a third-party dependency surface from a layer where byte-exactness is the entire point, and the four records make the concept, design, audit and commissioning evidence reviewable before domain packages depend on this boundary.
+**Formulation (Purpose)** · `formul:xchg:purpose` The extracted interchange implementation provides a restricted canonical codec, assigned-envelope convention and structural checking helpers. These support the CBOR-native GraphQL library where their contracts fit; they are not its complete purpose or a universal requirement that every exchange be canonical (`sec:transport:transport-vision-1-the-vision`).
 
 **Signature (Consumers)** · `sig:xchg:consumers` Potential consumers are packages emitting or reading externally consumed interchange documents; none is established by this record. Consumers need one envelope validator and acceptance function; namespace allocation and identity admission remain separate obligations. The crate’s own test suite is a consumer by design: the metatheorems become executable obligations (`conv:xchg:metatheorems-as-tests`). The crate remains workspace-internal until a recorded decision says otherwise.
 
@@ -41,7 +41,7 @@
 
 ## Scope boundary · `sec:xchg:scope`
 
-**Convention (Out of scope)** · `conv:xchg:out-of-scope` The crate implements the conventions and nothing around them: no transport, no storage, no signing or key handling, no schema-authoring tooling, and no governance — allocation of namespaces and the maintenance of published registry material are the owner's obligations, outside the logic (`[PEERNETWORK-cav:interchange:governance-obligations]`); the crate only models the registry state it is given. Digests appear nowhere in v1: any future content-addressing proposal must pass the identity adjudication (`[PEERNETWORK-rec:identity:decision]`), which establishes the claimed role, recipe and consumer rather than inferring identity from envelope validation.
+**Convention (Out of scope)** · `conv:xchg:out-of-scope` Domain truth, authentication, deployment lifecycle and storage policy remain outside the library. Names, contract authoring/readback support, composition, explicit retrieval and GraphQL rules/execution are inside its scope. The old assigned-registry helper supplies none of those merely by accepting an envelope.
 
 ## Verification · `sec:xchg:verification`
 
