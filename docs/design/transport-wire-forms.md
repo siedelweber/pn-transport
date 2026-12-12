@@ -32,6 +32,7 @@
 |`.media`|Media document kind and namespace|
 |`.accounting`|Common allowance charge schedule, edition 1 (`def:execution:account-schedule-identity`)|
 |`.exhaustion`|Separate allowance-exhaustion carrier, edition 1 (`def:execution:account-exhaustion-form`)|
+|`.sdlprint`|Canonical SDL printer mapping, edition `[1, 0, 0]` (`dec:sdlserde:printer-edition`)|
 |`.constraints`|The descriptor carrier grammar, literal extraction, local dispatch table and evaluation rules of this edition.|
 |`.constraint-op-bindings`, `.constraint-op-label-branches`, `.constraint-op-association`|Binding-table structure, structural arm labels and required supplied-association binding.|
 |`.constraint-op-check`, `.constraint-op-true`, `.constraint-op-false`, `.constraint-op-all`, `.constraint-op-or`, `.constraint-op-not`, `.constraint-op-iff`, `.constraint-op-when`|Identified obligations and Boolean operations.|
