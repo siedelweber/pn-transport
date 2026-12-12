@@ -4,7 +4,7 @@
 
 **Explanation (Commissioning, Context 1)** · `expl:xchg:commissioning-context-1` *Commissioning. The point at which the crate is a workspace member other code may depend on, with its checks in the pipeline and its cost measured.* (`rec:xchg:commissioning`).
 
-**Explanation (Commissioning, Context 2)** · `expl:xchg:commissioning-context-2` `pn-interchange` completed its registry and acceptance surface and its audit in the third record. This note commissions it: it states what the crate is ready for, how it is checked, what it costs, and the two owner decisions that remain open against it (`rec:xchg:commissioning`).
+**Explanation (Commissioning, Context 2)** · `expl:xchg:commissioning-context-2` `pn-interchange` completed its registry and acceptance surface and its audit in the third record. This note commissions it: it states what the crate is ready for, how it is checked, what it costs, and the two recorded resource and parser questions (`rec:xchg:commissioning`).
 
 ## Readiness · `sec:xchg:commissioning-readiness`
 
@@ -26,9 +26,9 @@
 
 **Explanation (Transport byte curve recipe)** · `expl:workload:codec-bytes-recipe` The experiment recipe is [`transport_workloads::input`](../packages/interchange/tests/support/transport_workloads.rs#L3), with [limits](../packages/interchange/tests/support/transport_workloads.rs#L17-L24); [`workload-transport.rs`](../packages/interchange/benches/workload-transport.rs#L16) uses it for the [strict and chunked operations](../packages/interchange/benches/workload-transport.rs#L29-L32) (`rec:workload:codec-bytes`).
 
-## Open against the crate (owner decisions, non-blocking) · `sec:xchg:commissioning-open-against-the-crate-owner-decisions-non-blocking`
+## Non-blocking resource and parser questions · `sec:xchg:commissioning-open-against-the-crate-owner-decisions-non-blocking`
 
-**Explanation (Commissioning Open Against The Crate Owner Decisions Non Blocking, Context 1)** · `expl:xchg:commissioning-open-against-the-crate-owner-decisions-non-blocking-context-1` The following list preserves the commissioning-stage questions. The later close-out in [the audit](011-interchange-audit.md) records exponential parser backtracking as fixed by single-token lookahead and decoder memory amplification as a documented linear memory bound; its remaining alias-depth under-matching tradeoff stays visible there (`sec:xchg:commissioning-open-against-the-crate-owner-decisions-non-blocking`).
+**Explanation (Non-blocking resource and parser questions, Context 1)** · `expl:xchg:commissioning-open-against-the-crate-owner-decisions-non-blocking-context-1` The following list preserves the commissioning-stage resource and parser questions. The later close-out in [the audit](011-interchange-audit.md) records exponential parser backtracking as fixed by single-token lookahead and decoder memory amplification as a documented linear memory bound; its remaining alias-depth under-matching tradeoff stays visible there (`sec:xchg:commissioning-open-against-the-crate-owner-decisions-non-blocking`).
 
 **Listing (Open commissioning decisions)** · `listing:xchg:commissioning-open-against-the-crate-owner-decisions-non-blocking-context-1-display-1` The list preserves the commissioning questions and their later dispositions under (`expl:xchg:commissioning-open-against-the-crate-owner-decisions-non-blocking-context-1`).
 

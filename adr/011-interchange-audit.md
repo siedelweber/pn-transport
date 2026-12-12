@@ -58,7 +58,7 @@
 
 **Listing (Audit Triage Context 4 Display 1)** · `listing:xchg:audit-triage-context-4-display-1` The list states the decoder-memory policy choice under (`expl:xchg:audit-triage-context-4`).
 
-- **decoder memory amplification** — the memory-amplification factor is inherent to the no-bound policy. Accepting it (documented) or introducing a size/depth cap is a change to (`dec:xchg:nesting-policy`), the owner's to make. The fixes for the recursive Value-operation and evaluator/conversion overflows remove the *crash* without capping *depth*, so decoder memory amplification stands as a resource-use disclosure either way.
+- **decoder memory amplification** — the memory-amplification factor is inherent to the no-bound policy. Accepting it (documented) or introducing a size/depth cap is a change to (`dec:xchg:nesting-policy`) because it changes the accepted depth and resource contract. The fixes for the recursive Value-operation and evaluator/conversion overflows remove the *crash* without capping *depth*, so decoder memory amplification stands as a resource-use disclosure either way.
 
 ## Disposition (close-out) · `sec:xchg:audit-disposition-close-out`
 
