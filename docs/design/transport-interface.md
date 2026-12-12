@@ -4,7 +4,7 @@
 
 ## Engine-independent public vocabulary · `sec:transport:transport-interface-engine-independent-public-vocabulary`
 
-**Rule (Engine-independent public vocabulary)** · `rule:compatibility:engine-independent-public-vocabulary` Expose library-owned execution, value and derive contracts that require no interim-engine internal types or conventions and can delegate to the interim or replacement engine without changing consumer declarations (`inv:execution:the-consumer-contract-is-independent-of-the-engine`), (`inv:architecture:rules-can-judge-an-answer-without-execution`), (`inv:compatibility:interface-compatibility-claims-match-the-public-contract`).
+**Rule (Engine-independent public vocabulary)** · `rule:compatibility:engine-independent-public-vocabulary` Expose library-owned execution, value and derive contracts that require no execution-implementation internals or conventions and can delegate to another conforming execution implementation without changing consumer declarations. (`inv:execution:the-consumer-contract-is-independent-of-the-engine`), (`inv:architecture:rules-can-judge-an-answer-without-execution`), (`inv:compatibility:interface-compatibility-claims-match-the-public-contract`).
 
 **Verification (Engine-independent public vocabulary conformance)** · `verif:compatibility:engine-independent-public-vocabulary-conformance` Inspect public signatures and derive expansion requirements, then compare representative consumer declarations against alternative implementations of the boundary without requiring identical resolver side effects (`rule:compatibility:engine-independent-public-vocabulary`).
 
@@ -16,7 +16,7 @@
 
 ## One meaning per identifier · `sec:transport:transport-interface-one-meaning-per-identifier`
 
-**Rule (One meaning per identifier)** · `rule:compatibility:one-meaning-per-identifier` Give any changed meaning a new identifier or edition, whether disclosed or silent, for the name format, durable record, CDDL document, CDDL query document, required contract directive, built-in profile, library algorithm identifiers and fixed forms for built-in scalars and introspection types (`inv:graphql:every-sdl-defined-type-has-its-pinned-meaning-contract`), (`inv:documents:declaration-roles-do-not-collapse-into-one-another`), (`inv:architecture:hashing-is-a-minimal-deterministic-byte-contract`), (`inv:compatibility:each-library-identifier-keeps-one-meaning`).
+**Rule (One meaning per identifier)** · `rule:compatibility:one-meaning-per-identifier` Give any changed meaning a new identifier or edition, whether disclosed or silent, for the name format, faithful record, schema and response bindings, CDDL document, CDDL query document, required contract directive, built-in profile, library algorithm identifiers, printer edition and fixed forms for built-in scalars and introspection types. Preserve each existing identifier's interpretation; do not silently reuse an existing wire identifier for changed semantics. (`inv:graphql:every-sdl-defined-type-has-its-pinned-meaning-contract`), (`inv:documents:declaration-roles-do-not-collapse-into-one-another`), (`inv:architecture:hashing-is-a-minimal-deterministic-byte-contract`), (`inv:compatibility:each-library-identifier-keeps-one-meaning`).
 
 **Verification (One meaning per identifier conformance)** · `verif:compatibility:one-meaning-per-identifier-conformance` Compare published form descriptions and example vectors across releases and require a new identifier or edition wherever interpretation changes; disclosure alone cannot justify reusing an existing meaning identifier (`rule:compatibility:one-meaning-per-identifier`).
 
@@ -28,9 +28,9 @@
 
 ## Publishable forks · `sec:transport:transport-interface-publishable-forks`
 
-**Rule (Publishable forks)** · `rule:compatibility:publishable-forks` By stable, publish the engine fork under the library's own crate name or replace it with its own engine, and publish every other forked dependency without exposing interim-engine internals to make publication possible; the fork publication names are specified in the rules-layer design stage (`inv:execution:the-consumer-contract-is-independent-of-the-engine`), (`inv:compatibility:interface-compatibility-claims-match-the-public-contract`).
+**Rule (Publishable forks)** · `rule:compatibility:publishable-forks` By stable, publish the library's own engine and every retained forked dependency through registry-usable packages without exposing execution internals to make publication possible; publication names are specified in design. (`inv:execution:the-consumer-contract-is-independent-of-the-engine`), (`inv:compatibility:interface-compatibility-claims-match-the-public-contract`).
 
-**Verification (Publishable forks conformance)** · `verif:compatibility:publishable-forks-conformance` Inspect stable-release dependency publication and public interfaces for registry-usable forks or the replacement engine, rather than relying on Git dependencies or consumer-invisible patch overrides; this deadline does not require publication throughout development (`rule:compatibility:publishable-forks`).
+**Verification (Publishable forks conformance)** · `verif:compatibility:publishable-forks-conformance` Inspect stable-release dependency publication and public interfaces for registry-usable owned packages and retained forks, rather than relying on Git dependencies or consumer-invisible patch overrides; this deadline does not require publication throughout development. (`rule:compatibility:publishable-forks`).
 
 ## Directional, separately useful facilities · `sec:transport:transport-interface-directional-separately-useful-facilities`
 
