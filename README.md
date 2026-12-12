@@ -6,7 +6,7 @@
 
 ## The boundary · `sec:practice:boundary`
 
-**Explanation (What travels)** · `expl:practice:transport-scope` CBOR values/codecs and CDDL descriptions form the foundation; declaration-bearing documents and composition use independent hashing; GraphQL rules sit below execution. These facilities are separately importable within the GraphQL-led scope. Existing canonical Value, assigned-envelope and parser APIs are implementation subsets, not the complete library contract.
+**Explanation (What travels)** · `expl:practice:transport-scope` CBOR values/codecs and CDDL descriptions form the foundation; declaration-bearing documents and composition use independent hashing; GraphQL rules sit below execution. These facilities are separately importable within the GraphQL-led scope. Existing canonical Value, assigned-envelope and parser APIs are implementation subsets, not the complete library contract (`rule:cbor:faithful-default`).
 
 **Principle (Domain facts stay with consumers)** · `prin:practice:domain-boundary` Transport decides from syntax, bytes, declared schemas and resource allowances. A decision needing a consumer's token, account, chain or other domain fact belongs with that consumer. This makes encoding and refusals reviewable at their boundary (`arg:practice:local-reasoning`).
 
