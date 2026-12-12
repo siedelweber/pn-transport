@@ -8,7 +8,7 @@
 
 ## Normative precedence · `sec:transport:014-transport-basis-normative-precedence`
 
-**Decision (Basis precedence)** · `dec:transport:basis-precedence` The transport vision, principles, invariants and layer requirements define the target library contract. Retained extraction, canonical-envelope and parser records apply only within their explicit scopes; contrary implementation behavior is a gap, not an amendment to the contract. Queries, mutations and consumer-enabled introspection form the initial operation set (`dec:transport:initial-operations`).
+**Decision (Basis precedence)** · `dec:transport:basis-precedence` The transport vision, principles, invariants and layer requirements define the target library contract. Retained extraction, canonical-envelope and parser records apply only within their explicit scopes; contrary implementation behavior is a gap, not an amendment to the contract. Queries, mutations and CBOR-native introspection, which a consumer may switch off, form the initial operation set (`dec:transport:initial-operations`).
 
 ## Concrete library values · `sec:transport:014-transport-basis-decided-values`
 

@@ -52,7 +52,7 @@
 
 ## Put preserved properties to the test · `sec:practice:preserved-properties`
 
-**Rule (Adopting an invariant)** · `rule:practice:invariant-adoption` Before asserting a property as an invariant, write its statement with kind `inv`, argue premises and limits, and obtain the project's owner's adoption in a labelled decision beside it or in adr/. Cite the invariant and decision reciprocally. An assertion tests an adopted choice; it does not adopt one (`[PEERNETWORK-rule:foundation:assertion-labels]`), (`rule:practice:assertion-labels`).
+**Rule (Adopting an invariant)** · `rule:practice:invariant-adoption` Before asserting a property as an invariant, write its statement with kind `inv`, argue premises and limits, and obtain adoption in an explicit, recorded, labelled Decision beside it or in adr/. Cite the invariant and decision reciprocally. An assertion tests an adopted choice; it does not adopt one (`[PEERNETWORK-rule:foundation:assertion-labels]`), (`rule:practice:assertion-labels`), (`def:practice:acceptance-roles`).
 
 **Observation (Current invariants)** · `obs:practice:current-invariants` The [transport invariant record](docs/concept/transport-invariants.md) contains the target library properties and their adoption decision (`dec:transport:invariant-contract`). Extracted invariants remain listed at their existing locations as scoped implementation or optional-facility properties, with their limitations and migration routes; their presence does not establish conformance to the target properties.
 
@@ -72,9 +72,9 @@
 
 **Definition (A commit's reason)** · `def:practice:commit-reason` A labelled statement records a reason in a tree; a commit explains why that tree differs from its parent. The subject locates the change, and the body gives its warrant, evidence and limits. Git records publication identity and time; the message does not repeat them (`mot:practice:label-memory`).
 
-**Definition (Acceptance roles)** · `def:practice:acceptance-roles` The project's owner decides repository policy. A maintainer is that owner or a delegate authorized to publish accepted work; the author produces a change and a separate reviewer examines it. The maintainer's Git identity and signature mark publication, not authorship of every line (`gate:practice:commit-publication`).
+**Definition (Acceptance roles)** · `def:practice:acceptance-roles` The repository's policy-maker is the role with responsibility for repository policy and basis text. Only that role adopts, changes or retires them, through an explicit, recorded Decision. Publishing, authorship, review or a signature never confers that authority, and no Decision authorizes itself. Existing adoption decisions stand. A recorded grant for a public act identifies the act and scope authorized by that role; it does not itself adopt, change or retire policy or basis text.
 
-**Rule (Who writes the commit)** · `rule:practice:commit-writer` The reviewer, someone other than the work's author, writes the final message and creates the unsigned commit under the maintainer's Git identity. The author may propose wording and evidence. A maintainer may also be the author or reviewer, but an author cannot become an independent reviewer by changing roles; without another reviewer, publication waits (`def:practice:acceptance-roles`), (`prin:practice:review-confidence`).
+**Rule (Who writes the commit)** · `rule:practice:commit-writer` The reviewer, someone other than the work's author, writes the final message and creates the unsigned commit under the maintainer's Git identity. The author may propose wording and evidence. A maintainer may also be the author or reviewer, but an author cannot become an independent reviewer by changing roles; without another reviewer, publication waits (`gate:practice:commit-publication`), (`prin:practice:review-confidence`).
 
 **Rule (One significant reason)** · `rule:practice:commit-unit` Give each commit one significant reason, with the files and citations needed to make it whole. Each independently intelligible commit passes the current check (`gate:practice:label-check`). Reversal is another coherent change, not erasure of the earlier reason.
 
@@ -88,11 +88,11 @@
 
 **Verification (Signed correspondence)** · `verif:practice:signed-correspondence` Signing creates a new commit object. Check that the signed tree and exact message match the reviewed unsigned commit and that its parents, in order, are the intended signed parents; a changed base returns to (`rule:practice:integration-history`). Later historical references use the signed public ID.
 
-**Gate (Publishing history)** · `gate:practice:commit-publication` The maintainer signs only after independent examination and an unsigned commit under (`rule:practice:commit-writer`). Verify signed correspondence before publication (`verif:practice:signed-correspondence`). A correction or reversal is another examined commit under (`rule:practice:commit-unit`), not an amendment to public history.
+**Gate (Publishing history)** · `gate:practice:commit-publication` A maintainer is the holder of the decision role in (`def:practice:acceptance-roles`) or one that role authorizes to publish accepted work. The maintainer signs only after independent examination and an unsigned commit under (`rule:practice:commit-writer`); that Git identity and signature mark publication, not authorship of every line. Verify signed correspondence before publication (`verif:practice:signed-correspondence`). A correction or reversal is another examined commit under (`rule:practice:commit-unit`), not an amendment to public history.
 
 ## Complete the change · `sec:practice:change`
 
-**Decision (Deferred code licence text)** · `dec:practice:licence-text` The full AGPL-3.0-only code licence text is deferred until before the project's public stable release; [LICENSE-CODE](LICENSE-CODE) carries its notice and address for now (`fact:practice:licences`). This release item remains with the project's owner (`def:practice:acceptance-roles`).
+**Decision (Deferred code licence text)** · `dec:practice:licence-text` The full AGPL-3.0-only code licence text is deferred until before the project's public stable release; [LICENSE-CODE](LICENSE-CODE) carries its notice and address for now (`fact:practice:licences`). This release item remains a repository-policy responsibility under (`def:practice:acceptance-roles`).
 
 **Procedure (Review the change)** · `alg:practice:change` Read affected rules and imported sources, revise reasons and citations together, examine the complete diff and its licence effects, notify affected consumers under (`rule:practice:consumer-notice`), and run (`gate:practice:label-check`). Review the argument, kinds and deliberate failure evidence before accepting each significant commit (`prin:practice:review-confidence`), (`rule:practice:commit-unit`).
 
