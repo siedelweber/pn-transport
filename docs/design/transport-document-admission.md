@@ -145,12 +145,12 @@ deterministic_bytes<T>(document: &T, context) -> Result<ByteLease, Failure>
 
 **Decision (Four production boundaries)** · `dec:documents:admission-production` The four changes below each have a separate guide and completed runtime prerequisite. Their order preserves the foundation split between exact contract carriers, stable typed authoring and generalized sealing. Concrete Rust lifetimes, memory layout and primitive sequences belong to those guides; none can introduce a private budget or bypass a declared contract (`rule:practice:development-order`), (`dec:transport:foundation-record-prerequisites`).
 
-|Typed stable declaring, blob and media documents|Schema-directed deterministic codecs, exact carrier admission, external correspondence and naming support; the general manual binding, strict mirror, editions, private fields, explicit schemas and file-document admission.|
+**Table (Production changes)** · `tab:documents:admission-production` The boundaries instantiate (`dec:documents:admission-production`).
 
 |Change|Prerequisites and delivered facility|
 |------|------------------------------------|
 |Exact CDDL and query document admission|Native CDDL Serde, selected-root checking and typed naming/reference support; concrete exact carriers, head reading, request construction and supplied-candidate agreement. Its carrier/runtime helpers are reusable before general stable authoring is exposed.|
-|Typed stable declaring, blob and media documents|Schema-directed deterministic codecs, exact carrier admission, external correspondence and naming support; the general manual binding, strict mirror, editions, private fields, explicit schemas and file-document admission.|
+|Typed stable declaring, blob and media documents|Schema-directed deterministic codecs, exact carrier admission, extension discovery with accepted-set binding, and naming support; the general manual binding, strict mirror, editions, private fields, explicit schemas and file-document admission. External correspondence is a separate route, not a prerequisite, under (`tab:transport:foundation-production-dependencies`) and (`arg:transport:foundation-production-order`): a complete declaring document supplies its own checked bytes without an external correspondence adapter.|
 |Sealed-struct naming and caches|Typed stable runtime and procedure support; the value receiver trait, optional completed caches, accounting and encounter integration.|
 |Stable-document generated adapters and foundation exports|Completed runtime, naming/caches and general sealing integration; optional generated bindings and scoped facade exports. No GraphQL executor is a prerequisite.|
 
