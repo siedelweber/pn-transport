@@ -106,7 +106,7 @@
 
 **Argument (Deployment remains supplied by the consumer grounds)** · `arg:execution:deployment-remains-supplied-by-the-consumer-grounds` Shared execution cannot remain independent of deployment if invoking it inherently selects the library's own executor or service lifecycle.
 
-**Invariant (Deployment remains supplied by the consumer)** · `inv:execution:deployment-remains-supplied-by-the-consumer` The library's execution contract requires neither a library-chosen async runtime nor library ownership of the consumer's wire or service lifecycle (`arg:execution:deployment-remains-supplied-by-the-consumer-grounds`), (`dec:transport:invariant-contract`), (`prin:execution:own-shared-execution-leave-meaning-with-consumers`), (`prin:architecture:replaceable-parts-serve-one-centre`), (`sec:transport:transport-vision-1-the-vision`).
+**Invariant (Deployment remains supplied by the consumer)** · `inv:execution:deployment-remains-supplied-by-the-consumer` The library's execution contract requires neither a library-chosen async runtime nor library ownership of the consumer's wire or service lifecycle (`arg:execution:deployment-remains-supplied-by-the-consumer-grounds`), (`dec:transport:invariant-contract`), (`prin:execution:own-shared-execution-leave-meaning-with-consumers`), (`prin:architecture:replaceable-parts-serve-one-centre`), (`sec:transport:transport-vision-1-the-vision`), (`inv:execution:the-allowance-bounds-library-work-and-resolver-calls`).
 
 **Counterexample (Deployment remains supplied by the consumer violation)** · `cex:execution:deployment-remains-supplied-by-the-consumer-violation` Calling the public execution interface necessarily starts a particular runtime and listener chosen by the library.
 
