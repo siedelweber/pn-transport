@@ -49,16 +49,16 @@
 **Listing (Design-level interfaces)** · `listing:evidence:records-api` These new signatures implement the boundary in (`sig:evidence:records-api`); concrete owner containers are fixed by the guide without erasing their lifetimes.
 
 ```rust
-pub fn capture<'a>(input: CaptureInput<'a>, cx: &mut Context)
+pub fn capture<'a>(input: CaptureInput<'a>, cx: &Context)
     -> Result<CapturedRecord, CaptureFailure<'a>>;
-pub fn read_record<'a>(bytes: RetainedBytes<'a>, cx: &mut Context)
+pub fn read_record<'a>(bytes: RetainedBytes<'a>, cx: &Context)
     -> Result<RecordView<'a>, OperationFailure>;
 pub fn check_response<'a>(response: RetainedBytes<'a>,
     answer: AnswerEvidence<'a>, evidence: &SuppliedEvidence<'a, '_>,
-    plan: &CheckPlan, cx: &mut Context) -> CheckAttempt<'a>;
+    plan: &CheckPlan, cx: &Context) -> CheckAttempt<'a>;
 pub fn check_record<'a>(record: RecordView<'a>,
     evidence: &SuppliedEvidence<'a, '_>, plan: &CheckPlan,
-    cx: &mut Context) -> CheckAttempt<'a>;
+    cx: &Context) -> CheckAttempt<'a>;
 pub enum CheckAttempt<'a> {
     Finished { findings: FindingSet<'a>, coverage: AttemptCoverage },
     Stopped { findings: FindingSet<'a>, remaining: PendingChecks,

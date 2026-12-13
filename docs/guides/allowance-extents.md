@@ -2,9 +2,9 @@
 
 ## Interface contract · `sec:execution:allowance-guide-interface`
 
-**Decision (Contract status)** · `dec:execution:allowance-guide-contract-status` This guide specifies the account and extent change in `pn-cbor-serde`; it does not report that its code exists. The declarations expressly called design-fixed below transcribe (`sig:execution:account-selection-interface`) and (`sig:execution:account-error-interface`). Every declaration called proposed is a recommended Rust shape awaiting confirmation by the Accounting design's acceptance roles. A builder must not treat a proposed spelling as an accepted interface; where the Accounting design's concrete surface (`sec:execution:account-concrete-interface`) differs from a proposal here, the design governs. The package's existing `src/lib.rs` must export the accepted public modules and preserve the feature selection recorded below before callers compile (`def:practice:document-stages`), (`rule:practice:development-order`).
+**Decision (Contract status)** · `dec:execution:allowance-guide-contract-status` This guide specifies the account and extent change in `pn-cbor-serde`; it does not report that its code exists. The Accounting design fixes the common declarations in (`sec:execution:account-concrete-interface`), (`sig:execution:account-error-interface`) and (`sig:cbor:account-extent-interface`), and the listings below transcribe them. Guide-owned renderings of fixed or delegated design contracts are settled by guide acceptance, without a separate policy adoption; only an unresolved semantic choice returns to its owning design. The policy-maker's acceptance role concerns policy and basis text, not routine Rust renderings (`def:practice:acceptance-roles`), (`dec:transport:component-guide-boundary`). The remaining site-hook rendering and primitive-sequence work is identified in (`open:execution:allowance-guide-api`) and (`open:execution:allowance-guide-sequences`).
 
-**Signature (Design-fixed selection)** · `sig:execution:allowance-guide-selection` In `pn_cbor_serde::account`, the design fixes the following public declarations; `Count`, `Context` and `Usage` are opaque here because their concrete shape is proposed separately. Gating this account on either existing `serde` or `value` feature is proposed, awaiting Accounting confirmation, because the conversions below reach both the `serde`-gated slice bridge in `src/frame.rs` and the `value`-gated decoder in `src/decode.rs`, and the repository entry builds each feature alone. `begin` creates one root account and performs no parser, adapter, resolver or allocator request. Absence selects the versioned finite defaults, explicit bounded values include zero, and unbounded retains counting and semantic checks (`sig:execution:account-selection-interface`), (`def:execution:account-selection-meaning`).
+**Signature (Design-fixed selection)** · `sig:execution:allowance-guide-selection` In `pn_cbor_serde::account`, the design fixes the following public declarations; `Count`, `Context` and `Usage` are specified in the following design-fixed listings. The account is gated on either existing `serde` or `value` feature under (`dec:execution:account-concrete-interface`), because the conversions below reach both the `serde`-gated slice bridge in `src/frame.rs` and the `value`-gated decoder in `src/decode.rs`, and the repository entry builds each feature alone. `begin` creates one root account and performs no parser, adapter, resolver or allocator request. Absence selects the versioned finite defaults, explicit bounded values include zero, and unbounded retains counting and semantic checks (`sig:execution:account-selection-interface`), (`def:execution:account-selection-meaning`).
 
 **Listing (Fixed selection declarations)** · `listing:execution:allowance-guide-fixed-selection`
 
@@ -25,27 +25,26 @@ pub struct Ceilings {
 pub fn begin(allowance: Option<Allowance>) -> Context;
 ```
 
-**Signature (Proposed natural and snapshot shapes)** · `sig:execution:allowance-guide-count-proposal` The following complete public surface is proposed, awaiting confirmation by the Accounting design's acceptance roles. The private representation uses two inline `u32` limbs followed by a fallibly grown little-endian `Vec<u32>` when needed; no public machine-sized maximum or sentinel represents infinity. `try_add`, `try_mul` and `try_sub_known` preserve exact arithmetic, with host backing failure distinct from allowance exhaustion. `try_sub_known` is private to known held-credit settlement. `Usage` stores admitted counters and observations, not a second balance. The five default values are 67,108,864 W, 256 calls, 33,554,432 allocation-request bytes, 268,435,456 storage-reservation bytes and depth 4,096 (`dec:execution:account-widening-naturals`), (`def:execution:account-observations`), (`tab:execution:account-default-magnitudes`).
+**Signature (Natural and snapshot shapes)** · `sig:execution:allowance-guide-count-proposal` The following public surface transcribes (`listing:execution:account-count-types`). The private representation uses four physical inline `u32` limbs followed by a fallibly grown little-endian `Vec<u32>` when needed; no public machine-sized maximum or sentinel represents infinity. `try_add`, `try_mul` and `try_sub_known` preserve exact arithmetic, with host backing failure distinct from allowance exhaustion. `try_sub_known` is private to known held-credit settlement. `Usage` stores admitted counters and observations, not a second balance. The five default values are 67,108,864 W, 256 calls, 33,554,432 allocation-request bytes, 268,435,456 storage-reservation bytes and depth 4,096 (`dec:execution:account-widening-naturals`), (`def:execution:account-observations`), (`tab:execution:account-default-magnitudes`).
 
-**Listing (Proposed count and usage declarations)** · `listing:execution:allowance-guide-count-proposal`
+**Listing (Count and usage declarations)** · `listing:execution:allowance-guide-count-proposal`
 
 ```rust
-// pn_cbor_serde::count; proposed, awaiting Accounting confirmation
-pub struct Count { repr: CountRepr }
-enum CountRepr { Inline { lo: u32, hi: u32 }, Limbs(Vec<u32>) }
+// pn_cbor_serde::account re-exports Count from the private count implementation.
+pub struct Count { /* private normalized inline-or-limb representation */ }
 impl Count {
     pub const fn zero() -> Self;
     pub const fn from_u64(value: u64) -> Self;
     pub fn from_be_bytes(bytes: &[u8]) -> Result<Self, CountInputFailure>;
     pub fn cmp_exact(&self, other: &Self) -> std::cmp::Ordering;
+    pub fn try_clone(&self) -> Result<Self, HostResourceFailure>;
     pub fn try_add(&self, other: &Self) -> Result<Self, HostResourceFailure>;
     pub fn try_mul(&self, other: &Self) -> Result<Self, HostResourceFailure>;
     pub(crate) fn try_sub_known(&self, other: &Self) -> Result<Self, HostResourceFailure>;
-    pub fn write_minimal_be(&self, out: &mut Vec<u8>, permit: &mut ReportPermit<'_, '_>) -> Result<(), OperationFailure>;
+    pub fn write_minimal_be<'a>(&self, out: &mut Vec<u8>,
+        permit: &mut ReportPermit<'_, 'a>) -> Result<(), Stop<'a>>;
 }
-pub enum CountInputFailure { Empty, Nonminimal }
-
-// pn_cbor_serde::account; proposed, awaiting Accounting confirmation
+pub enum CountInputFailure { Empty, Nonminimal, HostResourceFailure(HostResourceFailure) }
 pub struct Counters {
     pub work: Count,
     pub resolver_calls: Count,
@@ -68,54 +67,80 @@ pub enum Selection { DefaultsV1, ExplicitBounded, ExplicitUnbounded }
 pub fn defaults_v1() -> Ceilings;
 ```
 
-**Argument (Proposed count boundary)** · `arg:execution:allowance-guide-count-boundary` The count constructor can be infallible for at most two limbs, while widening arithmetic must use the host failure route. Minimal big-endian bytes are the exhaustion carrier's representation, so parsing rejects empty or leading-zero encodings instead of normalizing a malformed carrier. Reporting bytes require a prepaid reporting permit. Private normalization is essential because logical limb width determines administrative charge; a representation-dependent width would make identical mathematical states charge differently (`alg:execution:account-administrative-charge`), (`def:execution:account-exhaustion-consistency`).
+**Argument (Count boundary)** · `arg:execution:allowance-guide-count-boundary` The `from_u64` constructor supplies up to two logical limbs infallibly, with four physical inline limbs available for administrative carry. Larger operands use fallible arithmetic and prepared failure backing under (`sig:execution:account-count-interface`); physical inline space does not change the logical-width charging threshold. Minimal big-endian bytes are the exhaustion carrier's representation, so parsing rejects empty or leading-zero encodings instead of normalizing a malformed carrier. Reporting bytes require a prepaid reporting permit. Private normalization is essential because logical limb width determines administrative charge; a representation-dependent width would make identical mathematical states charge differently (`alg:execution:account-administrative-charge`), (`def:execution:account-exhaustion-consistency`).
 
-**Signature (Proposed account capabilities)** · `sig:execution:allowance-guide-capability-proposal` The following is proposed, awaiting confirmation by the Accounting design's acceptance roles. `Context` uses inline interior state with checked, non-reentrant access, allowing retained leases to borrow the account while later primitives use that same account. A permit is tied to one account and one declared phase; it is neither a copied allowance nor a reset. A closing lease owns only prepaid authority for its resource, and a report reservation owns only prepaid encoding authority. Dropping an unstarted permit releases its hold; dropping a resource's closing lease is not a successful close. Ordinary resource drop uses the lease's prepaid close path, recording any failure without claiming successful settlement. `Context::finish` is available only after retained resources close or transfer their lease and returns the final usage and latched cause (`def:execution:account-permit-state`), (`dec:execution:account-concurrent-permits`), (`dec:execution:account-cleanup-reservation`), (`dec:execution:account-report-permit`).
+**Signature (Account capabilities)** · `sig:execution:allowance-guide-capability-proposal` The following transcribes (`listing:execution:account-capability-types`). `Context` uses inline interior state with checked, non-reentrant access, allowing retained leases to borrow the account while later primitives use that same account. A permit is tied to one account and one declared phase; it is neither a copied allowance nor a reset. A closing lease owns only prepaid authority for its resource, and a report reservation owns only prepaid encoding authority. Dropping an unstarted permit releases only its unspent productive hold, while administration and meter-growth charges remain spent; dropping a resource's closing lease is not a successful close. Ordinary resource drop uses the lease's prepaid close path, recording any failure without claiming successful settlement. `Context::finish` is available only after retained resources close or transfer their lease and returns the final usage and latched cause (`def:execution:account-permit-state`), (`dec:execution:account-concurrent-permits`), (`dec:execution:account-cleanup-reservation`), (`dec:execution:account-report-permit`).
 
-**Listing (Proposed account capability declarations)** · `listing:execution:allowance-guide-capability-proposal`
+**Listing (Account capability declarations)** · `listing:execution:allowance-guide-capability-proposal`
 
 ```rust
-// pn_cbor_serde::account; proposed, awaiting Accounting confirmation
+// pn_cbor_serde::account
 pub struct Context { state: std::cell::RefCell<AccountState> }
-pub struct PrimitiveCost { pub work: Count, pub resolver_calls: Count,
-    pub allocation_request_bytes: Count, pub storage_reservation_bytes: Count,
-    pub proposed_depth: Count }
-pub struct Permit<'a> { account: &'a Context, id: Count, cost: PrimitiveCost }
-pub struct ClosingLease<'a> { account: &'a Context, id: Count, remaining: Counters }
-pub struct ReportReservation<'a> { account: &'a Context, id: Count, remaining: Counters }
+pub struct PrimitiveCost {
+    pub work: Count,
+    pub resolver_calls: Count,
+    pub allocation_request_bytes: Count,
+    pub storage_reservation_bytes: Count,
+    pub proposed_depth: Count,
+}
+pub struct Permit<'a> { /* private account loan, identity and admitted hold */ }
+pub struct ClosingLease<'a> { /* private account loan, identity and remaining hold */ }
+pub struct ReportReservation<'a> { /* private account loan and report hold */ }
 pub struct ReportPermit<'r, 'a> { reservation: &'r mut ReportReservation<'a> }
-pub struct AccountReport { pub usage: Usage, pub failure: Option<OperationFailure> }
+pub struct Stop<'a> { account: &'a Context, slot: FailureSlot }
+pub struct AccountReport {
+    pub usage: Usage,
+    pub failure: Option<OperationFailure>,
+    pub close_failure: Option<OperationFailure>,
+    pub report_failure: Option<OperationFailure>,
+}
+pub enum FailureClass {
+    Exhausted, Malformed, Nonconforming, Unsupported, EvidenceUnavailable,
+    AdapterContractViolation, HostResourceFailure, Source, Storage, Cancelled,
+}
+impl Stop<'_> {
+    pub fn class(&self) -> FailureClass;
+    pub fn snapshot(&self) -> Result<OperationFailure, HostResourceFailure>;
+}
 impl Context {
     pub fn selection(&self) -> Selection;
     pub fn snapshot(&self) -> Result<Usage, HostResourceFailure>;
     pub fn failure(&self) -> Result<Option<OperationFailure>, HostResourceFailure>;
-    pub fn admit(&self, phase: &'static str, cost: PrimitiveCost) -> Result<Permit<'_>, OperationFailure>;
-    pub fn hold_close(&self, phase: &'static str, cost: Counters) -> Result<ClosingLease<'_>, OperationFailure>;
-    pub fn hold_report(&self, phase: &'static str, cost: Counters) -> Result<ReportReservation<'_>, OperationFailure>;
+    pub fn fail(&self, cause: OperationFailure) -> Stop<'_>;
+    pub fn admit(&self, phase: &'static str, cost: PrimitiveCost) -> Result<Permit<'_>, Stop<'_>>;
+    pub fn hold_close(&self, phase: &'static str, cost: Counters) -> Result<ClosingLease<'_>, Stop<'_>>;
+    pub fn hold_report(&self, phase: &'static str, cost: Counters) -> Result<ReportReservation<'_>, Stop<'_>>;
     pub fn finish(self) -> AccountReport;
 }
-impl Permit<'_> {
-    pub fn start(self) -> Result<(), OperationFailure>;
+impl<'a> Permit<'a> {
+    pub fn start(self) -> Result<(), Stop<'a>>;
 }
-impl ClosingLease<'_> {
-    pub fn enlarge(&mut self, cost: Counters) -> Result<(), OperationFailure>;
-    pub fn settle(&mut self, cost: PrimitiveCost) -> Result<(), OperationFailure>;
-    pub fn close(self) -> Result<(), OperationFailure>;
+impl<'a> ClosingLease<'a> {
+    pub fn enlarge(&mut self, cost: Counters) -> Result<(), Stop<'a>>;
+    pub fn settle(&mut self, cost: PrimitiveCost) -> Result<(), Stop<'a>>;
+    pub fn fail(&mut self, cause: OperationFailure) -> Stop<'a>;
+    pub fn close(self) -> Result<(), Stop<'a>>;
 }
 impl<'a> ReportReservation<'a> {
-    pub fn permit<'r>(&'r mut self, cost: PrimitiveCost) -> Result<ReportPermit<'r, 'a>, OperationFailure>;
+    pub fn permit<'r>(&'r mut self, cost: PrimitiveCost) -> Result<ReportPermit<'r, 'a>, Stop<'a>>;
     pub fn release(self);
 }
+impl<'a> ReportPermit<'_, 'a> {
+    pub fn fail(&mut self, cause: OperationFailure) -> Stop<'a>;
+}
+pub fn admit_resolver_call<'a>(account: &'a Context, phase: &'static str) -> Result<Permit<'a>, Stop<'a>>;
+pub fn admit_allocation<'a>(account: &'a Context, phase: &'static str, requested: Count) -> Result<Permit<'a>, Stop<'a>>;
+pub fn admit_storage_reservation<'a>(account: &'a Context, phase: &'static str, requested: Count) -> Result<Permit<'a>, Stop<'a>>;
 ```
 
-**Argument (Capability transitions)** · `arg:execution:allowance-guide-capability-transitions` `admit` computes the proposed primitive and meter growth before any productive action; `start` commits its charge once. A failed admission latches its cause and starts nothing, including on a later zero-delta request. `hold_close` must precede resource acquisition, and `enlarge` must precede growth; a failed enlargement leaves the old resource and close hold intact. Closing after a latch can settle only existing close authority and cannot call a resolver, continue checking or publish. `hold_report` is optional and grows from checked counter and phase widths before productive widening. `ReportReservation::release` frees unused hold without clearing the latch. A finished operation can retain a value only with a lease whose account outlives that value. The proposed `RefCell` access must end before host callbacks to avoid reentrant borrows; an admitted parallel implementation would require a separately reviewed state owner while preserving the same permit semantics (`alg:execution:account-before-action`), (`dec:execution:account-cleanup-reservation`), (`dec:execution:account-report-permit`).
+**Argument (Capability transitions)** · `arg:execution:allowance-guide-capability-transitions` `admit` computes the primitive and meter growth before productive action, spending administration and performed meter growth at admission; `start` commits the held productive charge once (`dec:execution:account-admission-spend`). A failed admission latches its cause and starts nothing, including on a later zero-delta request. `hold_close` must precede resource acquisition, and `enlarge` must precede growth; a failed enlargement leaves the old resource and close hold intact. Closing after a latch can settle only existing close authority and cannot call a resolver, continue checking or publish. `hold_report` is optional and grows from checked counter and phase widths before productive widening. `ReportReservation::release` frees unused hold without clearing the latch. A finished operation can retain a value only with a lease whose account outlives that value. The checked `RefCell` access must end before host callbacks to avoid reentrant borrows; an admitted parallel implementation would require a separately reviewed state owner while preserving the same permit semantics (`alg:execution:account-before-action`), (`dec:execution:account-cleanup-reservation`), (`dec:execution:account-report-permit`).
 
-**Signature (Design-fixed failure classes)** · `sig:execution:allowance-guide-failure-fixed` The Accounting design fixes these failure classes and their separation but leaves the payload shapes and some existing source, storage and cancellation variants open. The next listing is therefore the recommended complete Rust enum, proposed and awaiting Accounting confirmation for its payload declarations and the three explicit retained variants. The seven named class spellings transcribe (`sig:execution:account-error-interface`); no domain failure or completed reference outcome stands in for exhaustion (`rule:execution:distinct-exhaustion-error`).
+**Signature (Design-fixed failure classes)** · `sig:execution:allowance-guide-failure-fixed` The Accounting design fixes these ten failure classes and their payloads, including source, storage and cancellation. The next listing transcribes (`listing:execution:account-error-types`). Immediate account calls borrow their cause through `Stop`; owned snapshots are fallible copies under (`sig:execution:account-error-interface`). Selection ambiguity remains with the document evaluator under (`dec:cbor:foundation-outcome-carriers`); no domain failure or completed reference outcome stands in for exhaustion (`rule:execution:distinct-exhaustion-error`).
 
-**Listing (Proposed complete failure declarations)** · `listing:execution:allowance-guide-failure-proposal`
+**Listing (Complete failure declarations)** · `listing:execution:allowance-guide-failure-proposal`
 
 ```rust
-// pn_cbor_serde::account; proposed payloads and retained variants
+// pn_cbor_serde::account; owned observation and final-transfer payloads.
 pub enum OperationFailure {
     Exhausted(Exhaustion),
     Malformed(Location),
@@ -128,13 +153,20 @@ pub enum OperationFailure {
     Storage(StorageFailure),
     Cancelled(Cancellation),
 }
-pub struct Exhaustion { pub schedule_edition: u32, pub origin: BoundedOrigin,
-    pub dimension: Dimension, pub limit: Count, pub at_refusal: Usage,
-    pub held_in_dimension: Count, pub attempted: Count, pub phase: &'static str,
-    pub location: Option<Location> }
+pub struct Exhaustion {
+    pub schedule_edition: u32,
+    pub origin: BoundedOrigin,
+    pub dimension: Dimension,
+    pub limit: Count,
+    pub at_refusal: Usage,
+    pub held_in_dimension: Count,
+    pub attempted: Count,
+    pub phase: &'static str,
+    pub location: Option<Location>,
+}
 pub enum BoundedOrigin { DefaultsV1, Explicit }
 pub enum Dimension { Work, ResolverCalls, AllocationRequestBytes, StorageReservationBytes, Depth }
-pub struct Location { pub offset: Count }
+pub struct Location { pub offset: Option<Count> }
 pub struct ConstraintFailure { pub location: Location, pub contract: &'static str }
 pub struct UnsupportedContract { pub identifier: &'static str }
 pub struct EvidenceNeed { pub identifier: &'static str }
@@ -145,37 +177,42 @@ pub struct StorageFailure { pub phase: &'static str }
 pub struct Cancellation { pub phase: &'static str }
 ```
 
-**Argument (Failure ownership and carrier)** · `arg:execution:allowance-guide-failure-ownership` A refusal captures the first failed dimension in the design's ID order, its original limit, spent or peak snapshot, held credit, full attempted delta or absolute depth, a prepared phase identifier and any already available location. It is fixed control state and allocates no diagnostic text; whether copying counters wider than the inline limbs into it needs backing acquired with the refused admission remains open below. Returned source or storage ownership remains with the operation or its retained close lease until explicit settlement; an attempted reservation that fails leaves its input with the caller. A started resolver or atomic adapter retains its committed charge on failure. Encoding the distinct edition-one exhaustion carrier is a separate admitted action and uses the minimal unsigned big-endian counters; no report is automatically allocated after a latch (`def:execution:account-exhaustion-form`), (`def:execution:account-exhaustion-consistency`), (`dec:execution:account-partial-findings`).
+**Argument (Failure ownership and carrier)** · `arg:execution:allowance-guide-failure-ownership` A refusal captures the first failed dimension in the design's ID order, its original limit, spent or peak snapshot, held credit, full attempted delta or absolute depth, a prepared phase identifier and any already available location. It is fixed control state and allocates no diagnostic text; wide payload backing is prepared before refusal under (`dec:execution:account-wide-failure-storage`), not allocated by the stopped call. Returned source or storage ownership remains with the operation or its retained close lease until explicit settlement; an attempted reservation that fails leaves its input with the caller. A started resolver or atomic adapter retains its committed charge on failure. Encoding the distinct edition-one exhaustion carrier is a separate admitted action and uses the minimal unsigned big-endian counters; no report is automatically allocated after a latch (`def:execution:account-exhaustion-form`), (`def:execution:account-exhaustion-consistency`), (`dec:execution:account-partial-findings`).
 
-**Signature (Proposed checked extents and account hooks)** · `sig:cbor:allowance-guide-extent-proposal` The design fixes the order and meaning of backing checks but does not fix a Rust spelling. The following internal seam is proposed, awaiting Accounting and Foundation acceptance. `ExtentCursor` carries a validated immutable position, not a reusable verdict after mutation. `check_resident`, `check_container` and `check_prefix` return an extent only after the relevant backing or grammar check finishes. `check_stream` returns incomplete until end-of-input. The account hooks reside in `pn_cbor_serde`, with no dependency on shared test-support crates (`alg:cbor:extent-resident-backing`), (`alg:cbor:extent-container-backing`), (`alg:cbor:extent-stream-backing`), (`alg:cbor:extent-prefix-backing`).
+**Signature (Checked extents and account hooks)** · `sig:cbor:allowance-guide-extent-proposal` The following public seam transcribes (`listing:cbor:account-extent-types`); the account admission hooks are in (`listing:execution:allowance-guide-capability-proposal`). `ExtentCursor` carries a validated immutable position, not a reusable verdict after mutation. `check_resident` and `check_container` return slice-bound checked extents after backing checks. `check_prefix` compares exact magnitudes supplied by the grammar owner and returns no validated-cursor token. `check_stream` returns incomplete until end-of-input. The account hooks reside in `pn_cbor_serde`, with no dependency on shared test-support crates (`alg:cbor:extent-resident-backing`), (`alg:cbor:extent-container-backing`), (`alg:cbor:extent-stream-backing`), (`alg:cbor:extent-prefix-backing`).
 
-**Listing (Proposed extent and hook declarations)** · `listing:cbor:allowance-guide-extent-proposal`
+**Listing (Extent declarations)** · `listing:cbor:allowance-guide-extent-proposal`
 
 ```rust
-// pn_cbor_serde::extents; proposed, awaiting Accounting and Foundation confirmation
-pub(crate) struct CheckedExtent { pub magnitude: crate::count::Count, pub end: crate::count::Count }
-pub(crate) struct ExtentCursor<'a> { pub input: &'a [u8], pub offset: usize }
-pub(crate) enum StreamExtent { Incomplete, Backed(CheckedExtent) }
-pub(crate) fn check_resident(input: &[u8], start: usize, declared: &crate::count::Count,
-    account: &crate::account::Context) -> Result<CheckedExtent, crate::account::OperationFailure>;
-pub(crate) fn check_container(input: &[u8], start: usize, declared: &crate::count::Count,
-    account: &crate::account::Context) -> Result<CheckedExtent, crate::account::OperationFailure>;
-pub(crate) fn check_prefix(input: &[u8], start: usize, grammar: &str,
-    account: &crate::account::Context) -> Result<CheckedExtent, crate::account::OperationFailure>;
-pub(crate) fn check_stream(received: &[u8], end_of_input: bool, declared: &crate::count::Count,
-    account: &crate::account::Context) -> Result<StreamExtent, crate::account::OperationFailure>;
-
-// pn_cbor_serde::account; proposed hook names, awaiting Accounting confirmation
-pub fn admit_resolver_call(account: &Context, phase: &'static str) -> Result<Permit<'_>, OperationFailure>;
-pub fn admit_allocation(account: &Context, phase: &'static str, requested: Count) -> Result<Permit<'_>, OperationFailure>;
-pub fn admit_storage_reservation(account: &Context, phase: &'static str, requested: Count) -> Result<Permit<'_>, OperationFailure>;
+// pn_cbor_serde::extents, using account::{Context, Count, Location, Stop}
+pub struct ExtentCursor<'input> { /* private immutable input and start */ }
+pub struct CheckedExtent<'input> { /* private cursor, exact magnitude and validated end */ }
+pub enum ContainerKind { Array, Map }
+pub enum StreamExtent { Incomplete, Backed }
+impl<'input> ExtentCursor<'input> {
+    pub fn new(input: &'input [u8], start: usize) -> Result<Self, Location>;
+}
+impl<'input> CheckedExtent<'input> {
+    pub fn input(&self) -> &'input [u8];
+    pub fn start(&self) -> usize;
+    pub fn end(&self) -> usize;
+    pub fn magnitude(&self) -> &Count;
+}
+pub fn check_resident<'input, 'a>(cursor: ExtentCursor<'input>, declared: &Count,
+    account: &'a Context) -> Result<CheckedExtent<'input>, Stop<'a>>;
+pub fn check_container<'input, 'a>(cursor: ExtentCursor<'input>, declared: &Count,
+    kind: ContainerKind, account: &'a Context) -> Result<CheckedExtent<'input>, Stop<'a>>;
+pub fn check_stream<'a>(received: &Count, end_of_input: bool, declared: &Count,
+    account: &'a Context) -> Result<StreamExtent, Stop<'a>>;
+pub fn check_prefix<'a>(declared: &Count, available: &Count,
+    account: &'a Context) -> Result<(), Stop<'a>>;
 ```
 
 **Argument (Extent refusal precedence)** · `arg:cbor:allowance-guide-extent-precedence` A completed resident comparison uses the actual remaining slice length, without `start + declared` overflow. A container walk uses an explicit stack and charges encountered children rather than allocating from the claimed count. A stream admits each receive and transfer buffer request, then compares at end-of-input. A prefix parser retains its original bytes, exact magnitude and consumed length; unsupported grammar and nonminimal spelling retain distinct refusals. Completed missing backing is malformed before an extent-sized allocation, even under unbounded allowance. If admission fails before the check completes, the result is exhaustion; a backed but host-unrepresentable single allocation is a host capacity failure. The checked extent does not itself reserve storage (`def:cbor:extent-refusal-precedence`), (`dec:execution:account-host-allocation`).
 
-**Signature (Account recorder proposal)** · `sig:execution:allowance-guide-recorder-proposal` The test seam extends the existing `pn_cbor_serde::test_support` hook under its existing support feature. The design for testing fixes `AccountProbe::attach(context: &mut Context, event_capacity: usize) -> Result<AccountProbe, SetupFailure>`, `snapshot(&self) -> Result<Snapshot, SetupFailure>` and `events(&self) -> Result<Vec<Event>, SetupFailure>`, the `AllocationPlan` methods including `install(&self, probe: &mut AccountProbe) -> Result<AllocationScope<'_>, SetupFailure>`, whose elided lifetime borrows the plan rather than the probe, the `Site`, `Event`, `EventKind` and `Trace::events` vocabulary, and the five `SetupFailure` cases; the next listing transcribes those spellings. The `Snapshot` fields, the `SetupFailure` payload and the probe's recording storage are proposed, awaiting Accounting and Testing acceptance, and the storage behind `events` is the safe shared store of (`dec:testing:design-recorder-storage`). The probe retains storage rather than an exclusive borrow of `Context`, and a closed snapshot remains available. The proposed allocation sites of this package have owner `pn-cbor-serde` and points `counter-growth`, `value-reserve`, `extent-stack` and `transfer-buffer` (`sig:testing:design-account`), (`def:testing:design-allocation-plan`), (`def:testing:design-events`), (`def:testing:design-setup`).
+**Signature (Account recorder)** · `sig:execution:allowance-guide-recorder-proposal` The test seam extends the existing `pn_cbor_serde::test_support` hook under its existing support feature. The design for testing fixes `AccountProbe::attach(context: &mut Context, event_capacity: usize) -> Result<AccountProbe, SetupFailure>`, `snapshot(&self) -> Result<Snapshot, SetupFailure>` and `events(&self) -> Result<Vec<Event>, SetupFailure>`, the `AllocationPlan` methods including `install(&self, probe: &mut AccountProbe) -> Result<AllocationScope<'_>, SetupFailure>`, whose elided lifetime borrows the plan rather than the probe, the `Site`, `Event`, `EventKind` and `Trace::events` vocabulary, and the five `SetupFailure` cases; the next listing transcribes those spellings. The `Snapshot` fields and `SetupFailure` payload follow (`listing:execution:account-recorder-types`), and the storage behind `events` is the safe shared store of (`dec:testing:design-recorder-storage`). The probe retains storage rather than an exclusive borrow of `Context`, and a closed snapshot remains available. The design-fixed allocation sites of this package have owner `pn-cbor-serde` and points `counter-growth`, `value-reserve`, `extent-stack` and `transfer-buffer` (`sig:testing:design-account`), (`def:testing:design-allocation-plan`), (`def:testing:design-events`), (`def:testing:design-setup`).
 
-**Listing (Proposed recorder declarations)** · `listing:execution:allowance-guide-recorder-proposal`
+**Listing (Recorder declarations)** · `listing:execution:allowance-guide-recorder-proposal`
 
 ```rust
 // pn_cbor_serde::test_support; existing feature test-support
@@ -203,12 +240,23 @@ impl AllocationPlan {
     pub fn install(&self, probe: &mut AccountProbe) -> Result<AllocationScope<'_>, SetupFailure>;
 }
 
-// Proposed payloads, awaiting Accounting and Testing confirmation.
-pub struct Snapshot { pub usage: crate::account::Usage,
+// Payloads fixed by the Accounting design.
+pub struct Snapshot {
+    pub usage: crate::account::Usage,
     pub allowance: Option<crate::account::Allowance>,
-    pub failure: Option<crate::account::OperationFailure>, pub closed: bool }
-pub struct SetupFailure { pub kind: SetupFailureKind, pub site: Site, pub reason: &'static str }
-pub enum SetupFailureKind { InvalidPlan, HookBusy, TraceUnavailable, HostResourceFailure, UnsupportedState }
+    pub failure: Option<crate::account::OperationFailure>,
+    pub close_failure: Option<crate::account::OperationFailure>,
+    pub report_failure: Option<crate::account::OperationFailure>,
+    pub closed: bool,
+}
+pub struct SetupFailure {
+    pub kind: SetupFailureKind,
+    pub site: Site,
+    pub reason: &'static str,
+}
+pub enum SetupFailureKind {
+    InvalidPlan, HookBusy, TraceUnavailable, HostResourceFailure, UnsupportedState,
+}
 ```
 
 **Argument (Recorder boundary)** · `arg:execution:allowance-guide-recorder-boundary` The recorder observes real account state and host request sites; it does not compute a second schedule or acquire productive authority. Trace capacity and fault configuration are prepared before the measured call, and trace overflow fails evidence rather than becoming an empty successful trace. The allocation fault fires after actual account admission and preserves the request charge, input owner and prepaid close hold. The scope restores the prior hook on drop, including unwinding. A standalone syntax provider must be qualified independently; this local recorder cannot certify that provider (`verif:execution:account-focused-controls`), (`cav:testing:design-observation`), (`dec:testing:design-text-provider`).
@@ -267,7 +315,7 @@ pub enum SetupFailureKind { InvalidPlan, HookBusy, TraceUnavailable, HostResourc
 
 **Decision (Source ownership)** · `dec:execution:allowance-guide-files` `pn-cbor-serde` owns implementation in `packages/cbor-serde/src/count.rs`, new `src/account.rs` and `src/extents.rs`, conversions in `src/frame.rs`, `src/decode.rs` and `src/value/budget.rs`, and its package-local `src/test_support.rs` recorder and focused tests. This guide alone changes `docs/guides/allowance-extents.md`. Cross-package adapters, operation-context wiring and higher-package traversal conversions remain with their owning packages and require the account contract accepted here before they import it (`dec:execution:accounting-package-ownership`), (`impl:execution:account-conversion-order`).
 
-**Decision (Package integration)** · `dec:execution:allowance-guide-package-integration` The `pn-cbor-serde` package integration writer must add `#[cfg(any(feature = "serde", feature = "value"))] pub mod account;`, `#[cfg(feature = "value")] mod extents;` and a `Count` export through `account` in `packages/cbor-serde/src/lib.rs`, subject to acceptance of the proposed feature and module paths; the account gate matches the existing `grammar` and `scalar` gates so that the converted `serde`-only slice bridge still compiles under the entry's `serde` selections. Change the existing `count` module gate to `#[cfg(any(feature = "serde", feature = "value"))]` while preserving `LengthPlan` under `serde`; make `count` public only if the accepted account export requires it. Retain the existing `test-support` feature and `src/test_support.rs` gate without a shared support dependency. No `packages/cbor-serde/Cargo.toml` edit is requested: its existing `value` and `test-support` features already provide the selected dependency graph (`dec:testing:design-files`), (`dec:execution:accounting-package-ownership`).
+**Decision (Package integration)** · `dec:execution:allowance-guide-package-integration` The `pn-cbor-serde` package integration writer must add `#[cfg(any(feature = "serde", feature = "value"))] pub mod account;`, `#[cfg(feature = "value")] pub mod extents;` and a `Count` export through `account` in `packages/cbor-serde/src/lib.rs`, under (`dec:execution:account-concrete-interface`); the account gate matches the existing `grammar` and `scalar` gates so that the converted `serde`-only slice bridge still compiles under the entry's `serde` selections. Change the existing `count` module gate to `#[cfg(any(feature = "serde", feature = "value"))]` while preserving `LengthPlan` under `serde`; keep `count` private and re-export `Count` through `account`. Retain the existing `test-support` feature and `src/test_support.rs` gate without a shared support dependency. No `packages/cbor-serde/Cargo.toml` edit is requested: its existing `value` and `test-support` features already provide the selected dependency graph (`dec:testing:design-files`), (`dec:execution:accounting-package-ownership`).
 
 **Decision (Repository integration)** · `dec:execution:allowance-guide-repository-integration` The repository integration writer must record this guide's examination by its commit id in `docs/design/transport-design-status.md` under (`rule:practice:completion-record`), append (`guide:execution:allowance-extents`) to the design-material cell of the rows of (`tab:transport:implementation-gaps`) for (`rule:execution:caller-allowance-and-fallback`), (`rule:execution:counted-library-work`), (`rule:execution:no-calls-after-exhaustion`) and (`rule:execution:distinct-exhaustion-error`), append the operand `docs/guides/allowance-extents.md` to the fixed roster of the `step markdown` formatter command in `ci/check.sh`, and add `step test-cbor-account cargo test -p pn-cbor-serde --no-default-features --features serde,alloc,value,derive,test-support --offline --locked --profile gate` after the existing codec profile test in `ci/check.sh`. The documentation writer records the eventual implementation and readiness notice by its actual commit id; the guide itself does not assert that fact. No root manifest or lock edit is requested for this facility (`dec:testing:design-files`), (`rule:practice:completion-record`).
 
@@ -275,7 +323,7 @@ pub enum SetupFailureKind { InvalidPlan, HookBusy, TraceUnavailable, HostResourc
 
 ## Open conditions and examination · `sec:execution:allowance-guide-open`
 
-**Open Question (Concrete account API)** · `open:execution:allowance-guide-api` Accounting's acceptance roles must confirm or revise the proposed `Count`, `Usage`, `Context`, permit, lease, report, failure-payload and recorder declarations before interface acceptance. They must check return ownership, `RefCell` reentrancy, close-on-drop failure reporting, probe attachment without an exclusive borrow, and whether the approved surface can support retained results. They must also settle five further points. First, whether the administrative charge of an admitted permit is spent at admission or released with an unstarted permit, since a refundable admission would let repeated admission probes escape the charge for administrative work. Second, whether copying counters wider than the inline limbs into a refusal or snapshot needs backing acquired before the refusal, since the refusal is fixed control state (`dec:execution:account-zero-allowance-result`). Third, the `Send` and `Sync` status of `Context`, permits and leases: the proposed `RefCell` state makes every borrowing permit and lease thread-local, which later asynchronous consumers must know before they close. Fourth, the derived traits of each public type, at least the `Debug` implementations that the crate's `missing_debug_implementations` lint demands under the entry's warnings-denied lint selections, the equality and copying traits that consumers' assertions need, and the `Default` that a public `AllocationPlan::new` needs under the same lint selections. Fifth, the phase that `Count`'s arithmetic failures report. The Accounting and Testing designs settle these points and the recorder storage in (`sec:execution:account-concrete-interface`) and (`dec:testing:design-recorder-storage`), except per-operation sequences (`open:execution:account-operation-sequences`); where a proposed spelling in this guide differs, the design governs until this guide transcribes it. Foundation's acceptance roles must also confirm the checked-extent seam and cursor identity, including two consumer questions: the proposed seam is crate-private, so `pn-document`'s descriptor prefix checks and checked document paths cannot call it, and its `grammar` parameter would place prefix-grammar interpretation in the codec although that interpretation belongs to the later constraint facility (`impl:cbor:extent-conversion-order`). The design's public seam without a grammar parameter settles both questions (`sig:cbor:account-extent-interface`), (`dec:cbor:account-extent-seam`). Any changed semantic requirement returns to the owning design instead of being silently settled in this guide (`def:practice:acceptance-roles`), (`sig:execution:account-selection-interface`), (`sig:execution:account-error-interface`), (`crit:practice:finished-set`).
+**Open Question (Remaining account guide bindings)** · `open:execution:allowance-guide-api` The common count, context, permit, closing lease, report, failure and recorder surface is fixed by (`sec:execution:account-concrete-interface`), (`sig:execution:account-error-interface`), (`sig:execution:account-recorder-interface`) and (`dec:testing:design-recorder-storage`). The public extent seam and grammar ownership are fixed by (`sig:cbor:account-extent-interface`) and (`dec:cbor:account-extent-seam`). The listings transcribe those contracts; the callable binding for (`dec:execution:account-external-sites`) remains guide work before implementation uses that test hook. Primitive sequences remain open under (`open:execution:account-operation-sequences`); the separately sendable account surface remains open under (`open:execution:account-sendable-capability`). Neither wait assigns Rust rendering to the policy-maker or reopens the fixed local account contract (`def:practice:document-stages`), (`crit:practice:finished-set`).
 
 **Open Question (Primitive sequences)** · `open:execution:allowance-guide-sequences` The design requires the owning guide to list the primitive sequence of each supported operation, and the element layout and growth policy on which allocation-request bytes depend, as part of the identified schedule edition (`cav:execution:account-algorithm-agreement`). This guide states the primitive charges and the single structural-event vector, but not the sequences for converted head and payload decoding, extent checks, value transfer and counter growth. Until the Accounting owner adds them, two builders can follow this recipe and report different work or allocation-request totals for the same operation, so the charge vectors beyond the structural event cannot serve as fixed expected values (`tab:execution:account-composed-charges`), (`tab:execution:account-primitive-charges`).
 
