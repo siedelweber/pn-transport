@@ -23,6 +23,7 @@
 |`.schema`|Schema binding in library extensions|
 |`.gqlprojection`|GraphQL view selection, assembly order and SDL-model lowering, edition 1 (`def:graphql:schema-projection-edition`)|
 |`.response`|Faithful GraphQL response reading form used here|
+|`.request`|Native GraphQL request layout, edition 1 (`dec:graphql:exchange-request-identity`)|
 |`.record`|Faithful record kind and namespace|
 |`.variables`|Inline/by-name variable-binding layout|
 |`.bundle`|Bundle layout and standalone bundle kind and namespace|
