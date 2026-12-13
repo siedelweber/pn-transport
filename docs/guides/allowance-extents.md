@@ -63,8 +63,8 @@ pub struct Usage {
     pub schedule_edition: u32,
     pub selection: Selection,
 }
-pub enum Selection { DefaultsV1, ExplicitBounded, ExplicitUnbounded }
-pub fn defaults_v1() -> Ceilings;
+pub enum Selection { DefaultsV0, ExplicitBounded, ExplicitUnbounded }
+pub fn defaults_v0() -> Ceilings;
 ```
 
 **Argument (Count boundary)** · `arg:execution:allowance-guide-count-boundary` The `from_u64` constructor supplies up to two logical limbs infallibly, with four physical inline limbs available for administrative carry. Larger operands use fallible arithmetic and prepared failure backing under (`sig:execution:account-count-interface`); physical inline space does not change the logical-width charging threshold. Minimal big-endian bytes are the exhaustion carrier's representation, so parsing rejects empty or leading-zero encodings instead of normalizing a malformed carrier. Reporting bytes require a prepaid reporting permit. Private normalization is essential because logical limb width determines administrative charge; a representation-dependent width would make identical mathematical states charge differently (`alg:execution:account-administrative-charge`), (`def:execution:account-exhaustion-consistency`).
@@ -164,7 +164,7 @@ pub struct Exhaustion {
     pub phase: &'static str,
     pub location: Option<Location>,
 }
-pub enum BoundedOrigin { DefaultsV1, Explicit }
+pub enum BoundedOrigin { DefaultsV0, Explicit }
 pub enum Dimension { Work, ResolverCalls, AllocationRequestBytes, StorageReservationBytes, Depth }
 pub struct Location { pub offset: Option<Count> }
 pub struct ConstraintFailure { pub location: Location, pub contract: &'static str }

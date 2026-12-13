@@ -99,7 +99,7 @@ pub fn begin(allowance: Option<Allowance>) -> Context;
 // Composed operations and nested adapters share Context through a port or scoped permit.
 ```
 
-**Definition (Explicit selection)** · `def:execution:account-selection-meaning` `None` selects `defaults_v1()` and records that selection in the context. `Some(Bounded(c))` uses every supplied finite ceiling exactly, including zero; a zero value never means unspecified. `Some(Unbounded)` compares against no ceiling in any dimension. There is no sentinel integer or null field meaning unbounded, and no maximum machine integer serving as infinity. A bounded context that has refused an admission remains failed even if its next requested delta is zero. Spending exactly a ceiling is not a failure: an operation that needs no further primitive then completes. Changing the allowance requires a separately requested root operation, not a child operation's fallback or an adapter's private reset. `begin` constructs administrative state; it executes no parser, adapter, resolver or allocator request. Count values and defaults can be constructed before entering the operation (`rule:execution:caller-allowance-and-fallback`).
+**Definition (Explicit selection)** · `def:execution:account-selection-meaning` `None` selects `defaults_v0()` and records that selection in the context. `Some(Bounded(c))` uses every supplied finite ceiling exactly, including zero; a zero value never means unspecified. `Some(Unbounded)` compares against no ceiling in any dimension. There is no sentinel integer or null field meaning unbounded, and no maximum machine integer serving as infinity. A bounded context that has refused an admission remains failed even if its next requested delta is zero. Spending exactly a ceiling is not a failure: an operation that needs no further primitive then completes. Changing the allowance requires a separately requested root operation, not a child operation's fallback or an adapter's private reset. `begin` constructs administrative state; it executes no parser, adapter, resolver or allocator request. Count values and defaults can be constructed before entering the operation (`rule:execution:caller-allowance-and-fallback`).
 
 **Decision (Widening counters)** · `dec:execution:account-widening-naturals` Every counter is a normalized natural number with a small inline representation and a widening base-2^32 limb representation. A limb is a value unit, independent of host pointer width. Addition, multiplication for costs, comparison and subtraction of known reservations are exact. No saturation, wrap, carry loss, decimal conversion or fixed limb maximum is permitted. Large byte prefixes are compared by exact magnitudes or streaming limb/byte comparison; they are not forced into `usize` to obtain a verdict. Counter growth uses the host allocation boundary; it can fail as a host allocation failure under unbounded operation, never as exhaustion or a semantic result. Borrowed input offsets can remain machine-sized within one actual slice, while aggregate offsets, counts and storage extents widen across slices (`inv:execution:the-allowance-bounds-library-work-and-resolver-calls`), (`inv:execution:action-accounting-depends-only-on-the-accounted-question`).
 
@@ -151,8 +151,8 @@ pub struct Usage {
     pub schedule_edition: u32,
     pub selection: Selection,
 }
-pub enum Selection { DefaultsV1, ExplicitBounded, ExplicitUnbounded }
-pub fn defaults_v1() -> Ceilings;
+pub enum Selection { DefaultsV0, ExplicitBounded, ExplicitUnbounded }
+pub fn defaults_v0() -> Ceilings;
 ```
 
 **Decision (Permit charge point)** · `dec:execution:account-admission-spend` Successful primitive admission spends its `32 * L` administrative work and any meter-growth work/requests performed at admission immediately, and holds the remaining productive charge and request deltas until `Permit::start`. Starting spends those held deltas once; dropping an unstarted permit releases only its unspent hold, never the administrative or meter-growth work/requests already performed. Atomic admission still checks the entire charge in dimension order; a refused admission debits no dimension and latches the stop. A later attempted admission, including zero delta, starts no action and returns that latch. A small structural event therefore spends 512 W at admission and 4 W on start, totaling the existing 516 W; admitting then abandoning it spends 512 W. This prevents successful admission probes from doing uncharged administration without changing the schedule or refunding spent work (`alg:execution:account-administrative-charge`), (`alg:execution:account-before-action`), (`def:execution:account-permit-state`), (`ex:execution:account-administrative-example`), (`inv:execution:action-accounting-depends-only-on-the-accounted-question`).
@@ -371,11 +371,13 @@ pub fn admit_storage_reservation<'a>(account: &'a Context, phase: &'static str, 
 
 ## Bounded defaults · `sec:execution:account-defaults`
 
-**Decision (Fallback policy)** · `dec:execution:account-default-selection` The edition-1 default is a single versioned set for a root operation, including its preparation and any requested nested work. It is a safe fallback for a caller who has not selected resource policy, not a bound on valid document size or a promise to handle every normal workload. A caller can select different finite values or explicit unbounded operation. These numbers are engineering defaults, not measured entry timings or host recommendations (`rule:execution:caller-allowance-and-fallback`).
+**Decision (Fallback policy)** · `dec:execution:account-default-selection` The v0 default ceilings are a single set for a root operation, including its preparation and any requested nested work. As v0 they may change at any revision without warning, without notice to consumers and without changing any edition, version or record number. `None` selects whatever default ceilings the revision it runs defines; a caller that needs fixed ceilings supplies them with `Some(Bounded(c))`, and a caller that selects the default accepts that its ceilings move. The set is a safe fallback for a caller who has not selected resource policy, not a bound on valid document size or a promise to handle every normal workload. A caller can select different finite values or explicit unbounded operation. These numbers are engineering defaults, not measured entry timings or host recommendations (`arg:execution:account-default-selection`), (`rule:execution:caller-allowance-and-fallback`).
+
+**Argument (Default choice and consumer reliance)** · `arg:execution:account-default-selection` Choosing the v0 fallback delegates the ceiling magnitudes to the running revision rather than choosing fixed bounds. The no-notice declaration in (`dec:execution:account-default-selection`) and selection by omission meet the condition in (`rule:practice:consumer-notice`) under which those magnitudes, and the refusals they produce, are not relied on; that rule, not this design, defines the notice obligation. Introducing or withdrawing that declaration still requires notice. The caller supplies explicit ceilings when movement is unacceptable. This concerns only the v0 default ceilings, not the meaning of explicit selections, the charge schedule, carrier editions or public names. Their changes retain their own notice obligations (`dec:execution:account-default-selection`), (`def:execution:account-selection-meaning`).
 
 **Table (Default magnitudes and reasons)** · `tab:execution:account-default-magnitudes` The following display gives the default magnitudes and reasons fixed by this design.
 
-|Dimension|`defaults_v1()`|Reason|
+|Dimension|`defaults_v0()`|Reason|
 |---------|---------------|------|
 |Work|67,108,864 W (`2^26`)|A finite envelope that admits, with the accounting overhead below included, about 44.7 million octets inspected once in full blocks, 26.8 million copied, 7.9 million hashed with the supplied adapter, or 11,867 borrowed / 9,058 owned one-octet children at the specified whole-input flat array reading/materialization boundaries (`arg:cbor:account-full-backing`). The 43,520-item structural/head/exit-only calculation omits head preparation, natural arithmetic and semantic loop control and is not a decoder capacity estimate. Repeated candidate searches and pathological predicates still consume it.|
 |Resolver calls|256|Enough for a finite set of explicit dependencies without making an absent caller policy an unrestricted acquisition request. Recursive following consumes the same allowance.|
@@ -383,7 +385,7 @@ pub fn admit_storage_reservation<'a>(account: &'a Context, phase: &'static str, 
 |Storage reservation bytes|268,435,456 (`2^28`)|Allows private staging beyond the resident fallback without permitting an unlimited spill-to-storage operation by default. A default account exhausts its work after copying about 27 million octets, well before filling this ceiling, so it bounds repeated reservations rather than the size of one staged object.|
 |Depth|4,096|Allows substantially nested data while retaining a caller-visible finite fallback. Iterative traversal makes this independent of the call stack; it is not an implementation recursion guard.|
 
-**Decision (Default selection and publication)** · `dec:execution:account-default-scope` Defaults are selected once, not once per file, alternative, hash pass, resolver result or store transaction. In particular, a bundle is not permission to multiply the default by its members. An explicitly unbounded caller gets none of these five ceilings. Publishing a changed default set or charge schedule is a consumer-visible change under (`rule:compatibility:pre-stable-coordination`); the selected schedule/default identifiers travel with usage.
+**Decision (Default selection and publication)** · `dec:execution:account-default-scope` Defaults are selected once, not once per file, alternative, hash pass, resolver result or store transaction. In particular, a bundle is not permission to multiply the default by its members. An explicitly unbounded caller gets none of these five ceilings. Publishing a changed charge schedule is a consumer-visible change under (`rule:compatibility:pre-stable-coordination`); the v0 default ceilings follow (`dec:execution:account-default-selection`). The selected schedule/default identifiers travel with usage, but the v0 default identifier does not fix its ceiling magnitudes across revisions.
 
 **Caveat (Resource-cost compatibility limit)** · `cav:execution:account-default-compatibility` (`rule:compatibility:mechanisms-without-host-policy`) does not promise that later releases keep identical resource costs or impose a consumer's allowance-stability policy.
 
@@ -577,7 +579,7 @@ pub struct Exhaustion {
     pub phase: &'static str,
     pub location: Option<Location>,
 }
-pub enum BoundedOrigin { DefaultsV1, Explicit }
+pub enum BoundedOrigin { DefaultsV0, Explicit }
 pub enum Dimension { Work, ResolverCalls, AllocationRequestBytes, StorageReservationBytes, Depth }
 pub struct Location { pub offset: Option<Count> }
 pub struct ConstraintFailure { pub location: Location, pub contract: &'static str }
@@ -608,7 +610,7 @@ exhaustion = {
   0: "io.github.siedelweber.pntransport.exhaustion",
   1: 1,
   2: ["io.github.siedelweber.pntransport.accounting", 1],
-  3: 0 / 1,                 ; explicit bounded / defaults-v1
+  3: 0 / 1,                 ; explicit bounded / defaults-v0
   4: 0..4,                  ; dimension ID
   5: counter,               ; applicable ceiling
   6: usage,                 ; spent/peak snapshot at refused admission
