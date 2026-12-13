@@ -39,7 +39,7 @@
 
 ## Consumers and changes · `sec:practice:consumers`
 
-**Outlook (Pinned public commits)** · `outlook:practice:consumer-pins` Peer-network-rs is the first planned consumer. Consumers will pin a published commit of this repository; moving that pin is each consumer's own reviewed change. Changed bytes, names, refusals, bounds or charges need notice before landing (`rule:practice:consumer-notice`).
+**Outlook (Pinned public commits)** · `outlook:practice:consumer-pins` Peer-network-rs is the first planned consumer. Consumers will pin a published commit of this repository; moving that pin is each consumer's own reviewed change. From the stable release, changed bytes, names, refusals, bounds or charges need notice before landing (`rule:practice:consumer-notice`).
 
 **Note (Working rules)** · `rem:practice:contributing-route` [CONTRIBUTING.md](CONTRIBUTING.md) gives the working rules, label forms and current check (`guide:practice:contributing`). [AGENTS.md](AGENTS.md) explains why a statement's kind matters (`intuit:foundation:kind-is-the-thinking`). [Extraction records](adr/README.md) identify provenance and admissions; further documents live in docs/ under the declared owners (`fact:practice:document-homes`).
 
