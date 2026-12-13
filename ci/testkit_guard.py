@@ -15,6 +15,7 @@ FEATURE_CLASSES = {
     "pn-interchange": {},
     "pn-hash": {"default": "production", "blake3": "production", "std-adapter": "production"},
     "pn-graphql-cbor": {"default": "production", "engine": "production"},
+    "pn-transport-test-fixtures": {"default": "development-only"},
 }
 EXTERNAL_SUPPORT = {
     "cli-common": {"debug-observation": "production", "observation-test-hook": "development-only"},
@@ -56,7 +57,8 @@ def validate(metadata):
     for name, package in local.items():
         if set(package.get("features", {})) != set(FEATURE_CLASSES[name]):
             fail(f"feature declaration differs: {name}")
-        if not Path(package["manifest_path"]).resolve().is_relative_to(root / "packages"):
+        manifest = Path(package["manifest_path"]).resolve()
+        if not (manifest.is_relative_to(root / "packages") or (name == "pn-transport-test-fixtures" and manifest == root / "testing/fixtures/Cargo.toml")):
             fail(f"transport package escapes root: {name}")
     for name, package in support.items():
         if set(package.get("features", {})) != set(EXTERNAL_SUPPORT[name]):
@@ -64,7 +66,7 @@ def validate(metadata):
     for package in metadata["packages"]:
         for dependency in package["dependencies"]:
             target = dependency["name"]
-            if target in {"pn-testkit", "cli-common"} and dependency.get("kind") != "dev":
+            if target in {"pn-testkit", "cli-common", "pn-transport-test-fixtures"} and dependency.get("kind") != "dev":
                 fail(f"{package['name']}: {target} normal/build edge")
             if target not in classified or dependency.get("kind") == "dev":
                 continue
@@ -100,11 +102,36 @@ def probe_parser_only(metadata):
             fail(f"GraphQL feature-off probe admitted {name}")
 
 
+def probe_fixture_edges(metadata):
+    expected = "pn-cbor-serde: pn-transport-test-fixtures normal/build edge"
+    # Cargo metadata writes a normal edge's kind as null, so the normal probe carries None.
+    for label, kind in (("normal", None), ("build", "build"), ("dev", "dev")):
+        altered = copy.deepcopy(metadata)
+        codec = next(package for package in altered["packages"] if package["name"] == "pn-cbor-serde")
+        codec["dependencies"].append({
+            "name": "pn-transport-test-fixtures",
+            "kind": kind,
+            "uses_default_features": False,
+            "features": [],
+        })
+        try:
+            validate(altered)
+        except ValueError as error:
+            if kind == "dev" or str(error) != expected:
+                fail(f"fixture {label} probe reached another refusal: {error}")
+            print(f"FEATURE-PROBE=fixture-{label} REFUSED={error}")
+        else:
+            if kind != "dev":
+                fail(f"fixture {label} probe admitted product edge")
+            print("FEATURE-PROBE=fixture-dev ACCEPTED=development edge")
+
+
 def main():
     try:
         metadata = json.loads(Path(sys.argv[1]).read_text())
         validate(metadata)
         probe_parser_only(metadata)
+        probe_fixture_edges(metadata)
     except (OSError, ValueError, KeyError, IndexError) as error:
         print(f"TESTKIT-STRUCTURAL-ERROR {error}", file=sys.stderr)
         return 2

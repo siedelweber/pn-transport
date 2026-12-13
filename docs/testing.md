@@ -193,7 +193,9 @@ pub fn consumers() -> &'static [Consumer];
 
 |Required path|Owner and grounds|Support; selection|Disposition|
 |-------------|-----------------|------------------|-----------|
-|`testing/fixtures/src/lib.rs` and `src/{cbor,text,names,graphql}.rs`|Fixture crate; literal provenance (`def:testing:design-vector`)|No product imports; selected by direct development users|Focused changed-path evidence.|
+|`testing/fixtures/src/lib.rs`|Fixture crate; static record contract (`def:testing:design-vector`)|No product imports; fixture check, Clippy and test in gate|Implemented by the fixture core.|
+|`testing/fixtures/src/cbor.rs`, including its inline `tests` module|Fixture crate; RFC literal provenance (`alg:testing:shared-fixtures`)|`cbor::vectors()`; fixture check, Clippy and test in gate|Implemented by the fixture core as a reviewed subset; the nine refusal rows at indexes 76 and 85 to 92 remain only in the retained JSON.|
+|`testing/fixtures/src/{text,names,graphql}.rs`|Fixture crate; future semantic rows (`def:testing:design-vector`)|No product imports; selected when independently fixed|Required with their semantic facilities; absent from the fixture core.|
 |`testing/verification/src/lib.rs`|Verification crate; explicit consumer roster (`def:testing:design-consumer`)|No product imports; four focused targets|Focused changed-path evidence.|
 |`testing/verification/tests/feature_graphs.rs`|Verification crate; selected graph absence (`dec:testing:design-verification`)|Locked offline Cargo metadata; gate|Focused changed-path evidence.|
 |`testing/verification/tests/consumer_compilation.rs`|Verification crate; public compile neighbours/refusals (`dec:testing:design-verification`)|Detached consumers; gate|Focused changed-path evidence.|
