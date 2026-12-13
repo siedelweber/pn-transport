@@ -31,7 +31,7 @@
 |Order|Commands and source of exact argv|Condition|
 |-----|---------------------------------|---------|
 |1|`rustc +nightly -vV`; `cargo +nightly --version`; `cargo +nightly clippy --version`; `cargo +nightly fmt --version`; `cargo +nightly deny --version`; `python3.15 --version`; `ruff --version`; `ty --version`; `superloop-lint --version`; `git rev-parse HEAD`; `git status --porcelain`; `git ls-files -z`|Record identity and tracked paths; the estate assesses source and cleanliness.|
-|2|The root, fuzz, each introduced detached-consumer and legacy re-export `cargo +nightly deny ... check --config deny.toml bans sources` argv in (`tab:testing:tool-commands`), preserving its displayed order.|The exact admitted cargo-deny version/configuration and each named lock exist.|
+|2|The root, fuzz, each introduced detached-consumer and legacy re-export `cargo +nightly deny ... --config deny.toml check bans sources` argv in (`tab:testing:tool-commands`), preserving its displayed order.|The exact admitted cargo-deny version/configuration and each named lock exist.|
 |3|Every exact `cargo +nightly ...` row in (`tab:testing:cargo-core`), preserving its displayed order.|The verification crate rows require its accepted provider and manifest.|
 |4|Every exact `cargo +nightly ...` row in (`tab:testing:cargo-lower`), preserving its displayed order.|Retain each existing lower selection; added feature names require the owning manifest.|
 |5|Every applicable exact `cargo +nightly ...` row in (`tab:testing:cargo-new`), preserving its displayed order.|Add each facility only with its landed package, feature and target.|

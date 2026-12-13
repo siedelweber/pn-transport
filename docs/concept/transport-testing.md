@@ -390,15 +390,15 @@
 |`ruff check --config pyproject.toml ci/measure.py ci/invoke.py`|Broad Python lint and annotations.|
 |`ruff format --check --config pyproject.toml ci/measure.py ci/invoke.py`|Both Python files' format.|
 |`ty check --config-file ty.toml --error-on-warning ci/measure.py ci/invoke.py`|Strict configured typing of both files.|
-|`cargo +nightly deny --locked --offline --all-features check --config deny.toml bans sources`|Root admitted package/version/source graph, including development members.|
-|`cargo +nightly deny --manifest-path packages/interchange/fuzz/Cargo.toml --locked --offline --all-features check --config deny.toml bans sources`|Detached fuzz graph.|
-|`cargo +nightly deny --manifest-path testing/verification/consumers/cddl-serde/Cargo.toml --locked --offline --all-features check --config deny.toml bans sources`|Detached consumer admission.|
-|`cargo +nightly deny --manifest-path testing/verification/consumers/sdl-serde/Cargo.toml --locked --offline --all-features check --config deny.toml bans sources`|Detached consumer admission.|
-|`cargo +nightly deny --manifest-path testing/verification/consumers/rules-records/Cargo.toml --locked --offline --all-features check --config deny.toml bans sources`|Detached consumer admission.|
-|`cargo +nightly deny --manifest-path testing/verification/consumers/input-derive/Cargo.toml --locked --offline --all-features check --config deny.toml bans sources`|Detached consumer admission.|
-|`cargo +nightly deny --manifest-path testing/verification/consumers/manual-execution/Cargo.toml --locked --offline --all-features check --config deny.toml bans sources`|Detached consumer admission.|
-|`cargo +nightly deny --manifest-path testing/verification/consumers/facade-execution/Cargo.toml --locked --offline --all-features check --config deny.toml bans sources`|Detached consumer admission.|
-|`cargo +nightly deny --manifest-path packages/graphql-cbor/tests/reexport-consumer/Cargo.toml --locked --offline --all-features check --config deny.toml bans sources`|Legacy consumer admission until migration.|
+|`cargo +nightly deny --locked --offline --all-features --config deny.toml check bans sources`|Root admitted package/version/source graph, including development members.|
+|`cargo +nightly deny --manifest-path packages/interchange/fuzz/Cargo.toml --locked --offline --all-features --config deny.toml check bans sources`|Detached fuzz graph.|
+|`cargo +nightly deny --manifest-path testing/verification/consumers/cddl-serde/Cargo.toml --locked --offline --all-features --config deny.toml check bans sources`|Detached consumer admission.|
+|`cargo +nightly deny --manifest-path testing/verification/consumers/sdl-serde/Cargo.toml --locked --offline --all-features --config deny.toml check bans sources`|Detached consumer admission.|
+|`cargo +nightly deny --manifest-path testing/verification/consumers/rules-records/Cargo.toml --locked --offline --all-features --config deny.toml check bans sources`|Detached consumer admission.|
+|`cargo +nightly deny --manifest-path testing/verification/consumers/input-derive/Cargo.toml --locked --offline --all-features --config deny.toml check bans sources`|Detached consumer admission.|
+|`cargo +nightly deny --manifest-path testing/verification/consumers/manual-execution/Cargo.toml --locked --offline --all-features --config deny.toml check bans sources`|Detached consumer admission.|
+|`cargo +nightly deny --manifest-path testing/verification/consumers/facade-execution/Cargo.toml --locked --offline --all-features --config deny.toml check bans sources`|Detached consumer admission.|
+|`cargo +nightly deny --manifest-path packages/graphql-cbor/tests/reexport-consumer/Cargo.toml --locked --offline --all-features --config deny.toml check bans sources`|Legacy consumer admission until migration.|
 |`superloop-lint check --root .`|Existing label/ownership checks.|
 |`git ls-files -z`|Authoritative tracked-path roster for Markdown invocation selection.|
 
