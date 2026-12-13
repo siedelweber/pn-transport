@@ -41,7 +41,7 @@ pub mod names { pub fn vectors() -> &'static [super::Vector]; }
 pub mod graphql { pub fn cases() -> &'static [super::Vector]; }
 ```
 
-**Definition (Scoped observation vocabulary)** · `def:testing:shared-events` Each participating package defines this vocabulary in its own `test_support` module under an explicit, non-default `test-support` feature. There is no cross-package `Event` dependency. `Site` selects an owner-local operation and point; the one-based `ordinal` counts that site within one scenario, with overflow rejected as setup failure. `Trace` owns preallocated event storage and `events` lends a slice only for the trace's lifetime. Completing one action does not imply completing the operation (`def:testing:design-events`), (`cav:testing:design-observation`).
+**Definition (Scoped observation vocabulary)** · `def:testing:shared-events` Each participating package defines this vocabulary in its own `test_support` module under an explicit, non-default `test-support` feature. There is no cross-package `Event` dependency. `Site` selects an owner-local operation and point; the one-based `ordinal` counts that site within one scenario, with overflow rejected as setup failure. `Trace` owns preallocated event storage and `events` returns a fallibly copied owned snapshot (`dec:testing:design-recorder-storage`). Completing one action does not imply completing the operation (`def:testing:design-events`), (`cav:testing:design-observation`).
 
 ```rust
 // Shape repeated at each owner: pn_cbor_serde::test_support and later owner modules.
@@ -57,7 +57,7 @@ pub enum EventKind {
     Poll, Wake, Cancel, Close, Drop,
 }
 pub struct Trace { events: Vec<Event> }
-impl Trace { pub fn events(&self) -> &[Event]; }
+impl Trace { pub fn events(&self) -> Result<Vec<Event>, SetupFailure>; }
 ```
 
 **Definition (Setup and inspection)** · `def:testing:shared-inspection` Each owner-local `test_support` module provides the following diagnostic shape. `SetupFailure` is separate from product refusal, operational exhaustion and close failure. `Inspection` borrows no state after construction; its findings describe only predicates actually checked. `Coverage::Complete` means every declared predicate ran on the supported state, not that every library property was proved. The inspector borrows the owner state immutably after a coherent transition, and empty findings with incomplete coverage fail the evidence case (`def:testing:design-setup`), (`def:testing:design-inspection`), (`rule:testing:invariant-inspection`).
@@ -92,7 +92,7 @@ pub struct Inspection { pub findings: Vec<Finding>, pub coverage: Coverage }
 impl AccountProbe {
     pub fn attach(context: &mut Context, event_capacity: usize) -> Result<AccountProbe, SetupFailure>;
     pub fn snapshot(&self) -> Result<Snapshot, SetupFailure>;
-    pub fn events(&self) -> &[Event];
+    pub fn events(&self) -> Result<Vec<Event>, SetupFailure>;
 }
 impl AllocationPlan {
     pub fn new() -> AllocationPlan;
