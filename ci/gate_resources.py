@@ -69,7 +69,7 @@ def node_identity():
     scope = observed_scope(current_cgroup())
     return dict(cpu_models=models, allowed_cpus=len(os.sched_getaffinity(0)),
                 pressure_scope=scope['pressure_source'], resource_scope=scope['cgroup_scope'],
-                quiet_recipe='passive-boundaries/v1', cpu_scope='process-and-reaped-children')
+                quiet_recipe='passive-boundaries/v0', cpu_scope='process-and-reaped-children')
 
 
 def context(resource, owned=None):
@@ -220,7 +220,7 @@ def main():
         window=joined(a,b,duration)
         window['interval_scope'] = 'passive-boundary'
         resource['quiet_windows'][phase] = window
-        print('GATE-QUIET phase='+phase+' recipe=passive-boundaries/v1 WALL='+str(duration)+'s '+compact(window))
+        print('GATE-QUIET phase='+phase+' recipe=passive-boundaries/v0 WALL='+str(duration)+'s '+compact(window))
     reports.append(dict(step='gate',own_user_s=own[0],own_sys_s=own[1],**resource))
     (root/'gate-resources.json').write_text(json.dumps(reports,indent=2)+'\n')
     print(f'GATE-RESOURCES WALL={wall:.6f}s own_user_s={seconds(own[0])} own_sys_s={seconds(own[1])} '+compact(resource,owned)+' artifact=/output/gate-resources.json')
