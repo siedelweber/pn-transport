@@ -1,4 +1,73 @@
-use pn_hash::{Hash, Hasher};
+use pn_hash::{ByteAlgorithm, ByteHashState, Hash, Hasher};
+
+#[derive(Debug)]
+struct OutsideFnv;
+
+#[derive(Debug)]
+struct OutsideFnvState(u64);
+
+fn infallible<T>(result: Result<T, core::convert::Infallible>) -> T {
+    match result {
+        Ok(value) => value,
+        Err(never) => match never {},
+    }
+}
+
+impl ByteAlgorithm for OutsideFnv {
+    type Digest = [u8; 8];
+    type Error = core::convert::Infallible;
+    type State = OutsideFnvState;
+    const ID: &'static str = "org.example.test.fnv1a64";
+    const OUTPUT_LEN: usize = 8;
+
+    fn start() -> Result<Self::State, Self::Error> {
+        Ok(OutsideFnvState(0xcbf2_9ce4_8422_2325))
+    }
+}
+
+impl ByteHashState for OutsideFnvState {
+    type Digest = [u8; 8];
+    type Error = core::convert::Infallible;
+
+    fn write(&mut self, bytes: &[u8]) -> Result<(), Self::Error> {
+        for &byte in bytes {
+            self.0 = (self.0 ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01b3);
+        }
+        Ok(())
+    }
+
+    fn finish(self) -> Result<Self::Digest, Self::Error> {
+        Ok(self.0.to_be_bytes())
+    }
+}
+
+/// ´test:integration:outside-width´
+#[test]
+fn outside_width() {
+    use pn_transport_test_fixtures::{Expected, names};
+
+    assert_eq!(OutsideFnv::ID, "org.example.test.fnv1a64");
+    assert_eq!(OutsideFnv::OUTPUT_LEN, 8);
+    let rows = names::vectors();
+    assert_eq!(rows.len(), 3);
+    for row in rows {
+        assert_eq!(row.identifier, OutsideFnv::ID);
+        assert!(matches!(row.expected, Expected::Bytes(_)));
+        let Expected::Bytes(expected) = row.expected else {
+            return;
+        };
+        let mut whole = infallible(OutsideFnv::start());
+        infallible(whole.write(row.input));
+        assert_eq!(infallible(whole.finish()), expected);
+
+        let midpoint = row.input.len() / 2;
+        let mut split = infallible(OutsideFnv::start());
+        infallible(split.write(&row.input[..midpoint]));
+        infallible(split.write(&[]));
+        infallible(split.write(&row.input[midpoint..]));
+        assert_eq!(infallible(split.finish()), expected);
+    }
+}
 
 struct Bytes(Vec<u8>);
 

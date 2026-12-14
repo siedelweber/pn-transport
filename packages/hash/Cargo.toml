@@ -1,6 +1,6 @@
 [package]
 name = "pn-hash"
-description = "Independent 32-byte hashing protocol and optional adapters"
+description = "Independent byte hashing protocol and optional adapters"
 authors.workspace = true
 edition.workspace = true
 license.workspace = true

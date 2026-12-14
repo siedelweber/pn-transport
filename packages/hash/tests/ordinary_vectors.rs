@@ -1,6 +1,6 @@
 #![cfg(feature = "blake3")]
 
-use pn_hash::{Blake3Hasher, Hasher};
+use pn_hash::{Blake3Algorithm, Blake3Hasher, ByteAlgorithm, ByteHashState, Hasher};
 
 // BLAKE3 authors' ordinary-mode vectors at public source revision
 // 282d06646f0f47d90091e3413d0be2ba5bee3b1e, test_vectors/test_vectors.json.
@@ -50,4 +50,57 @@ fn ordinary_authors_vectors() {
         hasher.write(&input);
         assert_eq!(hasher.finish(), expected, "input length {length}");
     }
+}
+
+fn infallible<T>(result: Result<T, core::convert::Infallible>) -> T {
+    match result {
+        Ok(value) => value,
+        Err(never) => match never {},
+    }
+}
+
+fn protocol_result(input: &[u8], partition: usize, empty_write: bool) -> [u8; 32] {
+    let mut state = infallible(Blake3Algorithm::start());
+    if partition == 0 {
+        if !input.is_empty() {
+            infallible(state.write(input));
+        }
+    } else {
+        for chunk in input.chunks(partition) {
+            infallible(state.write(chunk));
+        }
+    }
+    if empty_write {
+        infallible(state.write(&[]));
+    }
+    infallible(state.finish())
+}
+
+fn check_protocol_row((length, expected): (usize, [u8; 32])) {
+    let cycle: Vec<u8> = (0..=250).collect();
+    let input: Vec<u8> = cycle.iter().copied().cycle().take(length).collect();
+    assert_eq!(protocol_result(&input, 0, false), expected);
+    assert_eq!(protocol_result(&input, 1024, true), expected);
+    assert_eq!(protocol_result(&input, 137, false), expected);
+}
+
+/// ´test:integration:ordinary-empty´
+#[test]
+fn ordinary_empty() {
+    assert_eq!(Blake3Algorithm::ID, "io.github.siedelweber.pntransport.blake332");
+    assert_eq!(Blake3Algorithm::OUTPUT_LEN, 32);
+    check_protocol_row(ROWS[0]);
+}
+
+/// ´test:integration:ordinary-one´
+#[test]
+fn ordinary_one() {
+    check_protocol_row(ROWS[1]);
+}
+
+/// ´test:integration:ordinary-chunk-edges´
+#[test]
+fn ordinary_chunk_edges() {
+    check_protocol_row(ROWS[2]);
+    check_protocol_row(ROWS[3]);
 }
