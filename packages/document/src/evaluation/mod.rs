@@ -68,8 +68,11 @@ use pn_cddl_serde::resolve::RuleTable;
 
 pub mod alternatives;
 pub mod borrowed;
+mod constraints;
 pub mod control;
+mod descriptor;
 pub mod error;
+mod prefix;
 mod prepared;
 pub mod regexp;
 mod root;
