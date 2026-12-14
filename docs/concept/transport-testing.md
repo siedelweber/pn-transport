@@ -353,14 +353,20 @@
 |`linter`, `markdown`|Direct deployed linter invocations through measurement; all tracked Markdown replaces the explicit roster.|
 |`rustfmt`|Cargo fmt on workspace and detached consumers. Python uses Ruff format separately.|
 |`build`, `release-check`, `no-default-check`, `clippy`|Cargo workspace all-target gate build/lint, release check, no-default gate check.|
+|`clippy-all-features-gate`, `clippy-all-features-release`|Cargo workspace all-target, all-feature lint in gate and release, including feature-gated support and profile-specific expectations.|
 |`tests`, `doctests`, `bench-examples`|Cargo ordinary test targets, separate doctests, bench/example compile. Properties and vectors also have separate measured invocations.|
 |`lint-interchange-lib`|Cargo facade library-only lint, preserving isolated dependency feature selection.|
 |`lint-hash-bare`, `lint-hash-backend`, `lint-hash-adapter`, `test-hash-options`|Cargo hash no-default, BLAKE3, std-adapter and combined tests.|
 |`lint-cbor-bare`, `lint-cbor-alloc-bare`, `lint-cbor-value`, `lint-cbor-serde`, `lint-cbor-alloc`, `lint-cbor-derive`|Cargo six exact codec selections.|
 |`lint-cddl-notation`|Cargo CDDL all-target lint; add its new native Serde tests without a CBOR edge.|
 |`test-cbor-serde-only`, `test-cbor-profiles`, `test-cbor-profiles-release`|Cargo serde-only profiles and full codec tests in gate/release.|
+|`test-cbor-account`|Cargo full codec selection with test support for account and recorder controls.|
 |`lint-document`, `lint-document-naming`, `lint-document-native`, `lint-document-derive`|Cargo four document selections.|
+|`lint-document-hash-support`, `lint-document-blake3`|Cargo no-default hash-protocol and BLAKE3 selections with test support, linting all targets.|
 |`test-document-native`, `test-document-native-release`, `test-document-native-doc`|Cargo hash-protocol native/unit tests in gate/release and doctests.|
+|`test-document-hash-supplier`|Cargo public hash supplier integration target without default features.|
+|`test-document-hash-support`, `test-document-hash-support-release`|Cargo hash-protocol supplier and admission unit controls with test support in gate/release.|
+|`test-document-hash-blake3`, `test-document-hash-blake3-release`|Cargo hash supplier and admission unit controls with BLAKE3 and test support selected in gate/release.|
 |`test-document-naming`, `test-document-naming-doc`|Cargo naming native/unit tests and doctests; add naming release selection so feature-gated uniqueness controls really run.|
 |`test-document-declarations`, `test-document-declarations-release`|Cargo derive tests and explicit release declarations target.|
 |`lint-envelope`, `lint-envelope-declarations`, `test-envelope-declarations`, `test-envelope-declarations-release`|Cargo default/derive lints and derive+naming declaration tests including explicit release targets.|
@@ -458,13 +464,21 @@
 |`cargo +nightly clippy -p pn-cddl-serde --all-targets --no-deps --offline --locked --profile gate -- -D warnings`|Notation owner.|
 |`cargo +nightly test -p pn-cbor-serde --no-default-features --features serde --test profiles --offline --locked --profile gate`|Serde-only profile evidence.|
 |`cargo +nightly test -p pn-cbor-serde --no-default-features --features serde,alloc,value,derive --offline --locked --profile gate`|Full codec controls.|
+|`cargo +nightly test -p pn-cbor-serde --no-default-features --features serde,alloc,value,derive,test-support --offline --locked --profile gate`|Full codec controls with account and recorder support.|
 |`cargo +nightly test -p pn-cbor-serde --no-default-features --features serde,alloc,value,derive --offline --locked --release`|Public codec refusals in release.|
 |`cargo +nightly clippy -p pn-document --all-targets --no-deps --offline --locked --profile gate -- -D warnings`|Default document selection.|
 |`cargo +nightly clippy -p pn-document --all-targets --no-default-features --features naming --no-deps --offline --locked --profile gate -- -D warnings`|Naming.|
 |`cargo +nightly clippy -p pn-document --all-targets --no-default-features --features hash-protocol --no-deps --offline --locked --profile gate -- -D warnings`|Independent native hashing.|
+|`cargo +nightly clippy -p pn-document --all-targets --no-default-features --features hash-protocol,test-support --no-deps --offline --locked --profile gate -- -D warnings`|Hash protocol and supplier test support.|
+|`cargo +nightly clippy -p pn-document --all-targets --no-default-features --features blake3,test-support --no-deps --offline --locked --profile gate -- -D warnings`|BLAKE3 admission record and supplier test support.|
 |`cargo +nightly clippy -p pn-document --all-targets --features derive --no-deps --offline --locked --profile gate -- -D warnings`|Document derives.|
 |`cargo +nightly test -p pn-document --no-default-features --features hash-protocol --lib --test native --offline --locked --profile gate`|Native controls with assertions.|
 |`cargo +nightly test -p pn-document --no-default-features --features hash-protocol --lib --test native --offline --locked --release`|Native release controls.|
+|`cargo +nightly test -p pn-document --no-default-features --features hash-protocol --test public_supplier --offline --locked --profile gate`|Public hash supplier integration controls.|
+|`cargo +nightly test -p pn-document --no-default-features --features hash-protocol,test-support --lib --offline --locked --profile gate`|Hash supplier and admission unit controls.|
+|`cargo +nightly test -p pn-document --no-default-features --features hash-protocol,test-support --lib --offline --locked --release`|Hash supplier and admission unit controls in release.|
+|`cargo +nightly test -p pn-document --no-default-features --features blake3,test-support --lib --offline --locked --profile gate`|Hash supplier and admission unit controls with BLAKE3 selected.|
+|`cargo +nightly test -p pn-document --no-default-features --features blake3,test-support --lib --offline --locked --release`|Hash supplier and admission unit controls in release with BLAKE3 selected.|
 |`cargo +nightly test -p pn-document --no-default-features --features hash-protocol --doc --offline --locked --profile gate`|Native documentation.|
 |`cargo +nightly test -p pn-document --no-default-features --features naming --lib --test native --offline --locked --profile gate`|Naming controls.|
 |`cargo +nightly test -p pn-document --no-default-features --features naming --lib --test native --offline --locked --release`|Added explicit naming release controls.|
