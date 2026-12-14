@@ -8,6 +8,8 @@ use pn_interchange::{LabelError, NamespaceLabel};
 
 /// The variant, for a table that asserts which refusal without repeating
 /// the message's field values twice.
+// Justified: Test control reports an exact mismatch.
+#[expect(clippy::panic, reason = "test control reports an exact mismatch")]
 fn variant(error: &LabelError) -> &'static str {
     match error {
         LabelError::TooFewAtoms => "TooFewAtoms",

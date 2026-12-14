@@ -1,3 +1,5 @@
+//! interchange public test controls.
+
 use pn_interchange::Value;
 
 /// The facade and leaf have identical public value and decoder error types.

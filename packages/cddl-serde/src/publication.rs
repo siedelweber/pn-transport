@@ -205,7 +205,7 @@ pub fn write_schema_draft(draft: &SchemaDraft, out: &mut impl fmt::Write, limits
     out.write_str(&text).map_err(|_| SchemaWriteError::Sink)
 }
 
-#[cfg(test)]
+#[cfg(all(test, debug_assertions))]
 mod tests {
     use super::*;
     use crate::schema::SchemaBuilder;

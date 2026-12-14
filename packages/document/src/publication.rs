@@ -284,6 +284,8 @@ fn value_width(value: ScalarContribution) -> Result<usize, ResourceFailure> {
         ScalarContribution::Unsigned(value) => Ok(head_width(value)),
         ScalarContribution::Boolean => Ok(1),
         ScalarContribution::Bytes(length) | ScalarContribution::Text(length) => {
+            // Justified: supported pointer widths fit the held byte length in u64.
+            #[expect(clippy::unreachable, reason = "held byte length fits u64")]
             let argument =
                 u64::try_from(length).unwrap_or_else(|_| unreachable!("supported pointer widths fit a CBOR byte length in u64"));
             checked_add(head_width(argument), length)
@@ -342,6 +344,8 @@ impl PublicationPlan {
         err(Debug)
     )]
     pub fn derive(fields: &[MapContribution], typed: usize, limits: &InstanceLimits) -> Result<Self, ResourceFailure> {
+        // Justified: a held field slice fits its count in u64 on supported pointer widths.
+        #[expect(clippy::unreachable, reason = "field count fits u64")]
         let count = u64::try_from(fields.len())
             .unwrap_or_else(|_| unreachable!("a held field slice fits its count in u64 on supported pointer widths"));
         let mut output = head_width(count);
@@ -349,10 +353,14 @@ impl PublicationPlan {
             output = checked_add(output, head_width(field.key))?;
             output = checked_add(output, value_width(field.value)?)?;
         }
+        // Justified: each held contribution occupies bytes beyond its two child items.
+        #[expect(clippy::unreachable, reason = "held contribution bounds child count")]
         let members = fields
             .len()
             .checked_mul(2)
             .unwrap_or_else(|| unreachable!("each held map contribution occupies more than two bytes"));
+        // Justified: the held contribution slice bounds its map head and child count.
+        #[expect(clippy::unreachable, reason = "held map includes one head")]
         let items = members
             .checked_add(1)
             .unwrap_or_else(|| unreachable!("the held contribution slice bounds its map head and child count"));
@@ -955,6 +963,8 @@ impl Publication {
             return Err(*error);
         }
         self.execution.call_once(|| {
+            // Justified: the one-shot initializer records at most one closed failure.
+            #[expect(clippy::unreachable, reason = "one-shot failure cell")]
             let record_failure = |error| {
                 if self.failure.set(error).is_err() {
                     unreachable!("one publication latch records at most one closed failure");
@@ -998,17 +1008,22 @@ impl Publication {
                 return;
             }
             // Only this one-shot closure initializes the empty result cell.
-            if self.result.set(ByteLease(reservation.output)).is_err() {
+            // Justified: no other initializer can have filled the result cell.
+            #[expect(clippy::unreachable, reason = "one-shot result cell")]
+            let Ok(()) = self.result.set(ByteLease(reservation.output)) else {
                 unreachable!("publication result has one initializer under its one-shot latch");
-            }
+            };
         });
         if let Some(lease) = self.result.get() {
             return Ok(lease.clone());
         }
-        match self.failure.get() {
+        // Justified: the completed latch records either bytes or one closed failure.
+        #[expect(clippy::unreachable, reason = "completed publication latch")]
+        let result = match self.failure.get() {
             Some(error) => Err(*error),
             None => unreachable!("a completed publication latch records bytes or a closed failure"),
-        }
+        };
+        result
     }
 }
 
@@ -1169,6 +1184,8 @@ mod tests {
 
     /// ´test:unit:byte-map-array-projection-extent-refusal´
     #[test]
+    // Justified: Closed publication latch in byte_map_array_projection_extent_refusal.
+    #[expect(clippy::unreachable, reason = "closed publication latch")]
     fn byte_map_array_projection_extent_refusal() {
         let plan =
             PublicationPlan::derive_envelope_byte_map::<1, 1>(20, [0, 0, 0], 1, 0, &map_test_limits()).expect("finite map plan");
@@ -1491,6 +1508,8 @@ mod tests {
 
     /// ´test:unit:publication-once-and-lease-survives-doc´
     #[test]
+    // Justified: Controlled publication test thread in publication_once_and_lease_survives_doc.
+    #[expect(clippy::disallowed_methods, reason = "controlled publication test thread")]
     fn publication_once_and_lease_survives_doc() {
         let publication = Arc::new(Publication::reserve(plan()).expect("reserve"));
         let calls = Arc::new(std::sync::atomic::AtomicUsize::new(0));
@@ -1561,6 +1580,8 @@ mod generated_mutants {
         Only,
     }
 
+    // Justified: the fixed schema fixture must resolve for publication tests.
+    #[expect(clippy::expect_used, reason = "fixed publication schema fixture")]
     fn schema() -> Result<&'static Schema, crate::binding::SchemaEvidenceError> {
         static SCHEMA: OnceLock<Schema> = OnceLock::new();
         let limits = SchemaLimits {
@@ -1626,6 +1647,8 @@ mod generated_mutants {
         )
     }
 
+    // Justified: the fixed mutant fixture must construct and reserve successfully.
+    #[expect(clippy::expect_used, reason = "fixed mutant fixture")]
     fn document_with(fields: &[MapContribution]) -> MutantDoc {
         let mut doc = MutantDoc::try_new(Case::Only, true, limits()).expect("fixed declaration");
         let plan = PublicationPlan::derive(fields, 0, &limits()).expect("mutant plan within ceilings");

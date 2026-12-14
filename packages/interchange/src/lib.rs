@@ -74,8 +74,6 @@
 //! assert_eq!(accept(&registry, &ahead), Verdict::AcceptedTolerantly { floor: 0 });
 //! ```
 
-#![warn(missing_docs, missing_debug_implementations)]
-
 mod decode {
     pub use pn_cbor_serde::decode::*;
 }

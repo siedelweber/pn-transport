@@ -95,6 +95,8 @@ fn any_version() -> impl Strategy<Value = Version> {
     (any::<u64>(), any::<u64>(), any::<u64>()).prop_map(|(major, minor, patch)| Version::new(major, minor, patch))
 }
 
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn any_document() -> impl Strategy<Value = Document> {
     (
         any_label(),
@@ -246,6 +248,8 @@ fn apply(slots: &mut Vec<Slot>, movement: Move, next_key: &mut u64) {
     }
 }
 
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn theory_at(minor: u64, slots: &[Slot]) -> Theory {
     let mut source = format!("e = {{0 => \"com.example\", 1 => [1, {minor}, uint]");
     for (key, required, ty) in slots {
@@ -262,6 +266,8 @@ fn theory_at(minor: u64, slots: &[Slot]) -> Theory {
 /// Whether every consecutive pair of the chain stands in inclusion — the
 /// premise both chain properties are stated under, and the one the registry
 /// actually checks.
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn consecutive_inclusion(chain: &[Theory]) -> bool {
     chain.windows(2).all(|pair| {
         check_inclusion(&pair[0], &pair[1])
@@ -277,6 +283,10 @@ fn consecutive_inclusion(chain: &[Theory]) -> bool {
 /// outside that set means the chain generator grew a case this did not, and
 /// the panic says so rather than silently generating a document that
 /// conforms to nothing.
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
+// Justified: Test control reports an exact mismatch.
+#[expect(clippy::panic, reason = "test control reports an exact mismatch")]
 fn value_of(ty: &str, seed: u8) -> Value {
     match ty {
         "uint" => Value::Unsigned(u64::from(seed)),
@@ -308,6 +318,8 @@ fn conforming(theory: &Theory, seeds: &[u8], carried: &[bool]) -> Document {
 
 /// The label every generated theory pins, and every generated chain
 /// document carries.
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn chain_label() -> NamespaceLabel {
     NamespaceLabel::parse("com.example").expect("the label the chain generator writes")
 }
@@ -319,6 +331,8 @@ fn chain_label() -> NamespaceLabel {
 /// A refusal here is a failure of the crate and not of the generator: the
 /// chain stands in consecutive inclusion by the premise, and inclusion
 /// composes, so every acquisition below is one the registry must take.
+// Justified: Test control reports an exact mismatch.
+#[expect(clippy::panic, reason = "test control reports an exact mismatch")]
 fn reader(chain: &[Theory], upto: usize, skipped: Option<usize>) -> Registry {
     let mut registry = Registry::new();
     for (minor, theory) in chain.iter().enumerate().take(upto) {
@@ -362,6 +376,8 @@ fn shape(instrument: &Instrument<'_>) -> String {
 
 /// The least held minor whose theory admits this content, found the way
 /// the binary search is not: one probe at a time, in order.
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn scan(registry: &Registry, content: &Content) -> Option<u64> {
     registry.minors(&chain_label(), 1).find(|minor| {
         let coord = Coordinate::new(chain_label(), 1, *minor);
@@ -374,6 +390,8 @@ fn scan(registry: &Registry, content: &Content) -> Option<u64> {
 
 /// Drop the repeated keys a generator has no way to avoid, so that the
 /// constructor's duplicate refusal is not what the property measures.
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn map_of(pairs: Vec<(Value, Value)>) -> Map {
     let mut kept: Vec<(Value, Value)> = Vec::new();
     for (key, value) in pairs {
@@ -412,6 +430,8 @@ fn fits_binary16(x: f64) -> bool {
 
 // Like the binary16 oracle, decide exact representability arithmetically,
 // independently of the implementation's narrowing casts.
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::unwrap_used, reason = "test infrastructure checks setup values")]
 fn fits_binary32(x: f64) -> bool {
     if x.is_nan() || x.is_infinite() || x == 0.0 {
         return true;
@@ -887,6 +907,8 @@ proptest! {
     }
 }
 
+// Justified: Test control reports an exact mismatch.
+#[expect(clippy::panic, reason = "test control reports an exact mismatch")]
 fn label_variant(error: &LabelError) -> &'static str {
     match error {
         LabelError::TooFewAtoms => "TooFewAtoms",

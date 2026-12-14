@@ -1,3 +1,5 @@
+//! hash std adapter test controls.
+
 #![cfg(feature = "std-adapter")]
 
 use pn_hash::{Hasher, StdHasher};
@@ -12,6 +14,8 @@ impl Hasher for Mock {
         self.writes.push(bytes.to_vec());
     }
 
+    // Justified: array::from_fn supplies only the 32 output indices, each of which fits in u8.
+    #[expect(clippy::expect_used, reason = "the 32 output indices fit in u8")]
     fn finish(&self) -> [u8; 32] {
         core::array::from_fn(|i| u8::try_from(i).expect("the 32 array indices fit in u8"))
     }

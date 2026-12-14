@@ -3,8 +3,6 @@
 //! The codec attribute emits metadata beside serde's derives. The document
 //! attribute and the envelope attribute emit private serde wires for their checked declarations.
 
-#![warn(missing_docs, missing_debug_implementations)]
-
 use proc_macro::TokenStream;
 
 mod codec;

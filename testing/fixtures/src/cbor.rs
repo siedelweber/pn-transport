@@ -1379,6 +1379,8 @@ mod tests {
 
     /// ´test:unit:source-rows-keep-their-identities-and-outcomes´
     #[test]
+    // Justified: every RFC source row has a byte or refusal outcome, never a field outcome.
+    #[expect(clippy::unreachable, reason = "RFC rows have byte or refusal outcomes")]
     fn source_rows_keep_their_identities_and_outcomes() {
         let rows = vectors();
         assert_eq!(rows.len(), 110);

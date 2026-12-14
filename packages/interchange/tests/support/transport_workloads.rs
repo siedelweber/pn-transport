@@ -1,5 +1,7 @@
 use pn_interchange::{Bytes, TransportLimits, TransportUsage, Value};
 
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::unwrap_used, reason = "test infrastructure checks setup values")]
 pub fn input(size: usize, chunked: bool) -> (Value, Vec<u8>, TransportLimits) {
     let payload: Vec<_> = (0..size).map(|index| u8::try_from(index % 251).unwrap()).collect();
     let value = Value::Bytes(Bytes::from(payload.clone()));

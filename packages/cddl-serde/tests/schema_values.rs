@@ -1,3 +1,5 @@
+//! cddl-serde schema values test controls.
+
 use pn_cddl_serde::{
     Comment, CommentPosition, CommentValue, SchemaBuildError, SchemaBuilder, SchemaLimits, SchemaResource, parse_schema,
     write_schema, write_schema_draft,
@@ -13,6 +15,8 @@ fn limits() -> SchemaLimits {
     }
 }
 
+// Justified: Checked schema test setup in authored.
+#[expect(clippy::expect_used, reason = "checked schema test setup")]
 fn authored(source: &str) -> SchemaBuilder {
     let mut builder = SchemaBuilder::new(limits());
     for rule in pn_cddl_serde::parse::parse(source).expect("authored syntax").rules {
@@ -118,6 +122,8 @@ fn schema_builder_refusals() {
     ));
 }
 
+// Justified: Checked schema test setup in check_resource_refusals.
+#[expect(clippy::expect_used, reason = "checked schema test setup")]
 fn check_resource_refusals() {
     let tiny_output = SchemaLimits {
         output_bytes: 1,

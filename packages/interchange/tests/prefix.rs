@@ -5,10 +5,14 @@ use pn_interchange::{
     Content, ContentKey, Document, Envelope, EnvelopeError, LabelError, MAX_ENVELOPE_PREFIX, NamespaceLabel, Value, Version,
 };
 
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn label(s: &str) -> NamespaceLabel {
     NamespaceLabel::parse(s).expect("a label")
 }
 
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn document(label_str: &str, version: Version, keys: &[u64]) -> Document {
     let mut content = Content::new();
     for key in keys {

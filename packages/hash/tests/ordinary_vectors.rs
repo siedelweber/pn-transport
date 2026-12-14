@@ -1,3 +1,5 @@
+//! hash ordinary vectors test controls.
+
 #![cfg(feature = "blake3")]
 
 use pn_hash::{Blake3Algorithm, Blake3Hasher, ByteAlgorithm, ByteHashState, Hasher};

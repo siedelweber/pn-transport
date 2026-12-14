@@ -57,6 +57,7 @@ pub trait DeclaredNameRole: NameRole {
 }
 
 /// A native role with one compiled recipe; the declared-route exclusion on `NameRole` is a review duty.
+///
 /// A dual-bound role compiles, so both binding sites must be checked.
 /// A name under another role cannot be used for association:
 /// ```compile_fail,E0308
@@ -243,6 +244,8 @@ mod tests {
 
     /// Concurrent demands enter the byte writer and hash operation once each.
     /// ´test:unit:name-cell-single-computation´
+    // Justified: the unit test coordinates controlled threads to check one cached computation.
+    #[expect(clippy::disallowed_methods, reason = "controlled concurrency fixture")]
     #[test]
     fn name_cell_single_computation() {
         let cell = NameCell::<Role>::new();

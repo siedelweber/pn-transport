@@ -32,18 +32,24 @@ fn extent(cursor: ItemCursor<'_>) -> usize {
     end - start
 }
 
+// Justified: Validated row shape and cursor in head.
+#[expect(clippy::unreachable, reason = "validated row shape and cursor")]
 fn head(cursor: ItemCursor<'_>) -> pn_cbor_serde::decode::Head {
     cursor
         .head()
         .unwrap_or_else(|_| unreachable!("complete canonical validation established the row head"))
 }
 
+// Justified: Validated row shape and cursor in children.
+#[expect(clippy::unreachable, reason = "validated row shape and cursor")]
 fn children(cursor: ItemCursor<'_>) -> pn_cbor_serde::decode::view::ChildCursors<'_> {
     cursor
         .children()
         .unwrap_or_else(|_| unreachable!("the checked array has child cursors"))
 }
 
+// Justified: Validated row shape and cursor in next.
+#[expect(clippy::unreachable, reason = "validated row shape and cursor")]
 fn next<'a>(children: &mut pn_cbor_serde::decode::view::ChildCursors<'a>) -> ItemCursor<'a> {
     children
         .next()
@@ -117,6 +123,8 @@ pub fn borrowed_reference_pairs<'a>(
             if cell_head.major != 2 {
                 return Err(row_error(field, row_index, Some(cell_index), cell.range().0, ShapeKind::Type));
             }
+            // Justified: canonical validation established the byte-string payload.
+            #[expect(clippy::unreachable, reason = "validated byte payload")]
             let payload = cell
                 .payload()
                 .unwrap_or_else(|_| unreachable!("validated byte string has a payload"));
@@ -140,12 +148,17 @@ pub fn borrowed_reference_pairs<'a>(
 fn first_cell(row: ItemCursor<'_>) -> &[u8; 32] {
     let mut cells = children(row);
     let cell = next(&mut cells);
+    // Justified: the validated reference cell has a payload.
+    #[expect(clippy::unreachable, reason = "validated reference payload")]
     let payload = cell
         .payload()
         .unwrap_or_else(|_| unreachable!("validated reference cell has a payload"));
-    payload
+    // Justified: the checked row shape established the fixed 32-byte width.
+    #[expect(clippy::unreachable, reason = "checked reference width")]
+    let word = payload
         .try_into()
-        .unwrap_or_else(|_| unreachable!("the complete row shape check established 32 bytes"))
+        .unwrap_or_else(|_| unreachable!("the complete row shape check established 32 bytes"));
+    word
 }
 
 fn sift(words: &mut [&[u8; 32]], mut root: usize, len: usize) {
@@ -219,9 +232,13 @@ impl Rows<'_> {
         work.reserve_scratch(&mut keys, n).map_err(PredicateFailure::Resource)?;
         match self.source {
             RowSource::Typed(pairs) => keys.extend(pairs.iter().map(|pair| &pair.0)),
-            RowSource::Encoded(body) => keys.extend(
-                children(body).map(|row| first_cell(row.unwrap_or_else(|_| unreachable!("validated row remains readable")))),
-            ),
+            RowSource::Encoded(body) => {
+                // Justified: every encoded row was checked before uniqueness testing.
+                #[expect(clippy::unreachable, reason = "validated encoded rows")]
+                let checked =
+                    children(body).map(|row| first_cell(row.unwrap_or_else(|_| unreachable!("validated row remains readable"))));
+                keys.extend(checked);
+            }
         }
         sort_bounded(&mut keys);
         Ok(keys.windows(2).all(|pair| pair[0] != pair[1]))
@@ -252,6 +269,8 @@ pub fn materialize_reference_pairs(
         RowSource::Typed(pairs) => output.extend_from_slice(pairs),
         RowSource::Encoded(body) => {
             for row in children(body) {
+                // Justified: the checked row remains readable after patch selection.
+                #[expect(clippy::unreachable, reason = "validated patched row")]
                 let row = row.unwrap_or_else(|_| unreachable!("validated row remains readable after patch"));
                 let mut cells = children(row);
                 let first = first_cell_from(next(&mut cells));
@@ -271,12 +290,17 @@ pub fn materialize_reference_pairs(
 }
 
 fn first_cell_from(cell: ItemCursor<'_>) -> &[u8; 32] {
+    // Justified: the validated reference cell has a payload.
+    #[expect(clippy::unreachable, reason = "validated reference payload")]
     let payload = cell
         .payload()
         .unwrap_or_else(|_| unreachable!("validated reference cell has a payload"));
-    payload
+    // Justified: the checked row shape established the fixed 32-byte width.
+    #[expect(clippy::unreachable, reason = "checked reference width")]
+    let word = payload
         .try_into()
-        .unwrap_or_else(|_| unreachable!("the complete row shape check established 32 bytes"))
+        .unwrap_or_else(|_| unreachable!("the complete row shape check established 32 bytes"));
+    word
 }
 
 /// A checked flat sequence borrowed from typed storage or canonical bytes.
@@ -306,11 +330,17 @@ impl<'a, const N: usize> Iterator for SequenceWords<'a, N> {
         match &mut self.source {
             SequenceWordSource::Typed(words) => words.next(),
             SequenceWordSource::Encoded(words) => words.next().map(|item| {
+                // Justified: the checked sequence child remains readable.
+                #[expect(clippy::unreachable, reason = "checked sequence child")]
                 let item = item.unwrap_or_else(|_| unreachable!("checked sequence child"));
-                item.payload()
+                // Justified: the checked sequence fixes the payload and word width.
+                #[expect(clippy::unreachable, reason = "checked sequence payload and width")]
+                let word = item
+                    .payload()
                     .unwrap_or_else(|_| unreachable!("checked sequence payload"))
                     .try_into()
-                    .unwrap_or_else(|_| unreachable!("checked sequence word width"))
+                    .unwrap_or_else(|_| unreachable!("checked sequence word width"));
+                word
             }),
         }
     }
@@ -339,10 +369,11 @@ impl<'a, const N: usize> Sequence<'a, N> {
                 source: SequenceWordSource::Typed(words.iter()),
             }
         } else {
+            // Justified: an untyped checked sequence retains its encoded body.
+            #[expect(clippy::unreachable, reason = "checked encoded source")]
+            let body = self.body.unwrap_or_else(|| unreachable!("checked sequence source"));
             SequenceWords {
-                source: SequenceWordSource::Encoded(children(
-                    self.body.unwrap_or_else(|| unreachable!("checked sequence source")),
-                )),
+                source: SequenceWordSource::Encoded(children(body)),
             }
         }
     }
@@ -421,10 +452,14 @@ pub fn borrowed_sequence<'a, const N: usize>(
     }
     let mut previous: Option<&[u8]> = None;
     for (index, item) in children(body).enumerate() {
+        // Justified: canonical validation established each sequence child.
+        #[expect(clippy::unreachable, reason = "validated sequence child")]
         let item = item.unwrap_or_else(|_| unreachable!("validated sequence child"));
         if head(item).major != 2 {
             return Err(row_error(field, index, Some(0), item.range().0, ShapeKind::Type));
         }
+        // Justified: the validated byte item has a complete payload.
+        #[expect(clippy::unreachable, reason = "validated sequence payload")]
         let payload = item
             .payload()
             .unwrap_or_else(|_| unreachable!("validated sequence byte payload"));
@@ -474,9 +509,16 @@ pub fn materialize_sequence<const N: usize>(
         output.extend_from_slice(words);
     } else if let Some(body) = candidate.body {
         for item in children(body) {
+            // Justified: the checked sequence retains readable children.
+            #[expect(clippy::unreachable, reason = "checked sequence child")]
             let item = item.unwrap_or_else(|_| unreachable!("checked sequence child"));
+            // Justified: the checked byte item retains its payload.
+            #[expect(clippy::unreachable, reason = "checked sequence payload")]
             let payload = item.payload().unwrap_or_else(|_| unreachable!("checked sequence payload"));
-            output.push(payload.try_into().unwrap_or_else(|_| unreachable!("checked sequence width")));
+            // Justified: the checked sequence fixes each word width.
+            #[expect(clippy::unreachable, reason = "checked sequence width")]
+            let word = payload.try_into().unwrap_or_else(|_| unreachable!("checked sequence width"));
+            output.push(word);
         }
     }
     Ok(output)
@@ -566,6 +608,8 @@ pub fn borrowed_byte_map<'a, const K: usize, const V: usize>(
             if cell_head.major != 2 {
                 return Err(row_error(field, row, Some(cell), item.range().0, ShapeKind::Type));
             }
+            // Justified: canonical validation established the byte-cell payload.
+            #[expect(clippy::unreachable, reason = "validated byte-cell payload")]
             let payload = item
                 .payload()
                 .unwrap_or_else(|_| unreachable!("validated byte cell has a payload"));
@@ -603,16 +647,23 @@ pub fn materialize_byte_map<const K: usize, const V: usize>(
     ledger.reserve(&mut output, candidate.count)?;
     let mut cells = children(candidate.body);
     for _ in 0..candidate.count {
+        // Justified: the checked map key has a readable payload.
+        #[expect(clippy::unreachable, reason = "checked map key payload")]
         let key = next(&mut cells)
             .payload()
             .unwrap_or_else(|_| unreachable!("checked map key payload"));
+        // Justified: the checked map value has a readable payload.
+        #[expect(clippy::unreachable, reason = "checked map value payload")]
         let value = next(&mut cells)
             .payload()
             .unwrap_or_else(|_| unreachable!("checked map value payload"));
-        output.push((
+        // Justified: the checked map fixes both key and value widths.
+        #[expect(clippy::unreachable, reason = "checked map cell widths")]
+        let pair = (
             key.try_into().unwrap_or_else(|_| unreachable!("checked map key width")),
             value.try_into().unwrap_or_else(|_| unreachable!("checked map value width")),
-        ));
+        );
+        output.push(pair);
     }
     let retained = output
         .capacity()

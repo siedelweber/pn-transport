@@ -1,3 +1,5 @@
+//! cbor-serde shapes test controls.
+
 #![cfg(feature = "serde")]
 
 use pn_cbor_serde::serde::de::{self, EnumAccess, MapAccess, SeqAccess, VariantAccess, Visitor};

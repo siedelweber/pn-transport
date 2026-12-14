@@ -510,6 +510,8 @@ pub(super) fn finite_map_walk<'a, A: FiniteMapAccess<'a>>(
     }
     Some((|| {
         for entry in &choice.entries {
+            // Justified: these immutable entries were checked immediately above.
+            #[expect(clippy::unreachable, reason = "validated evaluation form")]
             let Some((expected, optional, value)) = finite_member(entry) else {
                 // The immutable entries were all checked immediately above;
                 // this walk borrows the same group without mutating it.

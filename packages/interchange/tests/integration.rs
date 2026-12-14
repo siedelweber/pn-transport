@@ -17,10 +17,14 @@ use std::fmt::Write as _;
 
 const LABEL: &str = "com.example";
 
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn label() -> NamespaceLabel {
     NamespaceLabel::parse(LABEL).expect("two atoms over the alphabet")
 }
 
+// Justified: Test control reports an exact mismatch.
+#[expect(clippy::panic, reason = "test control reports an exact mismatch")]
 fn theory(minor: u64, keys: &str) -> Theory {
     let source = format!("e = {{0 => \"{LABEL}\", 1 => [1, {minor}, uint]{keys}}}");
     match Theory::parse(&source) {
@@ -35,6 +39,8 @@ fn theory(minor: u64, keys: &str) -> Theory {
 /// # Panics
 /// Panics only if writing to a `String` fails, which its `fmt::Write`
 /// implementation cannot arrange.
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn chain(minor: u64) -> Theory {
     let mut keys = String::from(", 2 => tstr");
     for added in 1..=minor {
@@ -43,6 +49,8 @@ fn chain(minor: u64) -> Theory {
     theory(minor, &keys)
 }
 
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn holding(minors: impl IntoIterator<Item = u64>) -> Registry {
     let mut registry = Registry::new();
     for minor in minors {
@@ -53,6 +61,8 @@ fn holding(minors: impl IntoIterator<Item = u64>) -> Registry {
     registry
 }
 
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn document(version: Version, keys: impl IntoIterator<Item = (u64, Value)>) -> Document {
     let mut content = Content::new();
     for (key, value) in keys {

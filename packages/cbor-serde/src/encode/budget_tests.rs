@@ -15,6 +15,8 @@ fn nested() -> Value {
 /// ´claim:encoding:scalar-counts-use-writers´
 /// ´test:unit:scalar-counts-use-writers´
 #[test]
+// Justified: the count output constructed in the loop keeps its kind through the writer.
+#[expect(clippy::unreachable, reason = "the count output keeps its kind")]
 fn scalar_counts_use_writers() {
     let mut values: Vec<_> = (0_u8..=255)
         .map(|n| n.wrapping_mul(73))

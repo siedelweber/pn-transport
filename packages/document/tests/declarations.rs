@@ -1,3 +1,5 @@
+//! document declarations test controls.
+
 #![cfg(feature = "derive")]
 
 use pn_cddl_serde::{Schema, SchemaLimits, parse_schema};
@@ -21,6 +23,8 @@ enum ExampleCase {
     Other,
 }
 
+// Justified: the fixed schema fixture must resolve for this test crate.
+#[expect(clippy::expect_used, reason = "fixed schema fixture")]
 fn synthetic_schema() -> Result<&'static Schema, SchemaEvidenceError> {
     static SCHEMA: OnceLock<Schema> = OnceLock::new();
     let _ = SCHEMA.get_or_init(|| {
@@ -82,11 +86,57 @@ struct ExampleDoc {
     child: [u8; 32],
 }
 
+// Justified: the fixed seven-field schema fixture must resolve for this test crate.
+#[expect(clippy::expect_used, reason = "fixed seven-field schema fixture")]
+fn wide_schema() -> Result<&'static Schema, SchemaEvidenceError> {
+    static SCHEMA: OnceLock<Schema> = OnceLock::new();
+    let _ = SCHEMA.get_or_init(|| {
+        let limits = SchemaLimits {
+            source_bytes: 4096,
+            output_bytes: 4096,
+            allocation_bytes: 4 * 1024 * 1024,
+            work: 4096,
+            depth: 16,
+        };
+        parse_schema(
+            "wide = {2 => 0..99, 3 => 0..99, 4 => 0..99, 5 => 0..99, 6 => 0..99, 7 => 0..99, 8 => 0..99}",
+            limits,
+        )
+        .expect("fixed wide schema syntax")
+        .into_builder(limits)
+        .expect("fixed wide schema builder")
+        .finish()
+        .expect("fixed wide schema resolution")
+    });
+    SCHEMA.get().ok_or(SchemaEvidenceError::Provider)
+}
+
+// The generated constructor has nine arguments: case, seven fields and limits.
+#[document(owner = "DOCMODEL", schema = wide_schema, case_type = ExampleCase, case = ExampleCase::Base, evidence = EVIDENCE, repr = map)]
+struct WideConstructorDoc {
+    #[field(key = 2, min = 0, max = 99)]
+    one: u64,
+    #[field(key = 3, min = 0, max = 99)]
+    two: u64,
+    #[field(key = 4, min = 0, max = 99)]
+    three: u64,
+    #[field(key = 5, min = 0, max = 99)]
+    four: u64,
+    #[field(key = 6, min = 0, max = 99)]
+    five: u64,
+    #[field(key = 7, min = 0, max = 99)]
+    six: u64,
+    #[field(key = 8, min = 0, max = 99)]
+    seven: u64,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PairCase {
     Base,
 }
 
+// Justified: the fixed pair schema fixture must resolve for this test crate.
+#[expect(clippy::expect_used, reason = "fixed pair schema fixture")]
 fn pair_schema() -> Result<&'static Schema, SchemaEvidenceError> {
     static SCHEMA: OnceLock<Schema> = OnceLock::new();
     let _ = SCHEMA.get_or_init(|| {
@@ -132,6 +182,8 @@ fn pair_check(values: &[FieldValue<'_>], work: &mut PredicateWork) -> Result<boo
 
 const CASE_TRUE: bool = true;
 
+// Justified: the fixed shadow schema fixture must resolve for this test crate.
+#[expect(clippy::expect_used, reason = "fixed shadow schema fixture")]
 fn shadow_schema() -> Result<&'static Schema, SchemaEvidenceError> {
     static SCHEMA: OnceLock<Schema> = OnceLock::new();
     let limits = SchemaLimits {
@@ -218,6 +270,7 @@ fn caller_result_alias_and_super_rule() {
 /// ´test:integration:predicate-allowances´
 #[test]
 fn predicate_allowances() {
+    assert!(WideConstructorDoc::try_new(ExampleCase::Base, 1, 2, 3, 4, 5, 6, 7, limits()).is_ok());
     let mut exact = limits();
     exact.validation_work = 4;
     assert!(ExampleDoc::try_new(ExampleCase::Base, 42, String::from("hi"), [7; 32], exact).is_ok());
@@ -547,6 +600,12 @@ fn declared_lease_survives_doc() {
 }
 
 /// ´test:integration:constructor-does-not-traverse´
+// Justified: the child process and capture locks are controlled test infrastructure.
+#[expect(
+    clippy::disallowed_methods,
+    clippy::significant_drop_tightening,
+    reason = "isolated observation fixture"
+)]
 #[test]
 fn constructor_does_not_traverse() {
     if std::env::var_os("PN_DOCUMENT_CONSTRUCTOR_CHILD").is_none() {
@@ -572,6 +631,12 @@ fn constructor_does_not_traverse() {
 }
 
 /// ´test:integration:fixed-candidate-no-owned-pass´
+// Justified: the child process and capture locks are controlled test infrastructure.
+#[expect(
+    clippy::disallowed_methods,
+    clippy::significant_drop_tightening,
+    reason = "isolated observation fixture"
+)]
 #[test]
 fn fixed_candidate_no_owned_pass() {
     if std::env::var_os("PN_DOCUMENT_FIXED_CANDIDATE_CHILD").is_none() {
@@ -635,6 +700,8 @@ impl Subscriber for SpanCapture {
     fn register_callsite(&self, _: &'static Metadata<'static>) -> Interest {
         Interest::always()
     }
+    // Justified: these locks capture spans in a test-only subscriber.
+    #[expect(clippy::expect_used, reason = "test subscriber lock")]
     fn new_span(&self, attrs: &Attributes<'_>) -> Id {
         let mut fields = RecordedFields::default();
         attrs.record(&mut fields);
@@ -649,10 +716,13 @@ impl Subscriber for SpanCapture {
         }
         Id::from_u64(id)
     }
+    // Justified: these locks capture values in a test-only subscriber.
+    #[expect(clippy::expect_used, reason = "test subscriber lock")]
     fn record(&self, id: &Id, values: &Record<'_>) {
         let mut fields = RecordedFields::default();
         values.record(&mut fields);
-        if let Some(item) = self.items.lock().expect("span items").get(&id.into_u64()).cloned() {
+        let item = self.items.lock().expect("span items").get(&id.into_u64()).cloned();
+        if let Some(item) = item {
             self.values
                 .lock()
                 .expect("span values")
@@ -660,10 +730,13 @@ impl Subscriber for SpanCapture {
         }
     }
     fn record_follows_from(&self, _: &Id, _: &Id) {}
+    // Justified: these locks capture events in a test-only subscriber.
+    #[expect(clippy::expect_used, reason = "test subscriber lock")]
     fn event(&self, event: &Event<'_>) {
         let mut fields = RecordedFields::default();
         event.record(&mut fields);
-        if let Some(item) = self.active.lock().expect("active spans").last().cloned() {
+        let item = self.active.lock().expect("active spans").last().cloned();
+        if let Some(item) = item {
             self.values.lock().expect("span values").extend(
                 fields
                     .values
@@ -676,11 +749,16 @@ impl Subscriber for SpanCapture {
             self.events.lock().expect("event capture lock").push((owner, item, outcome));
         }
     }
+    // Justified: these locks track the active span in a test-only subscriber.
+    #[expect(clippy::expect_used, reason = "test subscriber lock")]
     fn enter(&self, id: &Id) {
-        if let Some(item) = self.items.lock().expect("span items").get(&id.into_u64()).cloned() {
+        let item = self.items.lock().expect("span items").get(&id.into_u64()).cloned();
+        if let Some(item) = item {
             self.active.lock().expect("active spans").push(item);
         }
     }
+    // Justified: this lock tracks the active span in a test-only subscriber.
+    #[expect(clippy::expect_used, reason = "test subscriber lock")]
     fn exit(&self, _: &Id) {
         self.active.lock().expect("active spans").pop();
     }
@@ -716,6 +794,8 @@ impl Subscriber for MembershipCapture {
             Interest::never()
         }
     }
+    // Justified: this test subscriber rejects spans while verifying parent-free events.
+    #[expect(clippy::panic, reason = "parent-free event fixture")]
     fn new_span(&self, _: &Attributes<'_>) -> Id {
         panic!("membership capture disables parent spans")
     }
@@ -723,6 +803,8 @@ impl Subscriber for MembershipCapture {
     fn record_follows_from(&self, _: &Id, _: &Id) {}
     fn enter(&self, _: &Id) {}
     fn exit(&self, _: &Id) {}
+    // Justified: this lock captures membership events for the test.
+    #[expect(clippy::expect_used, reason = "test subscriber lock")]
     fn event(&self, event: &Event<'_>) {
         assert!(event.parent().is_none(), "membership event has no explicit parent");
         let mut fields = MembershipFields::default();
@@ -742,6 +824,8 @@ impl Subscriber for MembershipCapture {
 }
 
 #[cfg(debug_assertions)]
+// Justified: required fields in captured fixture events must be present and numeric.
+#[expect(clippy::expect_used, reason = "fixed event fixture")]
 fn assert_membership_attribution(fields: &std::collections::BTreeMap<String, String>, outcome: &str) {
     for (name, expected) in [
         ("event_name", "inv:xchg:document-description"),
@@ -766,6 +850,13 @@ fn assert_membership_attribution(fields: &std::collections::BTreeMap<String, Str
 }
 
 /// ´test:integration:declaration-observation-placement´
+// Justified: this test probes observation in a controlled child process.
+#[expect(clippy::disallowed_methods, reason = "isolated observation fixture")]
+// Justified: only the debug capture branch triggers the drop-lifetime lint.
+#[cfg_attr(
+    debug_assertions,
+    expect(clippy::significant_drop_tightening, reason = "debug capture guard lifetime")
+)]
 #[test]
 fn declaration_observation_placement() {
     if std::env::var_os("PN_DOCUMENT_OBSERVE_CHILD").is_none() {

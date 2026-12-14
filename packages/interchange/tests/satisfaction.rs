@@ -24,6 +24,8 @@ fn theory_with(ty: &str, rules: &str) -> Theory {
     ))
 }
 
+// Justified: Test control reports an exact mismatch.
+#[expect(clippy::panic, reason = "test control reports an exact mismatch")]
 fn theory(source: &str) -> Theory {
     match Theory::parse(source) {
         Ok(theory) => theory,
@@ -36,6 +38,8 @@ fn document_of(value: Value) -> Document {
     document("com.example", Version::new(1, 0, 0), vec![(2, value)])
 }
 
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn document(label: &str, version: Version, entries: Vec<(u64, Value)>) -> Document {
     let label = NamespaceLabel::parse(label).expect("a namespace label");
     let mut content = Content::new();
@@ -62,14 +66,20 @@ fn array(items: Vec<Value>) -> Value {
     Value::Array(Array::new(items))
 }
 
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn map(entries: Vec<(Value, Value)>) -> Value {
     Value::Map(Map::new(entries).expect("distinct keys"))
 }
 
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn float(v: f64) -> Value {
     Value::Float(Float::from_f64(v).expect("a canonical float"))
 }
 
+// Justified: Test control reports an exact mismatch.
+#[expect(clippy::panic, reason = "test control reports an exact mismatch")]
 fn mismatches(verdict: Satisfaction) -> Vec<pn_interchange::Mismatch> {
     match verdict {
         Satisfaction::Holds => panic!("expected a negative judgment, and it held"),

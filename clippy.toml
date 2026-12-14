@@ -1,2 +1,24 @@
-# The selected transport packages have no source-domain secret-exposure methods.
-disallowed-methods = []
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+
+disallowed-methods = [
+  { path = "std::thread::spawn", reason = "library scheduling belongs to the consumer executor (rule:execution:consumer-executor-and-wire, rule:testing:library-ambient-inputs)" },
+  { path = "std::thread::Builder::spawn", reason = "library scheduling belongs to the consumer executor (rule:execution:consumer-executor-and-wire, rule:testing:library-ambient-inputs)" },
+  { path = "std::thread::Builder::spawn_scoped", reason = "library scheduling belongs to the consumer executor (rule:execution:consumer-executor-and-wire, rule:testing:library-ambient-inputs)" },
+  { path = "std::thread::Scope::spawn", reason = "library scheduling belongs to the consumer executor (rule:execution:consumer-executor-and-wire, rule:testing:library-ambient-inputs)" },
+  { path = "std::thread::sleep", reason = "library timing belongs to the consumer executor (rule:execution:consumer-executor-and-wire, rule:testing:library-ambient-inputs)" },
+  { path = "std::thread::park_timeout", reason = "library timing belongs to the consumer executor (rule:execution:consumer-executor-and-wire, rule:testing:library-ambient-inputs)" },
+  { path = "std::time::Instant::now", reason = "library results and allowance charges use explicit inputs (rule:execution:counted-library-work, rule:testing:library-ambient-inputs)" },
+  { path = "std::time::SystemTime::now", reason = "library results and allowance charges use explicit inputs (rule:execution:counted-library-work, rule:testing:library-ambient-inputs)" },
+  { path = "std::env::var", reason = "deployment environment is an explicit consumer input (rule:testing:library-ambient-inputs)" },
+  { path = "std::env::var_os", reason = "deployment environment is an explicit consumer input (rule:testing:library-ambient-inputs)" },
+  { path = "std::io::stdout", reason = "observation output remains an explicit boundary (rule:testing:lint-contract)" },
+  { path = "std::io::stderr", reason = "observation output remains an explicit boundary (rule:testing:lint-contract)" },
+  { path = "std::process::Stdio::inherit", reason = "child output remains explicitly captured (rule:testing:lint-contract)" },
+]
+disallowed-types = [
+  { path = "std::collections::HashMap", reason = "unordered iteration cannot select bytes or response order (rule:cbor:faithful-default, rule:cbor:built-in-deterministic-profile, rule:graphql:collected-response-order)" },
+  { path = "std::collections::HashSet", reason = "unordered iteration cannot select bytes or response order (rule:cbor:faithful-default, rule:cbor:built-in-deterministic-profile, rule:graphql:collected-response-order)" },
+]

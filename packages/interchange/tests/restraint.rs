@@ -9,6 +9,8 @@
 use pn_interchange::{Restrained, RestraintReport, Theory};
 
 /// The report on a theory whose one content key carries `at_key`.
+// Justified: Test control reports an exact mismatch.
+#[expect(clippy::panic, reason = "test control reports an exact mismatch")]
 fn report(at_key: &str) -> RestraintReport {
     let source = format!(r#"e = {{0 => "com.example", 1 => [0, 0, uint], 2 => {at_key}}}"#);
     match Theory::parse(&source) {
@@ -17,6 +19,8 @@ fn report(at_key: &str) -> RestraintReport {
     }
 }
 
+// Justified: Test control reports an exact mismatch.
+#[expect(clippy::panic, reason = "test control reports an exact mismatch")]
 fn theory(source: &str) -> Theory {
     match Theory::parse(source) {
         Ok(theory) => theory,

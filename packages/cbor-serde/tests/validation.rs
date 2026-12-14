@@ -31,6 +31,8 @@ fn any_value() -> impl Strategy<Value = Value> {
 
 /// Drop the repeated keys a generator has no way to avoid, so that the
 /// constructor's duplicate refusal is not what the property measures.
+// Justified: Checked test fixture setup in map_of.
+#[expect(clippy::expect_used, reason = "checked test fixture setup")]
 fn map_of(pairs: Vec<(Value, Value)>) -> Map {
     let mut kept: Vec<(Value, Value)> = Vec::new();
     for (key, value) in pairs {
@@ -43,6 +45,10 @@ fn map_of(pairs: Vec<(Value, Value)>) -> Map {
 
 // This control reuses the existing whole-value generator without changing any
 // canonical entry-point test. Inputs reach both routes before deduplication.
+// Justified: Checked test fixture setup in canonical_validation_compare.
+#[expect(clippy::expect_used, reason = "checked test fixture setup")]
+// Justified: Fixed validation test failure in canonical_validation_compare.
+#[expect(clippy::panic, reason = "fixed validation test failure")]
 fn canonical_validation_compare(bytes: &[u8]) {
     let strict = Value::from_canonical_bytes(bytes);
     let mut usage = pn_cbor_serde::CanonicalUsage::default();

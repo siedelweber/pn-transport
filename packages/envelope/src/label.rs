@@ -375,6 +375,8 @@ fn map_scan_error(s: &str, error: LabelScanError) -> LabelError {
             // position is also the byte offset, and it starts a scalar in this valid UTF-8 str.
             // A missing scalar is unreachable by construction
             // (´[PEERNETWORK-req:output:release-failure-return]´).
+            // Justified: the first bad byte of valid UTF-8 starts a scalar.
+            #[expect(clippy::unreachable, reason = "UTF-8 scalar boundary")]
             let Some(found) = s.get(position..).and_then(|tail| tail.chars().next()) else {
                 unreachable!("the first bad byte of a str starts a scalar");
             };

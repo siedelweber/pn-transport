@@ -1,8 +1,6 @@
 //! Bounded GraphQL document parsing without consumer schema or wire policy.
 //! The consuming stages keep one source and one immutable set of limits.
 
-#![warn(missing_docs, missing_debug_implementations)]
-
 /// Optional GraphQL execution engine.
 #[cfg(feature = "engine")]
 pub use async_graphql as engine;

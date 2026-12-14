@@ -1,3 +1,5 @@
+//! interchange benchmark correctness test controls.
+
 #[path = "support/benchmark_workloads.rs"]
 mod workloads;
 

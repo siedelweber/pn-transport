@@ -1,3 +1,5 @@
+//! cbor-serde completion test controls.
+
 #![cfg(feature = "serde")]
 
 use pn_cbor_serde::serde::Deserialize;
@@ -53,6 +55,8 @@ impl Serialize for SwallowCustom {
 
 struct Unwind;
 impl Serialize for Unwind {
+    // Justified: Fixed completion test failure in serialize.
+    #[expect(clippy::panic, reason = "fixed completion test failure")]
     fn serialize<S: pn_cbor_serde::serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let mut seq = serializer.serialize_seq(Some(2))?;
         seq.serialize_element(&1u8)?;

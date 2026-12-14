@@ -38,6 +38,8 @@ quote = "1"
 proc-macro2 = { version = "1", features = ["span-locations"] }
 
 [workspace.lints.rust]
+missing_debug_implementations = "deny"
+missing_docs = "deny"
 deprecated_safe = { level = "deny", priority = -1 }
 future_incompatible = { level = "deny", priority = -1 }
 let_underscore = { level = "deny", priority = -1 }
@@ -52,17 +54,27 @@ warnings = { level = "deny", priority = -1 }
 
 [workspace.lints.clippy]
 disallowed_methods = "deny"
+disallowed_types = "deny"
 all = { level = "deny", priority = -1 }
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
 complexity = { level = "deny", priority = -1 }
 correctness = { level = "deny", priority = -1 }
+dbg_macro = "deny"
 exit = { level = "deny", priority = 0 }
-nursery = { level = "allow", priority = -1 }
+nursery = { level = "warn", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 perf = { level = "deny", priority = -1 }
+expect_used = "deny"
+multiple_unsafe_ops_per_block = "deny"
+panic = "deny"
 print_stderr = { level = "deny", priority = 0 }
 print_stdout = { level = "deny", priority = 0 }
 style = { level = "deny", priority = -1 }
 suspicious = { level = "deny", priority = -1 }
+undocumented_unsafe_blocks = "deny"
+unreachable = "deny"
+unwrap_used = "deny"
 todo = { level = "deny", priority = 0 }
 unimplemented = { level = "deny", priority = 0 }
 

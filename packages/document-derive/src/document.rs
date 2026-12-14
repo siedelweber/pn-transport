@@ -697,6 +697,8 @@ pub(super) fn parse_member(mut field: Field, body_mode: bool) -> syn::Result<Mem
         && width.is_none()
         && max_bytes.is_none()
     {
+        // Justified: the sequence parser produces only sequence kinds.
+        #[expect(clippy::unreachable, reason = "sequence attribute parses only to a sequence kind")]
         let Kind::Sequence { width, .. } = declared else {
             unreachable!("parsed sequence kind")
         };
@@ -718,6 +720,8 @@ pub(super) fn parse_member(mut field: Field, body_mode: bool) -> syn::Result<Mem
         && max_bytes.is_none()
     {
         let declared = declared.clone();
+        // Justified: the rows parser produces only rows or maps kinds.
+        #[expect(clippy::unreachable, reason = "rows attribute parses only to rows or maps kinds")]
         let wanted = match &declared {
             Kind::Rows => (32, 32),
             Kind::Maps(key, value) => (*key, *value),
@@ -827,6 +831,8 @@ pub(super) fn kind_tokens(kind: &Kind, wire: Option<TokenStream>) -> TokenStream
             nonempty,
             rule,
         } => {
+            // Justified: sequence kinds have an admitted wire module.
+            #[expect(clippy::expect_used, reason = "sequence kind has an admitted wire module")]
             let wire = wire.expect("envelope sequence has a wire module");
             let cell = if *reference {
                 quote!(::pn_document::__private::FieldKind::Reference)
@@ -1426,6 +1432,13 @@ fn emit_structural_constructor(context: &EmitContext) -> TokenStream {
     let contributions = &context.contributions;
     let constructor_contributions = &context.constructor_contributions;
     let plan = &context.plan;
+    // The generated constructor preserves every declared field as an argument.
+    let wide_constructor_lint = (field_types.len() > 5).then(|| {
+        quote!(
+            // Justified: the generated constructor keeps all declared fields explicit.
+            #[expect(clippy::too_many_arguments, reason = "declared document fields remain explicit constructor arguments")]
+        )
+    });
     quote! {
         impl #name {
             /// Validate fields and predicates, reserve publication storage, and seal one offered case.
@@ -1434,6 +1447,7 @@ fn emit_structural_constructor(context: &EmitContext) -> TokenStream {
             ///
             /// Returns a case, field, predicate, or resource refusal before sealing.
             #[::pn_document::__private::tracing::instrument(name = "rule:observe:spans", fields(execution_owner = #owner, claim_owner = "PEERNETWORK", claim_label = "rule:observe:spans", source_item = ::core::concat!(::core::stringify!(#name), "::try_new")), ret)]
+            #wide_constructor_lint
             pub fn try_new(case: #case_type, #(#argument_names: #field_types,)* limits: ::pn_document::InstanceLimits) -> ::core::result::Result<Self, ::pn_document::ConstructError> {
                 #[cfg(debug_assertions)] {
                     let #evidence = ::pn_document::__private::EvidenceSpec { schema: #schema, limits: #evidence_path };
@@ -1839,6 +1853,8 @@ fn emit_envelope_descriptor(context: &EnvelopeContext) -> TokenStream {
         quote!(#wire::Body)
     };
     let body_positions = (0..context.members.len()).collect::<Vec<_>>();
+    // Justified: expansion checked each body position before conversion.
+    #[expect(clippy::expect_used, reason = "body positions were checked during expansion")]
     let body_keys = (0..context.members.len())
         .map(|index| u64::try_from(index).expect("body position was checked at expansion"))
         .collect::<Vec<_>>();
@@ -2146,6 +2162,12 @@ fn emit_envelope_constructor(context: &EnvelopeContext) -> TokenStream {
     let evidence_spec_binding = &context.evidence_spec_binding;
     let fields = context.members.iter().map(|member| &member.ident).collect::<Vec<_>>();
     let field_types = context.members.iter().map(|member| &member.field.ty).collect::<Vec<_>>();
+    let wide_constructor_lint = (field_types.len() > 5).then(|| {
+        quote! {
+            // Justified: the declared envelope fields remain explicit constructor arguments.
+            #[expect(clippy::too_many_arguments, reason = "declared envelope fields remain explicit constructor arguments")]
+        }
+    });
     let arguments = context
         .members
         .iter()
@@ -2194,6 +2216,7 @@ fn emit_envelope_constructor(context: &EnvelopeContext) -> TokenStream {
             /// # Errors
             /// Returns the first case, field or resource refusal.
             #[::pn_envelope::__private::tracing::instrument(name = "rule:observe:spans", fields(execution_owner = #owner, claim_owner = "PEERNETWORK", claim_label = "rule:observe:spans", source_item = ::core::concat!(::core::stringify!(#name), "::try_new")), ret)]
+            #wide_constructor_lint
             pub fn try_new(case: #case_type, #(#arguments: #field_types,)* limits: ::pn_envelope::__private::InstanceLimits)
                 -> ::core::result::Result<Self, ::pn_envelope::DeclaredConstructError>
             {
@@ -2244,6 +2267,8 @@ fn emit_sequence_constructor(context: &EnvelopeContext) -> TokenStream {
     let name = &context.input.ident;
     let field = &context.members[0].ident;
     let ty = &context.members[0].field.ty;
+    // Justified: emit_envelope_constructor selects this emitter only for a sequence member.
+    #[expect(clippy::unreachable, reason = "validated sequence kind")]
     let Kind::Sequence { width, nonempty, .. } = &context.members[0].kind else {
         unreachable!("sequence emitter kind")
     };
@@ -2325,6 +2350,8 @@ fn emit_map_constructor(context: &EnvelopeContext) -> TokenStream {
     let name = &context.input.ident;
     let field = &context.members[0].ident;
     let ty = &context.members[0].field.ty;
+    // Justified: emit_envelope_constructor selects this emitter only for a map member.
+    #[expect(clippy::unreachable, reason = "validated map kind")]
     let Kind::Maps(key, value) = &context.members[0].kind else {
         unreachable!("map emitter has map kind")
     };
@@ -2406,6 +2433,8 @@ fn emit_rows_constructor(context: &EnvelopeContext) -> TokenStream {
     let name = &context.input.ident;
     let field = &context.members[0].ident;
     let ty = &context.members[0].field.ty;
+    // Justified: expansion admits a rows member only with its one parsed rule.
+    #[expect(clippy::unreachable, reason = "parsed rows rule")]
     let rule = context
         .rule
         .as_ref()
@@ -2708,6 +2737,8 @@ fn emit_envelope_reading(context: &EnvelopeContext) -> TokenStream {
         .map(|member| format_ident!("__borrow_{}", member.ident, span = Span::mixed_site()))
         .collect::<Vec<_>>();
     let indices = (0..context.members.len()).collect::<Vec<_>>();
+    // Justified: expansion checked the body count before conversion.
+    #[expect(clippy::expect_used, reason = "body count was checked during expansion")]
     let count = u64::try_from(context.members.len()).expect("body count was checked at expansion");
     let reads = context
         .members
@@ -2830,6 +2861,8 @@ fn emit_envelope_reading(context: &EnvelopeContext) -> TokenStream {
 fn emit_sequence_reading(context: &EnvelopeContext) -> TokenStream {
     let name = &context.input.ident;
     let field = &context.members[0].ident;
+    // Justified: emit_envelope_reading selects this emitter only for a sequence member.
+    #[expect(clippy::unreachable, reason = "validated sequence reader kind")]
     let Kind::Sequence { width, nonempty, .. } = &context.members[0].kind else {
         unreachable!("sequence reader kind")
     };
@@ -2950,6 +2983,8 @@ fn emit_sequence_reading(context: &EnvelopeContext) -> TokenStream {
 fn emit_map_reading(context: &EnvelopeContext) -> TokenStream {
     let name = &context.input.ident;
     let field = &context.members[0].ident;
+    // Justified: emit_envelope_reading selects this emitter only for a map member.
+    #[expect(clippy::unreachable, reason = "the map reader is selected only for a map member")]
     let Kind::Maps(key, value) = &context.members[0].kind else {
         unreachable!("map emitter has map kind")
     };
@@ -3128,6 +3163,8 @@ fn emit_rows_reading_finish(context: &EnvelopeContext) -> TokenStream {
 
 fn emit_rows_reading(context: &EnvelopeContext) -> TokenStream {
     let name = &context.input.ident;
+    // Justified: expansion admits a rows member only with its one parsed rule.
+    #[expect(clippy::unreachable, reason = "parsed rows reader rule")]
     let rule = context
         .rule
         .as_ref()

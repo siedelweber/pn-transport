@@ -2,8 +2,6 @@
 //!
 //! Document feeding and naming belong to their upper libraries.
 
-#![warn(missing_docs, missing_debug_implementations)]
-
 #[cfg(feature = "blake3")]
 mod backend;
 #[cfg(feature = "std-adapter")]

@@ -1,3 +1,5 @@
+//! cbor-serde profiles test controls.
+
 #![cfg(feature = "serde")]
 
 use pn_cbor_serde::serde::de::{self, MapAccess, SeqAccess, Visitor};
@@ -815,6 +817,8 @@ fn changed_omission_clears_prefix() {
     assert!(out[1..].iter().all(|byte| *byte == 0xaa));
 }
 
+// Justified: Fixed profile test failure in panicking_child.
+#[expect(clippy::panic, reason = "fixed profile test failure")]
 fn panicking_child() -> Profile {
     panic!("child profile")
 }

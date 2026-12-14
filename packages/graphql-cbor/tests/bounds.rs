@@ -1,3 +1,5 @@
+//! graphql-cbor bounds test controls.
+
 use pn_graphql_cbor::{Inspection, Limits, Refusal, Resource, check_default, count, graph, lexical, parse, select};
 
 fn limits() -> Limits {
@@ -138,6 +140,8 @@ fn graph_and_default_bound() {
 
 /// ´test:integration:expansion-and-hook-order´
 #[test]
+// Justified: The resource array contains only the five expanded resource variants.
+#[expect(clippy::unreachable, reason = "resource array lists only expanded variants")]
 fn expansion_and_hook_order() {
     let source = "mutation One { root { ...Frag ...Frag } } fragment Frag on Node { child: leaf @skip(if: true) }";
     let mut observed = Vec::new();

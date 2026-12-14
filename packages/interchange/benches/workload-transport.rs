@@ -1,3 +1,5 @@
+//! interchange workload-transport benchmark controls.
+
 #[path = "../tests/support/transport_workloads.rs"]
 mod workloads;
 
@@ -6,6 +8,12 @@ use pn_interchange::{TransportUsage, Value};
 use std::hint::black_box;
 use std::time::{Duration, Instant};
 
+// Justified: Measurement or child-process infrastructure.
+#[expect(clippy::disallowed_methods, reason = "measurement or child-process infrastructure")]
+// Justified: Benchmark measurement owns this drop interval.
+#[expect(clippy::significant_drop_tightening, reason = "benchmark drop interval")]
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::unwrap_used, reason = "test infrastructure checks setup values")]
 fn main() {
     let name = std::env::var("PN_BENCH_POINT").unwrap();
     let size: usize = std::env::var("PN_BENCH_SIZE").unwrap().parse().unwrap();

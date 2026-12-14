@@ -2,9 +2,7 @@
 //!
 //! One-case structural declarations can build sealed documents; family bindings await upper layers.
 
-#![warn(missing_docs, missing_debug_implementations)]
-
-#[cfg(all(test, feature = "derive"))]
+#[cfg(all(test, feature = "derive", debug_assertions))]
 extern crate self as pn_document;
 
 mod binding;

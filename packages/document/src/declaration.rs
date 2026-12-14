@@ -26,6 +26,8 @@ pub fn validate_field(value: FieldValue<'_>, kind: FieldKind, field: usize, offs
     failed.map_or(Ok(()), |kind| Err(shape(field, offset, kind)))
 }
 
+// Justified: Validated declaration cursor in head.
+#[expect(clippy::unreachable, reason = "validated declaration cursor")]
 fn head(cursor: ItemCursor<'_>) -> Head {
     // A cursor minted from a complete, immutable validated view has a complete head.
     cursor
@@ -33,6 +35,8 @@ fn head(cursor: ItemCursor<'_>) -> Head {
         .unwrap_or_else(|_| unreachable!("validated cursor has a complete head"))
 }
 
+// Justified: Validated declaration cursor in payload.
+#[expect(clippy::unreachable, reason = "validated declaration cursor")]
 fn payload(cursor: ItemCursor<'_>) -> &[u8] {
     // The validator has already checked the complete payload range.
     cursor
@@ -94,7 +98,10 @@ pub fn borrow_text(cursor: ItemCursor<'_>, field: usize, max_bytes: usize) -> Re
         return Err(shape(field, offset, ShapeKind::TextLength));
     }
     // Complete canonical validation has already checked this same immutable UTF-8 slice.
-    Ok(std::str::from_utf8(bytes).unwrap_or_else(|_| unreachable!("validated text is UTF-8")))
+    // Justified: complete validation checked this immutable UTF-8 slice.
+    #[expect(clippy::unreachable, reason = "validated declaration cursor")]
+    let text = std::str::from_utf8(bytes).unwrap_or_else(|_| unreachable!("validated text is UTF-8"));
+    Ok(text)
 }
 
 /// Read a known reference word from validated input.

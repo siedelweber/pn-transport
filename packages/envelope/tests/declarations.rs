@@ -1,3 +1,5 @@
+//! envelope declarations test controls.
+
 #![cfg(feature = "derive")]
 
 #[cfg(debug_assertions)]
@@ -50,6 +52,8 @@ impl Subscriber for MembershipCapture {
             Interest::never()
         }
     }
+    // Justified: fixed integration fixtures and controlled child probes.
+    #[expect(clippy::panic, reason = "fixed integration fixtures and controlled child probes")]
     fn new_span(&self, _: &Attributes<'_>) -> Id {
         panic!("membership capture disables parent spans")
     }
@@ -57,6 +61,8 @@ impl Subscriber for MembershipCapture {
     fn record_follows_from(&self, _: &Id, _: &Id) {}
     fn enter(&self, _: &Id) {}
     fn exit(&self, _: &Id) {}
+    // Justified: fixed integration fixtures and controlled child probes.
+    #[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
     fn event(&self, event: &Event<'_>) {
         assert!(event.parent().is_none(), "membership event has no explicit parent");
         let mut fields = MembershipFields(std::collections::BTreeMap::new());
@@ -76,6 +82,8 @@ impl Subscriber for MembershipCapture {
 }
 
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn assert_membership_attribution(fields: &std::collections::BTreeMap<String, String>, outcome: &str) {
     for (name, expected) in [
         ("event_name", "inv:xchg:document-description"),
@@ -110,6 +118,8 @@ impl Subscriber for SequenceSpanCapture {
     fn register_callsite(&self, _: &'static Metadata<'static>) -> Interest {
         Interest::always()
     }
+    // Justified: fixed integration fixtures and controlled child probes.
+    #[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
     fn new_span(&self, attributes: &Attributes<'_>) -> Id {
         let names: Vec<_> = attributes
             .metadata()
@@ -130,6 +140,12 @@ impl Subscriber for SequenceSpanCapture {
 }
 
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(
+    clippy::expect_used,
+    clippy::significant_drop_tightening,
+    reason = "fixed integration fixtures and controlled child probes"
+)]
 fn assert_sequence_span_parameter_names() {
     let spans = Arc::new(Mutex::new(Vec::new()));
     tracing::subscriber::with_default(SequenceSpanCapture(spans.clone()), || {
@@ -175,6 +191,8 @@ impl Operation<ExampleCase> for ExampleOperation {
 }
 
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn schema() -> Result<&'static Schema, pn_document::__private::SchemaEvidenceError> {
     static SCHEMA: OnceLock<Schema> = OnceLock::new();
     let _ = SCHEMA.get_or_init(|| {
@@ -188,6 +206,8 @@ fn schema() -> Result<&'static Schema, pn_document::__private::SchemaEvidenceErr
 }
 
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn assignment() -> Result<&'static Registry, pn_envelope::AssignmentEvidenceError> {
     static REGISTRY: OnceLock<Registry> = OnceLock::new();
     let _ = REGISTRY.get_or_init(|| {
@@ -234,6 +254,27 @@ struct ExampleDoc {
     active: bool,
 }
 
+// Six body fields give the emitted constructor eight arguments, above Clippy's seven-argument threshold.
+struct WideGateNamespace;
+impl Namespace for WideGateNamespace {
+    const LABEL: Result<NamespaceLiteral, pn_envelope::LabelScanError> = NamespaceLiteral::checked("com.example.wide");
+}
+#[envelope(owner = "ENVELOPE", namespace = WideGateNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = SCHEMAS, case_type = ExampleCase, operation = ExampleOperation, assignment = assignment, evidence = EVIDENCE)]
+struct WideEnvelopeDoc {
+    #[field(body = 0)]
+    first: bool,
+    #[field(body = 1)]
+    second: bool,
+    #[field(body = 2)]
+    third: bool,
+    #[field(body = 3)]
+    fourth: bool,
+    #[field(body = 4)]
+    fifth: bool,
+    #[field(body = 5)]
+    sixth: bool,
+}
+
 struct CollisionNamespace;
 impl Namespace for CollisionNamespace {
     const LABEL: Result<NamespaceLiteral, pn_envelope::LabelScanError> = NamespaceLiteral::checked("com.example");
@@ -264,6 +305,8 @@ const NONZERO_ALIAS_CASES: &[CaseSpec<ExampleCase>] = &[CaseSpec {
 const NONZERO_ALIAS_RELATION: pn_envelope::StampRelation = pn_envelope::StampRelation::SameMajorOrAlias(Version::new(7, 4, 9));
 
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn nonzero_alias_schema() -> Result<&'static Schema, pn_document::__private::SchemaEvidenceError> {
     static SCHEMA: OnceLock<Schema> = OnceLock::new();
     let _ = SCHEMA.get_or_init(|| {
@@ -277,6 +320,8 @@ fn nonzero_alias_schema() -> Result<&'static Schema, pn_document::__private::Sch
 }
 
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn nonzero_alias_assignment() -> Result<&'static Registry, pn_envelope::AssignmentEvidenceError> {
     static REGISTRY: OnceLock<Registry> = OnceLock::new();
     let _ = REGISTRY.get_or_init(|| {
@@ -308,6 +353,8 @@ impl Namespace for WordsNamespace {
     const LABEL: Result<NamespaceLiteral, pn_envelope::LabelScanError> = NamespaceLiteral::checked("com.example.words");
 }
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn words_schema() -> Result<&'static Schema, pn_document::__private::SchemaEvidenceError> {
     static CELL: OnceLock<Schema> = OnceLock::new();
     let _ = CELL.get_or_init(|| {
@@ -320,6 +367,8 @@ fn words_schema() -> Result<&'static Schema, pn_document::__private::SchemaEvide
     CELL.get().ok_or(pn_document::__private::SchemaEvidenceError::Provider)
 }
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn words_assignment() -> Result<&'static Registry, pn_envelope::AssignmentEvidenceError> {
     static CELL: OnceLock<Registry> = OnceLock::new();
     let _ = CELL.get_or_init(|| {
@@ -350,6 +399,8 @@ impl Namespace for RowsNamespace {
     const LABEL: Result<NamespaceLiteral, pn_envelope::LabelScanError> = NamespaceLiteral::checked("com.example.rows");
 }
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn rows_schema() -> Result<&'static Schema, pn_document::__private::SchemaEvidenceError> {
     static CELL: OnceLock<Schema> = OnceLock::new();
     let _ = CELL.get_or_init(|| {
@@ -365,6 +416,8 @@ fn rows_schema() -> Result<&'static Schema, pn_document::__private::SchemaEviden
     CELL.get().ok_or(pn_document::__private::SchemaEvidenceError::Provider)
 }
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn rows_assignment() -> Result<&'static Registry, pn_envelope::AssignmentEvidenceError> {
     static CELL: OnceLock<Registry> = OnceLock::new();
     let _ = CELL.get_or_init(|| {
@@ -517,6 +570,8 @@ mod byte_map_ast {
 }
 
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn build_byte_map_schema() -> Schema {
     use byte_map_ast::{HERE, atom, byte_rule, group, key, member, name, number, rule, ty, typename};
     use pn_cddl_serde::syntax::{Type2Kind, Value, ValueKind};
@@ -578,6 +633,12 @@ fn build_byte_map_schema() -> Schema {
 }
 
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(
+    clippy::expect_used,
+    clippy::unreachable,
+    reason = "fixed integration fixtures and controlled child probes"
+)]
 fn variant_byte_map_schema(namespace: &str, alias_body: bool, key_width: usize, value_width: usize) -> Schema {
     use pn_cddl_serde::syntax::{GroupEntryKind, Name, RuleBody, Type2Kind, ValueKind};
     use pn_cddl_serde::{Comment, CommentPosition, CommentValue, SchemaBuilder};
@@ -682,6 +743,8 @@ fn variant_byte_map_schema(namespace: &str, alias_body: bool, key_width: usize, 
 }
 
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn byte_map_assignment() -> Result<&'static Registry, pn_envelope::AssignmentEvidenceError> {
     static CELL: OnceLock<Registry> = OnceLock::new();
     let _ = CELL.get_or_init(|| {
@@ -736,6 +799,8 @@ const REFERENCE_SEQUENCE_THEORY: &str =
     "root = {0 => \"com.example.reference-sequence\", 1 => [0, 0, uint], 2 => [* word]}\nword = bstr .size 32\n";
 
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn sequence_schema(source: &str) -> Schema {
     let limits = SchemaLimits {
         source_bytes: 4096,
@@ -768,6 +833,8 @@ fn reference_sequence_schema() -> Result<&'static Schema, pn_document::__private
     CELL.get().ok_or(pn_document::__private::SchemaEvidenceError::Provider)
 }
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn sequence_assignment(source: &str, namespace: &str) -> Registry {
     let mut registry = Registry::new();
     registry
@@ -1737,6 +1804,8 @@ struct NamedReferenceSequenceDoc {
     words: Vec<[u8; 32]>,
 }
 
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn sequence_words(count: usize) -> Vec<[u8; 32]> {
     (0..count)
         .map(|index| {
@@ -1747,6 +1816,8 @@ fn sequence_words(count: usize) -> Vec<[u8; 32]> {
         .collect()
 }
 
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn sequence_wire(namespace: &str, words: &[[u8; 32]]) -> Vec<u8> {
     let mut bytes = vec![0xa3, 0x00];
     if namespace.len() < 24 {
@@ -1847,6 +1918,8 @@ fn flat_sequence_order_refusals() {
 
 /// ´test:integration:flat-sequence-canonical-shape-and-patch´
 #[test]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::redundant_clone, reason = "fixed integration fixtures and controlled child probes")]
 fn flat_sequence_canonical_shape_and_patch() {
     use pn_document::{FieldError, ShapeKind};
     let words = sequence_words(1);
@@ -1930,6 +2003,12 @@ fn flat_sequence_resident_budgets() {
 /// ´test:integration:flat-sequence-fixed-evidence´
 #[cfg(debug_assertions)]
 #[test]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(
+    clippy::disallowed_methods,
+    clippy::significant_drop_tightening,
+    reason = "fixed integration fixtures and controlled child probes"
+)]
 fn flat_sequence_fixed_evidence() {
     use pn_document::__private::{BindingSpec, FieldKind, FieldPlace, FieldSpec, SequenceSpec};
     static MISMATCHED_KIND: SequenceSpec = SequenceSpec {
@@ -2119,6 +2198,8 @@ fn named_byte_map_schema() -> Result<&'static Schema, pn_document::__private::Sc
     CELL.get().ok_or(pn_document::__private::SchemaEvidenceError::Provider)
 }
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn variant_byte_map_assignment(namespace: &str, schema: &Schema) -> Registry {
     let limits = SchemaLimits {
         source_bytes: 4096,
@@ -2139,6 +2220,8 @@ fn variant_byte_map_assignment(namespace: &str, schema: &Schema) -> Registry {
     registry
 }
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn aliased_byte_map_assignment() -> Result<&'static Registry, pn_envelope::AssignmentEvidenceError> {
     static CELL: OnceLock<Registry> = OnceLock::new();
     let _ = CELL.get_or_init(|| {
@@ -2342,6 +2425,15 @@ fn byte_map_independent_widths() {
 
 /// ´test:integration:byte-map-aliased-body-correspondence´
 #[test]
+// Justified: fixed integration fixtures and controlled child probes.
+#[cfg_attr(
+    debug_assertions,
+    expect(
+        clippy::disallowed_methods,
+        clippy::significant_drop_tightening,
+        reason = "fixed integration fixtures and controlled child probes"
+    )
+)]
 fn byte_map_aliased_body_correspondence() {
     #[cfg(debug_assertions)]
     if std::env::var_os("PN_ALIASED_MAP_CHILD").is_none() {
@@ -2448,6 +2540,8 @@ fn byte_map_limits() -> InstanceLimits {
     )
 }
 
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn byte_map_entries(count: usize) -> Vec<([u8; 32], [u8; 32])> {
     (0..count)
         .map(|index| {
@@ -2458,6 +2552,8 @@ fn byte_map_entries(count: usize) -> Vec<([u8; 32], [u8; 32])> {
         .collect()
 }
 
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn byte_map_prefix() -> Vec<u8> {
     let doc = ByteMapDoc::try_new(ExampleCase::Base, vec![], byte_map_limits()).expect("empty map");
     let mut prefix = doc.bytes().as_ref().to_vec();
@@ -2465,6 +2561,8 @@ fn byte_map_prefix() -> Vec<u8> {
     prefix
 }
 
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn byte_map_body(entries: &[(&[u8], &[u8])]) -> Vec<u8> {
     let mut body = vec![u8::try_from(0xa0 + entries.len()).expect("small fixture map")];
     for (key, value) in entries {
@@ -2494,6 +2592,14 @@ fn nonpreferred_byte_map_cell(key: &[u8; 32], value: &[u8; 32]) -> Vec<u8> {
 
 /// ´test:integration:byte-map-heads-and-holds´
 #[test]
+// Justified: fixed integration fixtures and controlled child probes.
+#[cfg_attr(
+    debug_assertions,
+    expect(
+        clippy::disallowed_methods,
+        reason = "fixed integration fixtures and controlled child probes"
+    )
+)]
 fn byte_map_heads_and_holds() {
     #[cfg(debug_assertions)]
     if std::env::var_os("PN_BYTE_MAP_HOLDS_CHILD").is_none() {
@@ -2685,6 +2791,8 @@ fn byte_map_canonical_and_shape_precedence() {
 
 /// ´test:integration:byte-map-work-boundaries´
 #[test]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::redundant_clone, reason = "fixed integration fixtures and controlled child probes")]
 fn byte_map_work_boundaries() {
     let entries = byte_map_entries(1);
     let mut at = byte_map_limits();
@@ -2786,6 +2894,8 @@ fn byte_map_late_malformed_cell_work_precedence() {
 
 /// ´test:integration:byte-map-independent-resource-boundaries´
 #[test]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::unreachable, reason = "fixed integration fixtures and controlled child probes")]
 fn byte_map_independent_resource_boundaries() {
     let entries = byte_map_entries(1);
     let full = byte_map_limits();
@@ -2967,6 +3077,11 @@ fn byte_map_writer_long_reservation_mutant() {
 /// ´test:integration:byte-map-evaluator-boundary´
 #[cfg(debug_assertions)]
 #[test]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "fixed integration fixtures and controlled child probes"
+)]
 fn byte_map_evaluator_boundary() {
     if std::env::var_os("PN_MAP_EVAL_CHILD").is_none() {
         let output = std::process::Command::new(std::env::current_exe().expect("test executable"))
@@ -2997,6 +3112,8 @@ fn byte_map_evaluator_boundary() {
 }
 
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn wrong_rule_schema() -> Result<&'static Schema, pn_document::__private::SchemaEvidenceError> {
     static CELL: OnceLock<Schema> = OnceLock::new();
     let _ = CELL.get_or_init(|| {
@@ -3013,6 +3130,8 @@ fn wrong_rule_schema() -> Result<&'static Schema, pn_document::__private::Schema
 }
 
 #[cfg(debug_assertions)]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn missing_rule_schema() -> Result<&'static Schema, pn_document::__private::SchemaEvidenceError> {
     static CELL: OnceLock<Schema> = OnceLock::new();
     let _ = CELL.get_or_init(|| {
@@ -3125,6 +3244,8 @@ fn rows_direct_body() {
     assert_eq!(read.bytes().as_ref(), bytes.as_ref());
 }
 
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::expect_used, reason = "fixed integration fixtures and controlled child probes")]
 fn rows_prefix() -> Vec<u8> {
     let doc = RowsDoc::try_new(ExampleCase::Base, vec![], limits()).expect("empty rows");
     let mut prefix = doc.bytes().as_ref().to_vec();
@@ -3153,6 +3274,8 @@ fn with_rows_body(body: &[u8]) -> Vec<u8> {
 
 #[test]
 /// ´test:integration:rows-shape-before-predicate-and-patch´
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::redundant_clone, reason = "fixed integration fixtures and controlled child probes")]
 fn rows_shape_before_predicate_and_patch() {
     use pn_document::{FieldError, ShapeKind};
     let mut wrong_row = vec![0x81, 0xf4];
@@ -3258,6 +3381,8 @@ fn rows_budget_boundaries() {
 
 /// ´test:integration:rows-published-boundaries-at-24´
 #[test]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(clippy::unreachable, reason = "fixed integration fixtures and controlled child probes")]
 fn rows_published_boundaries_at_24() {
     let rows: Vec<_> = (0_u8..24).map(|ordinal| ([ordinal; 32], [0; 32])).collect();
     let full = byte_map_limits();
@@ -3365,6 +3490,11 @@ fn rows_work_and_storage_minima() {
 /// ´test:integration:membership-usage-holds´
 #[cfg(debug_assertions)]
 #[test]
+// Justified: fixed integration fixtures and controlled child probes.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "fixed integration fixtures and controlled child probes"
+)]
 fn membership_usage_holds() {
     if std::env::var_os("PN_MEMBERSHIP_USAGE_CHILD").is_none() {
         let output = std::process::Command::new(std::env::current_exe().expect("test executable"))

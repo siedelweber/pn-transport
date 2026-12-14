@@ -153,6 +153,8 @@ pub fn declared_header_with_work<'a>(
     declared_header_inner(root, namespace, major, minor, relation, Some(work))
 }
 
+// Justified: declaration validation keeps its ordered checks in one reader.
+#[expect(clippy::too_many_lines, reason = "ordered declaration validation")]
 fn declared_header_inner<'a>(
     root: ItemCursor<'a>,
     namespace: &str,
@@ -165,12 +167,16 @@ fn declared_header_inner<'a>(
         let (start, end) = root.range();
         meter.charge_field(end - start)?;
     }
+    // Justified: complete canonical validation established a readable root head.
+    #[expect(clippy::unreachable, reason = "validated root head")]
     let head = root
         .head()
         .unwrap_or_else(|_| unreachable!("complete canonical validation gave the root a readable head"));
     if head.major != 5 {
         return Err(DeclaredReadError::Header(HeaderFault::Map));
     }
+    // Justified: the validated map head has complete key/value pairs.
+    #[expect(clippy::unreachable, reason = "validated map children")]
     let mut children = root
         .children()
         .unwrap_or_else(|_| unreachable!("validated map has complete key/value pairs"));
@@ -179,11 +185,17 @@ fn declared_header_inner<'a>(
     let mut body = None;
     let mut unknown_key = false;
     while let Some(key) = children.next() {
+        // Justified: each child cursor came from the validated map.
+        #[expect(clippy::unreachable, reason = "validated key cursor")]
         let key = key.unwrap_or_else(|_| unreachable!("validated map key remains readable"));
+        // Justified: the validated map count supplies a readable value for each key.
+        #[expect(clippy::unreachable, reason = "validated value cursor")]
         let value = children
             .next()
             .unwrap_or_else(|| unreachable!("validated map head includes a value for every key"))
             .unwrap_or_else(|_| unreachable!("validated map value remains readable"));
+        // Justified: the validated key cursor has a complete head.
+        #[expect(clippy::unreachable, reason = "validated key head")]
         let key_head = key
             .head()
             .unwrap_or_else(|_| unreachable!("validated map key has a readable head"));
@@ -199,17 +211,21 @@ fn declared_header_inner<'a>(
     }
     let namespace_value = namespace_value.ok_or(DeclaredReadError::Header(HeaderFault::Key))?;
     let version_value = version_value.ok_or(DeclaredReadError::Header(HeaderFault::Key))?;
-    if namespace_value
+    // Justified: the validated namespace item has a readable head.
+    #[expect(clippy::unreachable, reason = "validated namespace head")]
+    let namespace_head = namespace_value
         .head()
-        .unwrap_or_else(|_| unreachable!("validated namespace item has a readable head"))
-        .major
-        != 3
-    {
+        .unwrap_or_else(|_| unreachable!("validated namespace item has a readable head"));
+    if namespace_head.major != 3 {
         return Err(DeclaredReadError::Header(HeaderFault::Namespace));
     }
+    // Justified: the validated namespace text has complete payload bytes.
+    #[expect(clippy::unreachable, reason = "validated namespace payload")]
     let namespace_bytes = namespace_value
         .payload()
         .unwrap_or_else(|_| unreachable!("validated namespace text has complete payload"));
+    // Justified: canonical validation established UTF-8 text.
+    #[expect(clippy::unreachable, reason = "validated UTF-8 namespace")]
     let received = std::str::from_utf8(namespace_bytes)
         .unwrap_or_else(|_| unreachable!("complete canonical validation established UTF-8 text"));
     if scan_label(received).is_err() {
@@ -218,6 +234,8 @@ fn declared_header_inner<'a>(
     if received != namespace {
         return Err(DeclaredReadError::Pair(PairFault::Namespace));
     }
+    // Justified: the validated version item has a readable head.
+    #[expect(clippy::unreachable, reason = "validated version head")]
     let version_head = version_value
         .head()
         .unwrap_or_else(|_| unreachable!("validated version item has a readable head"));
@@ -228,14 +246,20 @@ fn declared_header_inner<'a>(
         let (start, end) = version_value.range();
         meter.charge_field(end - start)?;
     }
+    // Justified: the validated version array has child cursors.
+    #[expect(clippy::unreachable, reason = "validated version children")]
     let mut parts = version_value
         .children()
         .unwrap_or_else(|_| unreachable!("validated version array has children"));
     let mut component = || -> Result<u64, DeclaredReadError> {
+        // Justified: each of the three validated version components has a readable cursor.
+        #[expect(clippy::unreachable, reason = "validated version component cursor")]
         let item = parts
             .next()
             .unwrap_or_else(|| unreachable!("three-element version array supplies its component"))
             .unwrap_or_else(|_| unreachable!("validated version component remains readable"));
+        // Justified: the validated component cursor has a complete head.
+        #[expect(clippy::unreachable, reason = "validated component head")]
         let head = item
             .head()
             .unwrap_or_else(|_| unreachable!("validated version component has a readable head"));

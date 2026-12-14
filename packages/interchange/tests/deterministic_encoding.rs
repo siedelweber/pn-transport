@@ -35,6 +35,8 @@ fn float_acquisition_refuses_noncanonical_nans() {
     }
 }
 
+// Justified: Test control reports an exact mismatch.
+#[expect(clippy::panic, reason = "test control reports an exact mismatch")]
 fn refusal(bytes: &[u8]) -> (&'static str, usize) {
     match Value::from_canonical_bytes(bytes) {
         Ok(value) => panic!("{bytes:02x?} was accepted as {value:?}"),
@@ -51,6 +53,8 @@ fn assert_refused(bytes: &[u8], variant: &str, offset: usize) {
 /// from — the one invariant that says the decoder accepts nothing it
 /// cannot reproduce.
 #[track_caller]
+// Justified: Test control reports an exact mismatch.
+#[expect(clippy::panic, reason = "test control reports an exact mismatch")]
 fn assert_roundtrips(bytes: &[u8]) -> Value {
     let value = match Value::from_canonical_bytes(bytes) {
         Ok(value) => value,

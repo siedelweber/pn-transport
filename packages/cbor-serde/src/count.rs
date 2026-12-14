@@ -294,6 +294,8 @@ pub(crate) fn owned<T: Serialize + ?Sized>(
     result?;
     let plan = counter.finish()?;
     // This counter was constructed with Owned storage, and no method replaces its storage kind.
+    // Justified: the counter's owned storage kind cannot change after construction.
+    #[expect(clippy::unreachable, reason = "the owned counter keeps its owned storage kind")]
     let PlanStorage::Owned(frames, _) = counter.storage else {
         unreachable!("owned plan storage changed kind")
     };

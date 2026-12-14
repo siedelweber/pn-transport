@@ -1,3 +1,5 @@
+//! interchange foundation benchmark controls.
+
 #[path = "../tests/support/benchmark_workloads.rs"]
 mod workloads;
 
@@ -6,6 +8,10 @@ use pn_interchange::Value;
 use std::hint::black_box;
 use std::time::Duration;
 
+// Justified: Measurement or child-process infrastructure.
+#[expect(clippy::disallowed_methods, reason = "measurement or child-process infrastructure")]
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn main() {
     let value = workloads::value();
     let output = std::env::var_os("PN_BENCH_OUTPUT").expect("owned benchmark output directory");

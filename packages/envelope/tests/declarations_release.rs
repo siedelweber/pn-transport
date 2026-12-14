@@ -1,3 +1,5 @@
+//! envelope declarations release test controls.
+
 #![cfg(all(feature = "derive", not(debug_assertions)))]
 
 use pn_document::{InstanceLimits, PredicateFailure, PredicateWork, Rows};
@@ -21,6 +23,27 @@ const CASES: &[CaseSpec<ReleaseCase>] = &[CaseSpec {
 struct ReleaseDoc {
     #[field(body = 0)]
     active: bool,
+}
+
+// Six declared fields exercise the wide emitted constructor in release checks.
+struct WideReleaseNamespace;
+impl Namespace for WideReleaseNamespace {
+    const LABEL: Result<NamespaceLiteral, pn_envelope::LabelScanError> = NamespaceLiteral::checked("com.example.release.wide");
+}
+#[envelope(owner = "ENVELOPE", namespace = WideReleaseNamespace, major = 0, stamp_relation = pn_envelope::StampRelation::SameMajor, cases = CASES, schemas = ABSENT_IN_RELEASE, case_type = ReleaseCase, operation = ReleaseOperation, assignment = ABSENT_IN_RELEASE, evidence = ABSENT_IN_RELEASE)]
+struct WideReleaseDoc {
+    #[field(body = 0)]
+    first: bool,
+    #[field(body = 1)]
+    second: bool,
+    #[field(body = 2)]
+    third: bool,
+    #[field(body = 3)]
+    fourth: bool,
+    #[field(body = 4)]
+    fifth: bool,
+    #[field(body = 5)]
+    sixth: bool,
 }
 
 struct NonzeroNamespace;
@@ -293,20 +316,32 @@ fn release_sequence_words(count: usize) -> Vec<[u8; 32]> {
     (0..count)
         .map(|index| {
             let mut word = [0; 32];
-            word[28..].copy_from_slice(&u32::try_from(index).expect("fixture index").to_be_bytes());
+            // Justified: fixture indices are bounded by the fixed sequence counts.
+            #[expect(clippy::expect_used, reason = "fixed fixture index fits u32")]
+            let index = u32::try_from(index).expect("fixture index");
+            word[28..].copy_from_slice(&index.to_be_bytes());
             word
         })
         .collect()
 }
 
 fn release_sequence_wire(namespace: &str, words: &[[u8; 32]]) -> Vec<u8> {
-    let mut bytes = vec![0xa3, 0x00, 0x78, u8::try_from(namespace.len()).expect("namespace width")];
+    // Justified: each fixed fixture namespace is shorter than one-byte CBOR length.
+    #[expect(clippy::expect_used, reason = "fixed namespace length fits u8")]
+    let namespace_width = u8::try_from(namespace.len()).expect("namespace width");
+    let mut bytes = vec![0xa3, 0x00, 0x78, namespace_width];
     bytes.extend_from_slice(namespace.as_bytes());
     bytes.extend_from_slice(&[0x01, 0x83, 0x00, 0x00, 0x00, 0x02]);
     if words.len() < 24 {
-        bytes.push(0x80 + u8::try_from(words.len()).expect("short count"));
+        // Justified: the branch bounds the fixture count below 24.
+        #[expect(clippy::expect_used, reason = "short fixture count fits u8")]
+        let count = u8::try_from(words.len()).expect("short count");
+        bytes.push(0x80 + count);
     } else {
-        bytes.extend_from_slice(&[0x98, u8::try_from(words.len()).expect("one-byte count")]);
+        // Justified: fixture calls use at most one-byte length counts.
+        #[expect(clippy::expect_used, reason = "fixed fixture count fits u8")]
+        let count = u8::try_from(words.len()).expect("one-byte count");
+        bytes.extend_from_slice(&[0x98, count]);
     }
     for word in words {
         bytes.extend_from_slice(&[0x58, 0x20]);
@@ -372,6 +407,8 @@ fn sequence_release_read_faults(limits: InstanceLimits) {
         Err(pn_envelope::DeclaredReadError::Fields(FieldError::Rows(cause)))
             if (cause.row, cause.cell, cause.kind) == (2, Some(0), ShapeKind::ByteWidth)));
     let mut patch = valid;
+    // Justified: release_sequence_wire emits the fixed stamp array head.
+    #[expect(clippy::expect_used, reason = "fixed wire contains the stamp head")]
     let stamp = patch.iter().position(|byte| *byte == 0x83).expect("stamp head");
     patch[stamp + 3] = 1;
     assert!(matches!(

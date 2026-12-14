@@ -8,6 +8,8 @@ use pn_interchange::DecodeError;
 ///
 /// A dozen lines rather than a development dependency: the crate's whole
 /// point is that byte-exactness has no third party in it.
+// Justified: Test control reports an exact mismatch.
+#[expect(clippy::panic, reason = "test control reports an exact mismatch")]
 pub fn hex_to_bytes(hex: &str) -> Vec<u8> {
     assert!(hex.len().is_multiple_of(2), "hex string of odd length: {hex}");
     let digits: Vec<u8> = hex
@@ -24,6 +26,8 @@ pub fn hex_to_bytes(hex: &str) -> Vec<u8> {
 
 /// The name of the variant, for assertions that care which refusal it is
 /// without caring where it points.
+// Justified: Test control reports an exact mismatch.
+#[expect(clippy::panic, reason = "test control reports an exact mismatch")]
 pub fn variant_name(error: &DecodeError) -> &'static str {
     match error {
         DecodeError::Truncated { .. } => "Truncated",
@@ -40,6 +44,8 @@ pub fn variant_name(error: &DecodeError) -> &'static str {
 }
 
 /// The byte offset every refusal carries.
+// Justified: Test control reports an exact mismatch.
+#[expect(clippy::panic, reason = "test control reports an exact mismatch")]
 pub fn offset_of(error: &DecodeError) -> usize {
     match error {
         DecodeError::Truncated { offset }

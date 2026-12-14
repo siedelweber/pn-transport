@@ -19,6 +19,8 @@ const ASSIGNED: &str = r#"example = {
   ? 7 => bstr
 }"#;
 
+// Justified: Test control reports an exact mismatch.
+#[expect(clippy::panic, reason = "test control reports an exact mismatch")]
 fn parse(source: &str) -> Theory {
     match Theory::parse(source) {
         Ok(theory) => theory,
@@ -27,6 +29,8 @@ fn parse(source: &str) -> Theory {
 }
 
 /// A document at `com.example` with the given version and content.
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn document(version: Version, entries: Vec<(u64, Value)>) -> Document {
     let label = NamespaceLabel::parse("com.example").expect("a namespace label");
     let mut content = Content::new();
@@ -92,6 +96,8 @@ fn tokens(printed: &str) -> Vec<String> {
 /// The hunks between two token sequences, over a longest common
 /// subsequence: everything not in the subsequence is a difference, and
 /// adjacent removals and insertions are one hunk.
+// Justified: the longest-common-subsequence walk compares each index with its own sequence length.
+#[expect(clippy::suspicious_operation_groupings, reason = "each index pairs with its own length")]
 fn hunks(before: &[String], after: &[String]) -> Vec<Hunk> {
     let (n, m) = (before.len(), after.len());
     let mut lengths = vec![vec![0usize; m + 1]; n + 1];

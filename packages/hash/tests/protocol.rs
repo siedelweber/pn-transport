@@ -1,3 +1,5 @@
+//! hash protocol test controls.
+
 use pn_hash::{ByteAlgorithm, ByteHashState, Hash, Hasher};
 
 #[derive(Debug)]

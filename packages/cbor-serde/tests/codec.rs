@@ -1,3 +1,5 @@
+//! cbor-serde codec test controls.
+
 #![cfg(feature = "derive")]
 
 use pn_cbor_serde::{ErrorKind, Frame, Limits, cbor, from_profiled_slice, to_profiled_slice};

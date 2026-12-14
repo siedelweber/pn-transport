@@ -7,6 +7,8 @@
 
 use pn_envelope::{Inclusion, InclusionBreach, Theory, TheoryError, check_inclusion};
 
+// Justified: Test fixture reports an exact mismatch in parse.
+#[expect(clippy::panic, reason = "test fixture reports an exact mismatch")]
 fn parse(source: &str) -> Theory {
     match Theory::parse(source) {
         Ok(theory) => theory,
@@ -15,6 +17,8 @@ fn parse(source: &str) -> Theory {
 }
 
 /// The verdict between two theories that are comparable.
+// Justified: Test fixture reports an exact mismatch in between.
+#[expect(clippy::panic, reason = "test fixture reports an exact mismatch")]
 fn between(earlier: &str, later: &str) -> Inclusion {
     match check_inclusion(&parse(earlier), &parse(later)) {
         Ok(verdict) => verdict,
@@ -22,6 +26,8 @@ fn between(earlier: &str, later: &str) -> Inclusion {
     }
 }
 
+// Justified: Test fixture reports an exact mismatch in breaches.
+#[expect(clippy::panic, reason = "test fixture reports an exact mismatch")]
 fn breaches(earlier: &str, later: &str) -> Vec<InclusionBreach> {
     match between(earlier, later) {
         Inclusion::Violated(breaches) => breaches,
@@ -453,6 +459,8 @@ fn a_break_in_the_middle_is_visible_at_the_endpoints() {
     }
 }
 
+// Justified: Test fixture reports an exact mismatch in incomparable.
+#[expect(clippy::panic, reason = "test fixture reports an exact mismatch")]
 fn incomparable(earlier: &str, later: &str) {
     match check_inclusion(&parse(earlier), &parse(later)) {
         Err(TheoryError::Incomparable) => {}

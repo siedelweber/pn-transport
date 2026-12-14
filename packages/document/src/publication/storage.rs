@@ -1362,6 +1362,8 @@ mod tests {
 
         for short in 0..7 {
             let mut below = limits();
+            // Justified: the loop enumerates exactly seven resource ceilings.
+            #[expect(clippy::unreachable, reason = "fixed resource ceiling enumeration")]
             match short {
                 0 => below.instance.output_bytes -= 1,
                 1 => below.instance.codec.bytes -= 1,
@@ -1632,6 +1634,8 @@ mod tests {
 
         for short in 0..3 {
             let mut below = source_limits();
+            // Justified: the loop enumerates exactly three source ceilings.
+            #[expect(clippy::unreachable, reason = "fixed source ceiling enumeration")]
             match short {
                 0 => below.instance.typed_bytes -= 1,
                 1 => below.instance.scratch_bytes -= 1,

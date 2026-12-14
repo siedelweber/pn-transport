@@ -2,6 +2,8 @@
 
 use pn_interchange::{Array, Coordinate, EnvelopeError, NamespaceLabel, Negative, Text, Value, Version};
 
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn label(s: &str) -> NamespaceLabel {
     NamespaceLabel::parse(s).expect("a label")
 }

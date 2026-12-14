@@ -11,8 +11,50 @@ build = false
 [lib]
 proc-macro = true
 
-[lints]
-workspace = true
+[lints.rust]
+missing_debug_implementations = "deny"
+missing_docs = "deny"
+deprecated_safe = { level = "deny", priority = -1 }
+future_incompatible = { level = "deny", priority = -1 }
+let_underscore = { level = "deny", priority = -1 }
+nonstandard_style = { level = "deny", priority = -1 }
+rust_2018_compatibility = { level = "deny", priority = -1 }
+rust_2018_idioms = { level = "deny", priority = -1 }
+rust_2021_compatibility = { level = "deny", priority = -1 }
+rust_2024_compatibility = { level = "deny", priority = -1 }
+unsafe_code = "deny"
+unused = { level = "deny", priority = -2 }
+warnings = { level = "deny", priority = -1 }
+
+[lints.clippy]
+disallowed_methods = "deny"
+disallowed_types = "deny"
+all = { level = "deny", priority = -1 }
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+complexity = { level = "deny", priority = -1 }
+correctness = { level = "deny", priority = -1 }
+dbg_macro = "deny"
+exit = { level = "deny", priority = 0 }
+nursery = { level = "warn", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+perf = { level = "deny", priority = -1 }
+expect_used = "deny"
+multiple_unsafe_ops_per_block = "deny"
+panic = "deny"
+print_stderr = { level = "deny", priority = 0 }
+print_stdout = { level = "deny", priority = 0 }
+style = { level = "deny", priority = -1 }
+suspicious = { level = "deny", priority = -1 }
+undocumented_unsafe_blocks = "deny"
+unreachable = "deny"
+unwrap_used = "deny"
+todo = { level = "deny", priority = 0 }
+unimplemented = { level = "deny", priority = 0 }
+# Existing document-derive implementation makes redundant_pub_crate noisy under nursery; preserve focused policy findings.
+redundant_pub_crate = "allow"
+# The expansion's intermediate field vector records a checked emission boundary.
+needless_collect = "allow"
 
 [features]
 default = []

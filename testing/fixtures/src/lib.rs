@@ -1,5 +1,4 @@
 //! Independently reviewed primitive vectors for transport tests.
-#![warn(missing_docs, missing_debug_implementations)]
 
 /// A literal input and its expected primitive outcome.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

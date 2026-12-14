@@ -1380,6 +1380,8 @@ mod tests {
 
     /// ´test:unit:membership-inability-skips´
     #[test]
+    // Justified: Child-process test marker in membership_inability_skips.
+    #[expect(clippy::disallowed_methods, reason = "child-process test marker")]
     fn membership_inability_skips() {
         if std::env::var_os("PN_DOCUMENT_MEMBERSHIP_CHILD").is_none() {
             // A scoped subscriber can race another test's first registration of this callsite.

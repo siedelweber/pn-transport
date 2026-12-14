@@ -16,6 +16,8 @@ const ASSIGNED: &str = r#"example = {
   ? 7 => bstr
 }"#;
 
+// Justified: Test control reports an exact mismatch.
+#[expect(clippy::panic, reason = "test control reports an exact mismatch")]
 fn parse(source: &str) -> Theory {
     match Theory::parse(source) {
         Ok(theory) => theory,
@@ -23,6 +25,8 @@ fn parse(source: &str) -> Theory {
     }
 }
 
+// Justified: Test control reports an exact mismatch.
+#[expect(clippy::panic, reason = "test control reports an exact mismatch")]
 fn refuse(source: &str) -> TheoryError {
     match Theory::parse(source) {
         Ok(_) => panic!("expected {source:?} to be refused, but it parsed"),

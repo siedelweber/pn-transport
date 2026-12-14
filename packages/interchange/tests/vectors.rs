@@ -28,6 +28,10 @@ struct Row {
     source: String,
 }
 
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
+// Justified: Test control reports an exact mismatch.
+#[expect(clippy::panic, reason = "test control reports an exact mismatch")]
 fn corpus() -> Vec<Row> {
     let parsed: serde_json::Value = serde_json::from_str(CORPUS).expect("the corpus is JSON");
     let rows = parsed.as_array().expect("the corpus is an array");
@@ -167,6 +171,10 @@ fn expected_refusal(bytes: &[u8], reason: &str) -> Expected {
     Expected::WellFormedness
 }
 
+// Justified: Measurement or child-process infrastructure.
+#[expect(clippy::disallowed_methods, reason = "measurement or child-process infrastructure")]
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn drive(suite: &str, valid: bool, expected: usize, predicate: impl Fn(&Row) + std::panic::RefUnwindSafe) {
     let rows = corpus();
     let cases: Vec<_> = rows

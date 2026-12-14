@@ -1,3 +1,5 @@
+//! cbor-serde ref word test controls.
+
 #![cfg(feature = "serde")]
 
 use std::cell::Cell;
@@ -75,6 +77,8 @@ fn ref_is_deferred() {
 struct PanickingProvider;
 
 impl RefValue for PanickingProvider {
+    // Justified: Fixed reference test failure in reference_word.
+    #[expect(clippy::panic, reason = "fixed reference test failure")]
     fn reference_word(&self) -> [u8; 32] {
         panic!("reference callback")
     }

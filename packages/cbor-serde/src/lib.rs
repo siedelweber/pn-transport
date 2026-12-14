@@ -2,8 +2,6 @@
 //!
 //! Document construction remains later work.
 
-#![warn(missing_docs, missing_debug_implementations)]
-
 mod error;
 pub use error::DecodeError;
 

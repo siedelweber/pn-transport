@@ -2,8 +2,6 @@
 //!
 //! The one-case body declaration fixes its namespace and stamp while broader case selection awaits admission.
 
-#![warn(missing_docs, missing_debug_implementations)]
-
 mod accept;
 mod case;
 mod declaration;

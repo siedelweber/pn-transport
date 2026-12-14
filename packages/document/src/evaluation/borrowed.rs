@@ -2,7 +2,7 @@
 //! The syntax is checked before membership so unsupported definitions never
 //! become a negative verdict about an input.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::{
     FiniteArrayWalk, FiniteAtom, FiniteMapAccess, finite_array_walk, finite_byte_length, finite_byte_map_member, finite_literal,
@@ -147,7 +147,7 @@ impl EvalWorkspace {
 
 pub fn prepare_borrowed(theory: &PreparedTheory) -> Result<BorrowedTheory<'_>, DefinitionFailure> {
     let root = super::root_map(theory.ast()).ok_or(DefinitionFailure::MissingRoot)?;
-    let mut rules = HashMap::new();
+    let mut rules = BTreeMap::new();
     let depth = check_group(root, theory.rules(), &mut rules, true)?;
     Ok(BorrowedTheory {
         theory,
@@ -158,7 +158,7 @@ pub fn prepare_borrowed(theory: &PreparedTheory) -> Result<BorrowedTheory<'_>, D
 fn check_group(
     group: &Group,
     table: &RuleTable,
-    rules: &mut HashMap<String, Option<usize>>,
+    rules: &mut BTreeMap<String, Option<usize>>,
     keyed: bool,
 ) -> Result<usize, DefinitionFailure> {
     let [choice] = group.choices.as_slice() else {
@@ -170,7 +170,7 @@ fn check_group(
         return Ok(2 + check_choice(key, table, rules)?.max(check_type(value, table, rules)?));
     }
     let mut maximum = 0;
-    let mut keys = HashSet::new();
+    let mut keys = BTreeSet::new();
     for entry in &choice.entries {
         let GroupEntryKind::Member { key, value } = &entry.kind else {
             return Err(DefinitionFailure::Unsupported {
@@ -215,10 +215,10 @@ fn check_group(
     Ok(maximum)
 }
 
-fn check_type(ty: &Type, table: &RuleTable, rules: &mut HashMap<String, Option<usize>>) -> Result<usize, DefinitionFailure> {
+fn check_type(ty: &Type, table: &RuleTable, rules: &mut BTreeMap<String, Option<usize>>) -> Result<usize, DefinitionFailure> {
     let mut maximum = 0;
     if ty.choices.len() > 1 {
-        let mut tags = HashSet::new();
+        let mut tags = BTreeSet::new();
         for choice in &ty.choices {
             let Type2Kind::Array(group) = &choice.target.kind else {
                 return Err(DefinitionFailure::Unsupported {
@@ -257,7 +257,7 @@ fn enum_tuple_tag(group: &Group) -> Option<u64> {
     (only.operation.is_none()).then(|| unsigned_literal(&only.target)).flatten()
 }
 
-fn check_choice(ty: &Type1, table: &RuleTable, rules: &mut HashMap<String, Option<usize>>) -> Result<usize, DefinitionFailure> {
+fn check_choice(ty: &Type1, table: &RuleTable, rules: &mut BTreeMap<String, Option<usize>>) -> Result<usize, DefinitionFailure> {
     if let Some(operation) = &ty.operation {
         let admissible = match &operation.operator {
             Operator::RangeInclusive | Operator::RangeExclusive => {

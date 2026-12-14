@@ -5,6 +5,8 @@ use pn_interchange::{
     Array, Content, ContentKey, Document, Envelope, EnvelopeError, Map, NamespaceLabel, Negative, Text, Value, Version,
 };
 
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn label(s: &str) -> NamespaceLabel {
     NamespaceLabel::parse(s).expect("a label")
 }
@@ -13,6 +15,8 @@ fn text(s: &str) -> Value {
     Value::Text(Text::from(s.to_owned()))
 }
 
+// Justified: Test infrastructure checks setup values.
+#[expect(clippy::expect_used, reason = "test infrastructure checks setup values")]
 fn content_of(entries: impl IntoIterator<Item = (u64, Value)>) -> Content {
     let mut content = Content::new();
     for (key, value) in entries {

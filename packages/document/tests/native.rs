@@ -1,3 +1,5 @@
+//! document native test controls.
+
 #![cfg(feature = "hash-protocol")]
 
 use pn_document::{InstanceLimits, NameRecipe, NameRole, NativeBytes, NativeNameRole, ResourceFailure};
@@ -249,6 +251,8 @@ fn matching_transport_pair_can_fail_toy_domain() {
 }
 
 /// ´test:integration:accessors-do-not-repeat-hashing´
+// Justified: the integration fixture coordinates reads from controlled test threads.
+#[expect(clippy::disallowed_methods, reason = "controlled concurrency fixture")]
 #[test]
 fn accessors_do_not_repeat_hashing() {
     let carrier = NativeBytes::<CountRole>::retain(&[3], &limits(1)).expect("admitted bytes");

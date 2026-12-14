@@ -7,8 +7,6 @@
 //! `packages/cddl-serde/tests/corpus/rfc8610-abnf.txt` so it can be audited
 //! against its specification without leaving the tree.
 
-#![warn(missing_docs, missing_debug_implementations)]
-
 #[doc(hidden)]
 pub mod ast;
 mod comments;
