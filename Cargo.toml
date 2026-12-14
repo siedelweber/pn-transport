@@ -7,7 +7,7 @@ exclude = ["packages/interchange/fuzz"]
 authors = ["Peer Network contributors"]
 edition = "2024"
 publish = false
-version = "0.1.0"
+version = "0.0.0"
 # Code is AGPL-3.0-only; documents carry CC0-1.0 (see LICENSE-DOCS).
 license = "AGPL-3.0-only"
 

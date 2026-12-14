@@ -253,7 +253,7 @@ checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
 
 [[package]]
 name = "pn-cbor-serde"
-version = "0.1.0"
+version = "0.0.0"
 dependencies = [
  "serde_core",
  "thiserror",
@@ -262,14 +262,14 @@ dependencies = [
 
 [[package]]
 name = "pn-cddl-serde"
-version = "0.1.0"
+version = "0.0.0"
 dependencies = [
  "thiserror",
 ]
 
 [[package]]
 name = "pn-document"
-version = "0.1.0"
+version = "0.0.0"
 dependencies = [
  "pn-cbor-serde",
  "pn-cddl-serde",
@@ -280,7 +280,7 @@ dependencies = [
 
 [[package]]
 name = "pn-envelope"
-version = "0.1.0"
+version = "0.0.0"
 dependencies = [
  "pn-cbor-serde",
  "pn-cddl-serde",
@@ -291,7 +291,7 @@ dependencies = [
 
 [[package]]
 name = "pn-interchange"
-version = "0.1.0"
+version = "0.0.0"
 dependencies = [
  "pn-cbor-serde",
  "pn-document",

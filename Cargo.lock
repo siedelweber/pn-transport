@@ -1259,7 +1259,7 @@ checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
 
 [[package]]
 name = "pn-cbor-serde"
-version = "0.1.0"
+version = "0.0.0"
 dependencies = [
  "cli-common",
  "pn-document-derive",
@@ -1274,14 +1274,14 @@ dependencies = [
 
 [[package]]
 name = "pn-cddl-serde"
-version = "0.1.0"
+version = "0.0.0"
 dependencies = [
  "thiserror",
 ]
 
 [[package]]
 name = "pn-document"
-version = "0.1.0"
+version = "0.0.0"
 dependencies = [
  "pn-cbor-serde",
  "pn-cddl-serde",
@@ -1297,7 +1297,7 @@ dependencies = [
 
 [[package]]
 name = "pn-document-derive"
-version = "0.1.0"
+version = "0.0.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1306,7 +1306,7 @@ dependencies = [
 
 [[package]]
 name = "pn-envelope"
-version = "0.1.0"
+version = "0.0.0"
 dependencies = [
  "pn-cbor-serde",
  "pn-cddl-serde",
@@ -1329,7 +1329,7 @@ dependencies = [
 
 [[package]]
 name = "pn-graphql-cbor"
-version = "0.1.0"
+version = "0.0.0"
 dependencies = [
  "async-graphql",
  "async-graphql-derive",
@@ -1339,14 +1339,14 @@ dependencies = [
 
 [[package]]
 name = "pn-hash"
-version = "0.1.0"
+version = "0.0.0"
 dependencies = [
  "blake3",
 ]
 
 [[package]]
 name = "pn-interchange"
-version = "0.1.0"
+version = "0.0.0"
 dependencies = [
  "criterion",
  "pn-cbor-serde",
@@ -1361,7 +1361,7 @@ dependencies = [
 
 [[package]]
 name = "pn-transport-test-fixtures"
-version = "0.1.0"
+version = "0.0.0"
 
 [[package]]
 name = "pn-testkit"
