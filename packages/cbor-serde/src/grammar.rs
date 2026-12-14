@@ -6,7 +6,7 @@ use crate::scalar::{FloatWidth, bits_to_f64};
 /// The initial byte of a head: the major type, and the additional
 /// information the argument's magnitude selects.
 // Justified: the narrowing branch requires the argument to be below twenty-four.
-#[allow(clippy::cast_possible_truncation)]
+#[expect(clippy::cast_possible_truncation, reason = "the initial-byte argument is below 24")]
 #[must_use]
 pub(crate) const fn initial_byte(major: u8, argument: u64) -> u8 {
     let additional = if argument < 24 {
@@ -36,7 +36,7 @@ pub(crate) const fn head_len(argument: u64) -> usize {
 }
 
 // Justified: initial_byte selects each argument width only after checking its numeric bound.
-#[allow(clippy::cast_possible_truncation)]
+#[expect(clippy::cast_possible_truncation, reason = "each head width is checked before narrowing")]
 #[doc(hidden)]
 pub fn write_head_with<E>(major: u8, argument: u64, write: impl FnOnce(&[u8]) -> Result<(), E>) -> Result<(), E> {
     let initial = initial_byte(major, argument);
@@ -67,7 +67,7 @@ pub(crate) enum MajorSeven<F> {
 /// A two-byte simple value whose second byte is below 0x20 is not well-formed
 /// (RFC 8949 §3.3), the one-byte form being the only spelling of those values.
 // Justified: the simple-value branch admits only an eight-bit argument from the validated CBOR head.
-#[allow(clippy::cast_possible_truncation)]
+#[expect(clippy::cast_possible_truncation, reason = "the simple value was validated as eight bits")]
 pub(crate) fn read_major_seven<F>(
     additional: u8,
     argument: u64,
@@ -282,7 +282,7 @@ fn read_argument<const N: usize>(input: &[u8], position: &mut usize) -> Result<u
 }
 
 // Justified: the length is first bounded by the remaining slice length, which fits usize.
-#[allow(clippy::cast_possible_truncation)]
+#[expect(clippy::cast_possible_truncation, reason = "remaining input bounds the payload length")]
 pub(crate) fn read_payload<'a>(input: &'a [u8], position: &mut usize, len: u64) -> Result<&'a [u8], DecodeError> {
     if len > remaining_bytes(input, *position) {
         return Err(DecodeError::Truncated { offset: input.len() });

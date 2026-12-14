@@ -808,7 +808,10 @@ impl<'de> de::Deserializer<'de> for &mut Decoder<'de, '_> {
         visitor.visit_u128(u128::from(self.unsigned()?))
     }
     // Justified: the typed f32 visitor deliberately narrows a finite decoded float.
-    #[allow(clippy::cast_possible_truncation)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "the typed f32 visitor deliberately narrows the value"
+    )]
     fn deserialize_f32<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Error> {
         self.check_kind(EventKind::Scalar)?;
         let number = self.float()?;

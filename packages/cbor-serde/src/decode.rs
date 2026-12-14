@@ -807,7 +807,10 @@ fn append_payload(
 /// and a map entry at least two, one for each half, so a count exceeding that
 /// bound cannot be met however the rest is spelled.
 // Justified: the initial capacity bound is four and fits every supported pointer width.
-#[allow(clippy::cast_possible_truncation)]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "initial capacity four fits supported pointer widths"
+)]
 fn read_item(input: &[u8], position: &mut usize, policy: &mut ReadPolicy<'_>, nesting: usize) -> Result<Item, DecodeError> {
     // Reviewed property: validation bypasses payload copies and owned containers.
     // A payload copy reintroduced here would pass every reservation-site control;

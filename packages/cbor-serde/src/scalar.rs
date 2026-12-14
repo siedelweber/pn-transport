@@ -62,7 +62,10 @@ impl ReducedFloat {
 
 /// Return the shortest width and bits, or refuse a noncanonical NaN.
 // Justified: narrowing is a probe whose round-trip bits are checked before accepting the shorter representation.
-#[allow(clippy::cast_possible_truncation)]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the round-trip checked narrowing probe requires truncation"
+)]
 pub(crate) fn reduce_f64(v: f64) -> Option<ReducedFloat> {
     let bits = v.to_bits();
     if v.is_nan() {
@@ -88,7 +91,12 @@ pub(crate) fn reduce_f64(v: f64) -> Option<ReducedFloat> {
 /// subnormal is `m * 2^-24` for an integer `1 <= m <= 1023`, which the
 /// significand reaches only by shifting down exactly.
 // Justified: masks and exponent bounds constrain every narrowed field to the binary16 representation.
-#[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap, clippy::cast_sign_loss)]
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::cast_sign_loss,
+    reason = "masked and exponent-bounded binary16 fields require these casts"
+)]
 fn half_from_single(bits: u32) -> Option<u16> {
     let sign = ((bits >> 16) & 0x8000) as u16;
     let exponent = ((bits >> 23) & 0xff) as i32;
@@ -129,7 +137,10 @@ fn half_from_single(bits: u32) -> Option<u16> {
 /// Payload preservation is what lets the decoder tell the canonical NaN
 /// from every other one by round-tripping through [`crate::value::Float::from_f64`].
 // Justified: the width identifies which low bits form the encoded float and higher bits carry no payload.
-#[allow(clippy::cast_possible_truncation)]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "width-selected payload bits fit the narrowed field"
+)]
 #[must_use]
 pub(crate) fn bits_to_f64(width: FloatWidth, bits: u64) -> f64 {
     match width {
@@ -140,7 +151,7 @@ pub(crate) fn bits_to_f64(width: FloatWidth, bits: u64) -> f64 {
 }
 
 // Justified: rebiasing a finite binary16 subnormal produces a positive binary64 exponent.
-#[allow(clippy::cast_sign_loss)]
+#[expect(clippy::cast_sign_loss, reason = "finite subnormal rebiasing proves a positive exponent")]
 fn half_to_f64(bits: u16) -> f64 {
     let sign = (u64::from(bits) & 0x8000) << 48;
     let exponent = u64::from((bits >> 10) & 0x1f);
