@@ -66,16 +66,19 @@ use pn_cddl_serde::lex::ByteQual;
 use pn_cddl_serde::printer;
 use pn_cddl_serde::resolve::RuleTable;
 
+pub mod alternatives;
 pub mod borrowed;
 pub mod control;
 pub mod error;
 mod prepared;
 pub mod regexp;
+mod root;
 
 pub use error::RegexpError;
 #[doc(hidden)]
 pub use prepared::EVALUABLE;
 pub use prepared::{PrepareError, PreparedTheory, prepare_syntax};
+pub use root::AdmittedRegistry;
 
 /// Which kind of failure a mismatch reports.
 ///
