@@ -144,7 +144,10 @@ pub(super) fn expand(args: TokenStream, item: TokenStream) -> TokenStream {
 }
 
 // Justified: one expansion checks the whole-body declaration and its envelope settings together.
-#[allow(clippy::too_many_lines)]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one expansion validates declaration and envelope settings together"
+)]
 fn expand_checked(args: TokenStream, item: TokenStream) -> syn::Result<TokenStream> {
     let settings = settings(args)?;
     let mut input: ItemStruct = syn::parse2(item)?;

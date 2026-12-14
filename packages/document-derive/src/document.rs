@@ -291,7 +291,10 @@ fn sequence_field_width(ty: &Type) -> Result<usize, &'static str> {
 }
 
 // Justified: each declared sequence setting has an exact refusal at this single parser owner.
-#[allow(clippy::too_many_lines)]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one parser owns every declared sequence setting and refusal"
+)]
 fn sequence_kind(list: &syn::MetaList) -> syn::Result<Kind> {
     let entries = list.parse_args_with(Punctuated::<Meta, Token![,]>::parse_terminated)?;
     let (mut cell, mut order, mut distinct, mut nonempty, mut rule) = (None, None, None, None, None);
@@ -527,7 +530,10 @@ fn field_kind(
 }
 
 // Justified: one field's syntax and bounds are validated together before generating its wire.
-#[allow(clippy::too_many_lines)]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one field validates syntax and bounds before wire generation"
+)]
 pub(super) fn parse_member(mut field: Field, body_mode: bool) -> syn::Result<Member> {
     if !matches!(field.vis, syn::Visibility::Inherited) {
         return Err(syn::Error::new_spanned(&field.vis, "document fields must be private"));
@@ -870,7 +876,10 @@ pub(crate) fn expand(args: TokenStream, item: TokenStream) -> TokenStream {
 }
 
 // Justified: token preparation keeps one checked field and rule table for the separate descriptor, constructor, reader, and publication emitters.
-#[allow(clippy::too_many_lines)]
+#[expect(
+    clippy::too_many_lines,
+    reason = "token preparation shares one checked field and rule table"
+)]
 fn expand_checked(args: TokenStream, item: TokenStream) -> syn::Result<TokenStream> {
     let settings = settings(args)?;
     let mut input: ItemStruct = syn::parse2(item)?;
@@ -1567,7 +1576,7 @@ fn emit_structural_publication(context: &EmitContext) -> TokenStream {
 }
 
 // Justified: the complete key walk and field borrow are reviewed together as one reading boundary.
-#[allow(clippy::too_many_lines)]
+#[expect(clippy::too_many_lines, reason = "one key walk and field borrow form a reading boundary")]
 fn read_tokens(members: &[Member]) -> (TokenStream, TokenStream) {
     let root = generated_local("__root");
     let work = generated_local("__work");
@@ -1779,7 +1788,10 @@ fn envelope_wire_value(kind: &Kind, ident: &Ident) -> TokenStream {
 }
 
 // Justified: the descriptor emits one contiguous wire layout and its compile-time checks.
-#[allow(clippy::too_many_lines)]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one descriptor layout and its compile-time checks are emitted"
+)]
 fn emit_envelope_descriptor(context: &EnvelopeContext) -> TokenStream {
     let name = &context.input.ident;
     let attrs = &context.input.attrs;
@@ -2105,7 +2117,7 @@ fn emit_envelope_descriptor(context: &EnvelopeContext) -> TokenStream {
 }
 
 // Justified: construction emits one ordered admission path before the document escapes.
-#[allow(clippy::too_many_lines)]
+#[expect(clippy::too_many_lines, reason = "construction emits one ordered admission path")]
 fn emit_envelope_constructor(context: &EnvelopeContext) -> TokenStream {
     if matches!(context.members[0].kind, Kind::Sequence { .. }) {
         return emit_sequence_constructor(context);
@@ -2181,8 +2193,6 @@ fn emit_envelope_constructor(context: &EnvelopeContext) -> TokenStream {
             ///
             /// # Errors
             /// Returns the first case, field or resource refusal.
-            // Justified: each argument is one declared body field or the required construction context.
-            #[allow(clippy::too_many_arguments)]
             #[::pn_envelope::__private::tracing::instrument(name = "rule:observe:spans", fields(execution_owner = #owner, claim_owner = "PEERNETWORK", claim_label = "rule:observe:spans", source_item = ::core::concat!(::core::stringify!(#name), "::try_new")), ret)]
             pub fn try_new(case: #case_type, #(#arguments: #field_types,)* limits: ::pn_envelope::__private::InstanceLimits)
                 -> ::core::result::Result<Self, ::pn_envelope::DeclaredConstructError>
@@ -2645,7 +2655,10 @@ fn emit_envelope_publication(context: &EnvelopeContext) -> TokenStream {
 }
 
 // Justified: reading emits the complete ordered stages over one validated borrowed root.
-#[allow(clippy::too_many_lines)]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one validated borrowed root controls ordered reading stages"
+)]
 fn emit_envelope_reading(context: &EnvelopeContext) -> TokenStream {
     if matches!(context.members[0].kind, Kind::Sequence { .. }) {
         return emit_sequence_reading(context);
@@ -2813,7 +2826,7 @@ fn emit_envelope_reading(context: &EnvelopeContext) -> TokenStream {
 }
 
 // Justified: the generated reader keeps the ordered stage and resource ledger in one hygienic expansion.
-#[allow(clippy::too_many_lines)]
+#[expect(clippy::too_many_lines, reason = "one sequence expansion carries stage and resource ledger")]
 fn emit_sequence_reading(context: &EnvelopeContext) -> TokenStream {
     let name = &context.input.ident;
     let field = &context.members[0].ident;
@@ -2933,7 +2946,7 @@ fn emit_sequence_reading(context: &EnvelopeContext) -> TokenStream {
 }
 
 // Justified: the map reader emits one ordered stage path whose local bindings must remain hygienic together.
-#[allow(clippy::too_many_lines)]
+#[expect(clippy::too_many_lines, reason = "one map expansion carries the ordered stage path")]
 fn emit_map_reading(context: &EnvelopeContext) -> TokenStream {
     let name = &context.input.ident;
     let field = &context.members[0].ident;
