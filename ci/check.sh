@@ -286,6 +286,8 @@ if [[ $failed == 0 ]]; then step build cargo +nightly build --workspace --all-ta
 if [[ $failed == 0 ]]; then step release-check cargo +nightly check --workspace --release --offline --locked; fi
 if [[ $failed == 0 ]]; then step no-default-check cargo +nightly check --workspace --no-default-features --offline --locked --profile gate; fi
 if [[ $failed == 0 ]]; then step clippy cargo +nightly clippy --workspace --all-targets --offline --locked --profile gate -- -D warnings; fi
+if [[ $failed == 0 ]]; then step clippy-all-features-gate cargo +nightly clippy --workspace --all-targets --all-features --offline --locked --profile gate -- -D warnings; fi
+if [[ $failed == 0 ]]; then step clippy-all-features-release cargo +nightly clippy --workspace --all-targets --all-features --offline --locked --release -- -D warnings; fi
 if [[ $failed == 0 ]]; then step tests cargo +nightly test --workspace --lib --bins --tests --offline --locked --profile gate; fi
 if [[ $failed == 0 ]]; then step doctests cargo +nightly test --workspace --doc --offline --locked --profile gate; fi
 if [[ $failed == 0 ]]; then step bench-examples cargo +nightly check --workspace --benches --examples --offline --locked --profile gate; fi
