@@ -20,7 +20,7 @@ pub struct Ceilings {
 pub fn begin(allowance: Option<Allowance>) -> Context;
 ```
 
-**Signature (Public evaluator seam)** · `sig:adapters:predicate-guide-call` The following boundary is public at `pn_document::adapters::matching` so an independent supplier can implement it and the immutable registry can retain it (`dec:adapters:evaluator-surface`), (`dec:adapters:registry-boundary`). `AdmissionId::edition` identifies the selected cost admission; `Admission::semantic_edition` identifies the predicate, grammar or membership meaning requested by a descriptor (`dec:adapters:edition-domains`). `CheckedInput` borrows the selected-root guide's `pn_document::evaluation::CheckedView<'bytes, 'contract>` with an independent call borrow, and carries the CDDL guide's `pn_cddl_serde::Span` (`sig:cbor:selected-root-guide-check`), (`sig:cddl:guide-model`). `DescriptorConfig<'contract>` and `OperandSort` are the frozen carriers at `crate::evaluation::constraints`: the former holds a span and a `ConfigurationValue` of exact unsigned, negative-argument, text, bytes, Boolean, null or nested-array content, and the latter holds a nonempty `NativeKind` set in native-kind order (`def:constraints:guide-extension-carriers`). Each `ConstraintContinuation` owns one invocation's state and borrows only its evaluator, checked operands and operation lane; each of its methods receives the lane its start received, and `More(())` retains that state in the call object. Every account parameter has the form `&Lane<'account>`, so a returned `Stop<'account>`, permit, lease or atomic call borrows the account for `'account` rather than for the shorter borrow of the lane handle, and a caller holding `&Lane<'account>` passes that lifetime through (`dec:execution:account-retained-binding`), (`listing:execution:account-capability-types`). The driver admits `quote_next` before incremental `advance`; the three atomic quote methods serve the predicate, prefix and complete-slice-membership operations, and each returns work-only call cost with an ordered complete logical resource roster, including closing quotes and retained-result flags. The call cost has zero request dimensions; the account commits every roster request before backing and enters only after required backing succeeds. For an atomic entry the driver admits that quote with `admit_atomic` and prepares the roster, asks `acquire` for each roster position in order and signals each returned acquisition or failure to the workspace, enters, passes the entered call to `call` once and records its actual return with `returned`; `quote_next` and `advance` serve only an incremental entry, and `acquire` and `call` only an atomic one (`def:adapters:atomic-workspace`), (`def:adapters:execution-forms`), (`dec:execution:account-atomic-workspace`). The three `prepare_*` methods check one literal configuration root, with a predicate's ordered operand sorts or a prefix decoder's one byte-string operand sort, without executing an instance predicate or decoding an instance prefix; an array root is one value, and repeated positions remain repeated (`dec:constraints:descriptor-extension-operands`), (`dec:constraints:descriptor-extension-preparation`). The accepted-set carrier waits at (`open:documents:foundation-accepted-set-carrier`); membership signatures are partial freezes of name, parameter roles and order, and result class.
+**Signature (Public evaluator seam)** · `sig:adapters:predicate-guide-call` The following boundary is public at `pn_document::adapters::matching` so an independent supplier can implement it and the immutable registry can retain it (`dec:adapters:evaluator-surface`), (`dec:adapters:registry-boundary`). `AdmissionId::edition` identifies the selected cost admission; `Admission::semantic_edition` identifies the predicate, grammar or membership meaning requested by a descriptor (`dec:adapters:edition-domains`). `CheckedInput` borrows the selected-root guide's `pn_document::evaluation::CheckedView<'bytes, 'contract>` with an independent call borrow, and carries the CDDL guide's `pn_cddl_serde::Span` (`sig:cbor:selected-root-guide-check`), (`sig:cddl:guide-model`). `DescriptorConfig<'contract>` and `OperandSort` are the frozen carriers at `crate::evaluation::constraints`: the former holds a span and a `ConfigurationValue` of exact unsigned, negative-argument, text, bytes, Boolean, null or nested-array content, and the latter holds a nonempty `NativeKind` set in native-kind order (`def:constraints:guide-extension-carriers`). Each `ConstraintContinuation` owns one invocation's state and borrows only its evaluator, checked operands and operation lane; each of its methods receives the lane its start received, and `More(())` retains that state in the call object. Every account parameter has the form `&Lane<'account>`, so a returned `Stop<'account>`, permit, lease or atomic call borrows the account for `'account` rather than for the shorter borrow of the lane handle, and a caller holding `&Lane<'account>` passes that lifetime through (`dec:execution:account-retained-binding`), (`listing:execution:account-capability-types`). Every public type of the listing derives `Debug`, because `pn-document` warns on `missing_debug_implementations` (`packages/document/src/lib.rs:5`) and its gate denies Clippy warnings (`ci/check.sh`); the account types implement `Debug` (`dec:execution:account-public-traits`), as do the selected-root and descriptor types the listing holds (`sig:cbor:selected-root-guide-root`), (`sig:constraints:guide-prepared-interface`) and the present `pn_cddl_serde::Span`. The driver admits `quote_next` before incremental `advance`; the three atomic quote methods serve the predicate, prefix and complete-slice-membership operations, and each returns work-only call cost with an ordered complete logical resource roster, including closing quotes and retained-result flags. The call cost has zero request dimensions; the account commits every roster request before backing and enters only after required backing succeeds. For an atomic entry the driver admits that quote with `admit_atomic` and prepares the roster, asks `acquire` for each roster position in order and signals each returned acquisition or failure to the workspace, enters, passes the entered call to `call` once and records its actual return with `returned`; `quote_next` and `advance` serve only an incremental entry, and `acquire` and `call` only an atomic one (`def:adapters:atomic-workspace`), (`def:adapters:execution-forms`), (`dec:execution:account-atomic-workspace`). The three `prepare_*` methods check one literal configuration root, with a predicate's ordered operand sorts or a prefix decoder's one byte-string operand sort, without executing an instance predicate or decoding an instance prefix; an array root is one value, and repeated positions remain repeated (`dec:constraints:descriptor-extension-operands`), (`dec:constraints:descriptor-extension-preparation`). The accepted-set carrier waits at (`open:documents:foundation-accepted-set-carrier`); membership signatures are partial freezes of name, parameter roles and order, and result class.
 
 ```rust
 // pn_document::adapters::matching; public through pn_document::adapters
@@ -28,14 +28,19 @@ use pn_cbor_serde::account::{ActionEnd, AtomicCall, AtomicResource, ClosingLease
 use pn_cddl_serde::Span;
 use crate::evaluation::CheckedView;
 use crate::evaluation::constraints::{DescriptorConfig, OperandSort};
+#[derive(Debug)]
 pub struct AdmissionId<'a> {
     pub identifier: &'a str,
     pub edition: u64,
 }
+#[derive(Debug)]
 pub enum ExecutionForm { Incremental, Atomic }
 // Frozen carrier for the exact local role/action admission key.
+#[derive(Debug)]
 pub struct OperationId<'a> { pub key: &'a str }
+#[derive(Debug)]
 pub enum AdmissionTag { Missing, Compatible, Incompatible }
+#[derive(Debug)]
 pub struct AdmissionTags {
     pub semantic_domain: AdmissionTag,
     pub selected_cost_identity: AdmissionTag,
@@ -46,6 +51,7 @@ pub struct AdmissionTags {
     pub close_contract: AdmissionTag,
     pub evidence_class: AdmissionTag,
 }
+#[derive(Debug)]
 pub struct Admission<'a> {
     pub tags: AdmissionTags,
     pub identity: AdmissionId<'a>,
@@ -58,13 +64,18 @@ pub struct Admission<'a> {
     pub operand_schema: &'a [OperandSort],
     pub domain: &'a str,
 }
+#[derive(Debug)]
 pub struct CheckedInput<'borrow, 'bytes, 'contract> {
     pub value: &'borrow CheckedView<'bytes, 'contract>,
     pub origin: Span,
 }
+#[derive(Debug)]
 pub struct PrefixResult { pub magnitude: Count, pub consumed: Count }
+#[derive(Debug)]
 pub enum Progress<T, S> { More(S), Ready(T) }
+#[derive(Debug)]
 pub struct AtomicQuote { pub call: PrimitiveCost, pub workspace: Vec<AtomicResource> }
+#[derive(Debug)]
 pub enum CallFailure<'account> {
     Operation(Stop<'account>),
     InvalidContract,
