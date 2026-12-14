@@ -296,7 +296,10 @@ pub(crate) fn number_literal(number: &NumberToken) -> Option<Num> {
 /// a float is compared through `f64`, where it may not be exact. Every
 /// other comparison is exact, and no comparison of a NaN has an order.
 // Justified: mixed integer and float comparisons preserve the evaluator’s existing floating-point coercion semantics.
-#[allow(clippy::cast_precision_loss)]
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "mixed numeric coercion is specified by the evaluator"
+)]
 fn compare(left: Num, right: Num) -> Option<Ordering> {
     match (left, right) {
         (Num::Int(left), Num::Int(right)) => Some(left.cmp(&right)),

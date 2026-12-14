@@ -46,7 +46,7 @@ impl InstanceLimits {
     /// Supply every independent ceiling for one structural operation.
     #[must_use]
     // Justified: callers must name every independent resource ceiling without an implicit default.
-    #[allow(clippy::too_many_arguments)]
+    #[expect(clippy::too_many_arguments, reason = "independent resource ceilings remain explicit inputs")]
     pub const fn new(
         input_bytes: usize,
         canonical_allocation_bytes: usize,

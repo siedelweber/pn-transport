@@ -1271,7 +1271,7 @@ impl<'a> Evaluator<'a> {
     /// floating-point values", so a mixed range like `0..10.0` is NOT DEFINED,
     /// and an undefined range admits nothing.
     // Justified: inclusive CDDL range endpoints require exact equality, not an approximate tolerance.
-    #[allow(clippy::float_cmp)]
+    #[expect(clippy::float_cmp, reason = "inclusive CDDL endpoints require exact equality")]
     fn match_range(&mut self, value: &Value, low: &'a Type2, high: &'a Type2, inclusive: bool) -> bool {
         let (Some(low), Some(high)) = (self.bound(low), self.bound(high)) else {
             return false;
@@ -1429,7 +1429,10 @@ fn representation(value: &Value, major: u8, ai: Option<&Uint>) -> bool {
 
 /// The bytes a byte-string literal denotes.
 // Justified: both hexadecimal digits are checked below sixteen before combining into one byte.
-#[allow(clippy::cast_possible_truncation)]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "both hexadecimal digits were checked below sixteen"
+)]
 fn byte_literal(qual: ByteQual, raw: &str, literal: &Literal) -> Option<Vec<u8>> {
     let denoted = unescape_text(raw, literal.span).ok()?;
     match qual {
@@ -1454,7 +1457,10 @@ fn byte_literal(qual: ByteQual, raw: &str, literal: &Literal) -> Option<Vec<u8>>
 
 /// Base 64, both alphabets, padding optional — RFC 8610's `b64'...'`.
 // Justified: the decoder deliberately extracts the low byte of its shifted bit accumulator.
-#[allow(clippy::cast_possible_truncation)]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the shifted accumulator selects only its low byte"
+)]
 fn base64(text: &str) -> Option<Vec<u8>> {
     let mut out = Vec::new();
     let mut accumulator = 0u32;

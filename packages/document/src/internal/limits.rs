@@ -27,8 +27,6 @@ pub struct ReadLimits {
 }
 
 /// A bounded schema setup has its own source, output and evaluation limits.
-// Justified: the structural reader tests hold these limits until the first document family's schema setup consumes them.
-#[allow(dead_code)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SchemaLimits {
     pub source_bytes: usize,
@@ -39,7 +37,7 @@ pub struct SchemaLimits {
 
 /// Construction ceilings are independent of the read operation's limits.
 // Justified: construction waits for the first document family while the structural reader tests use read limits.
-#[allow(dead_code)]
+#[expect(dead_code, reason = "distinct construction ceilings await a document caller")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct ConstructLimits {
     pub output_bytes: usize,

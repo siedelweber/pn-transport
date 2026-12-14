@@ -249,7 +249,10 @@ pub trait SealTransaction {
 /// One immutable object retained by independently readable positions.
 /// Zero extent is represented by `len() == 0`; the adapter has no second extent operation.
 // Justified: The storage interface fixes one extent method, and an empty check derives from that method.
-#[allow(clippy::len_without_is_empty)]
+#[expect(
+    clippy::len_without_is_empty,
+    reason = "fixed storage has one extent operation and zero means empty"
+)]
 pub trait SealedStorage: Send + Sync + 'static {
     /// The store's concrete refusal.
     type Error: fmt::Debug;

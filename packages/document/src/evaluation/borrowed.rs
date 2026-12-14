@@ -139,8 +139,6 @@ impl EvalWorkspace {
     }
 
     /// The first mismatch path, retained until the next evaluation.
-    // Justified: only the private membership tests inspect the path until a document family's reader retains its workspace.
-    #[allow(dead_code)]
     #[must_use]
     pub fn cause_path(&self) -> &[u64] {
         &self.first_path
