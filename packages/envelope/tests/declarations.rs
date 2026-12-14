@@ -1110,6 +1110,8 @@ mod sequence_seal_controls {
             if self.fault == Fault::Changed {
                 bytes[0] ^= 1;
             }
+            // Justified: this fixture is the only writer and does not unwind while holding the lock.
+            #[expect(clippy::expect_used, reason = "the fixture mutex cannot be poisoned by its writer")]
             self.calls.frozen_bytes.lock().expect("frozen fixture").clone_from(&bytes);
             Ok(Snapshot {
                 bytes,
@@ -1132,7 +1134,10 @@ mod sequence_seal_controls {
 
         fn len(&self) -> u64 {
             let length = self.bytes.len();
-            u64::try_from(if self.fault == Fault::Truncated { length - 1 } else { length }).expect("fixture extent")
+            // Justified: a vector length on the supported pointer widths fits in u64.
+            #[expect(clippy::expect_used, reason = "the fixture vector extent fits in u64")]
+            let extent = u64::try_from(if self.fault == Fault::Truncated { length - 1 } else { length }).expect("fixture extent");
+            extent
         }
 
         fn read_at(&self, offset: u64, out: &mut [u8]) -> Result<usize, Self::Error> {
@@ -1146,6 +1151,8 @@ mod sequence_seal_controls {
             if self.fault == Fault::OverReported {
                 return Ok(out.len() + 1);
             }
+            // Justified: the reader supplies offsets within the fixture vector's extent.
+            #[expect(clippy::expect_used, reason = "the reader offset is bounded by the fixture vector")]
             let start = usize::try_from(offset).expect("fixture offset");
             let count = out.len().min(self.bytes.len() - start);
             out[..count].copy_from_slice(&self.bytes[start..start + count]);
@@ -1588,8 +1595,12 @@ mod sequence_seal_controls {
             attrs.record(&mut fields);
             let id = self.1.fetch_add(1, Ordering::SeqCst) + 1;
             if let Some(item) = fields.0.iter().find_map(|field| field.strip_prefix("source_item=")) {
+                // Justified: capture locks guard only lookups and pushes that cannot panic, so none is poisoned.
+                #[expect(clippy::expect_used, reason = "capture mutex is never held across a panic")]
                 self.2.lock().expect("span items").insert(id, item.to_owned());
             }
+            // Justified: capture locks guard only lookups and pushes that cannot panic, so none is poisoned.
+            #[expect(clippy::expect_used, reason = "capture mutex is never held across a panic")]
             self.0
                 .lock()
                 .expect("span capture")
@@ -1600,6 +1611,8 @@ mod sequence_seal_controls {
         fn record(&self, id: &tracing::span::Id, values: &tracing::span::Record<'_>) {
             let mut fields = SpanFields(Vec::new());
             values.record(&mut fields);
+            // Justified: capture locks guard only lookups and pushes that cannot panic, so none is poisoned.
+            #[expect(clippy::expect_used, reason = "capture mutex is never held across a panic")]
             let item = self
                 .2
                 .lock()
@@ -1607,25 +1620,36 @@ mod sequence_seal_controls {
                 .get(&id.into_u64())
                 .cloned()
                 .unwrap_or_default();
+            // Justified: capture locks guard only lookups and pushes that cannot panic, so none is poisoned.
+            #[expect(clippy::expect_used, reason = "capture mutex is never held across a panic")]
             self.0
                 .lock()
                 .expect("record capture")
                 .push(format!("record {item} {}", fields.0.join(" ")));
         }
         fn record_follows_from(&self, _: &tracing::span::Id, _: &tracing::span::Id) {}
+        // Justified: both capture locks guard only a lookup and a push that cannot panic, so neither is poisoned.
+        #[expect(clippy::expect_used, reason = "capture mutexes are never held across a panic")]
         fn enter(&self, id: &tracing::span::Id) {
-            if let Some(item) = self.2.lock().expect("span items").get(&id.into_u64()).cloned() {
+            let item = self.2.lock().expect("span items").get(&id.into_u64()).cloned();
+            if let Some(item) = item {
                 self.3.lock().expect("active spans").push(item);
             }
         }
         fn exit(&self, _: &tracing::span::Id) {
+            // Justified: capture locks guard only lookups and pushes that cannot panic, so none is poisoned.
+            #[expect(clippy::expect_used, reason = "capture mutex is never held across a panic")]
             self.3.lock().expect("active spans").pop();
         }
 
         fn event(&self, event: &tracing::Event<'_>) {
             let mut fields = SpanFields(Vec::new());
             event.record(&mut fields);
+            // Justified: capture locks guard only lookups and pushes that cannot panic, so none is poisoned.
+            #[expect(clippy::expect_used, reason = "capture mutex is never held across a panic")]
             let item = self.3.lock().expect("active spans").last().cloned().unwrap_or_default();
+            // Justified: capture locks guard only lookups and pushes that cannot panic, so none is poisoned.
+            #[expect(clippy::expect_used, reason = "capture mutex is never held across a panic")]
             self.0
                 .lock()
                 .expect("event capture")
@@ -1637,7 +1661,10 @@ mod sequence_seal_controls {
     #[cfg(debug_assertions)]
     #[test]
     fn flat_sequence_stored_observation() {
-        if std::env::var_os("PN_SEQUENCE_SEAL_OBSERVATION_CHILD").is_none() {
+        // Justified: the isolated self-spawn probe uses this marker only to select its child path.
+        #[expect(clippy::disallowed_methods, reason = "isolated observation child marker")]
+        let is_child = std::env::var_os("PN_SEQUENCE_SEAL_OBSERVATION_CHILD").is_some();
+        if !is_child {
             let output = std::process::Command::new(std::env::current_exe().expect("test executable"))
                 .args([
                     "--exact",
@@ -2230,6 +2257,8 @@ fn aliased_byte_map_assignment() -> Result<&'static Registry, pn_envelope::Assig
     CELL.get().ok_or(pn_envelope::AssignmentEvidenceError::Unavailable)
 }
 #[cfg(all(debug_assertions, feature = "naming"))]
+// Justified: the named schema cell is initialized immediately before it is read.
+#[expect(clippy::expect_used, reason = "the named schema cell is initialized before it is read")]
 fn named_byte_map_assignment() -> Result<&'static Registry, pn_envelope::AssignmentEvidenceError> {
     static CELL: OnceLock<Registry> = OnceLock::new();
     let _ = CELL.get_or_init(|| {
