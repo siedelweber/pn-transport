@@ -258,6 +258,7 @@ impl<'a> ClosingLease<'a> {
     pub fn enlarge(&mut self, cost: Counters) -> Result<(), Stop<'a>>;
     pub fn settle(&mut self, cost: PrimitiveCost) -> Result<(), Stop<'a>>;
     pub fn fail(&mut self, cause: OperationFailure) -> Stop<'a>;
+    // Only after physical release and the prescribed checkpoint; retained owners use try_close.
     pub fn close(self) -> Result<(), Stop<'a>>;
 }
 impl<'a> ReportReservation<'a> {
