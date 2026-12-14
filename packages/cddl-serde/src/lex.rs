@@ -585,7 +585,7 @@ impl<'a> Lexer<'a> {
     }
 
     // Justified: single-character tokens share the scanner dispatch result type with tokens that can fail.
-    #[allow(clippy::unnecessary_wraps)]
+    #[expect(clippy::unnecessary_wraps, reason = "scanner dispatch shares one fallible result type")]
     fn single(&mut self, kind: TokenKind) -> Result<TokenKind, SyntaxError> {
         self.bump();
         Ok(kind)

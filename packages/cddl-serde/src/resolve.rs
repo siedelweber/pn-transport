@@ -499,7 +499,10 @@ fn extend_type(base: Option<ResolvedRule>, rule: &Rule) -> Result<ResolvedRule, 
 }
 
 // Justified: group extensions share the fallible rule-extension interface with type extensions.
-#[allow(clippy::unnecessary_wraps)]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "group and type extension share a fallible rule-extension signature"
+)]
 fn extend_group(base: Option<ResolvedRule>, rule: &Rule) -> Result<ResolvedRule, ResolutionError> {
     let addition = match &rule.body {
         RuleBody::Group(entry) => entry.as_ref().clone(),
