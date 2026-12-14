@@ -173,7 +173,13 @@ pub fn defaults_v0() -> Ceilings;
 
 **Argument (Retaining authority without retaining a borrow)** · `arg:execution:account-owned-closing` Syntax results can outlive a productive call without depending on the address or borrow lifetime of that call's Context variable. An owned reference to the same ledger preserves the closing hold and first failure instead of detaching a budget that could later be spent twice. Keeping this an explicit consuming ownership route leaves the inline Context and its consuming finish contract intact for borrowed-only users; the owned route waits for its leases before extracting that same report. OwnerRequired reports an absent capability before an operation can acquire retained ownership; it does not report consumed allowance or failed backing. Leaving the account unchanged lets the caller select a compatible owner at setup rather than misdescribing a configuration refusal as an operational stop. Its allocation and closing are explicit logical work, and reference counting is private ownership bookkeeping, never a new account or a charge per physical reference (`dec:execution:account-owned-closing`), (`dec:execution:account-reservation-custody`), (`inv:execution:deployment-remains-supplied-by-the-consumer`).
 
-**Listing (Account capability declarations)** · `listing:execution:account-capability-types` Reservation completion and custody follow (`dec:execution:account-reservation-custody`) and (`dec:execution:account-release-signals`). Lane, atomic-workspace and owned-close operations follow (`dec:execution:account-lane-capabilities`), (`dec:execution:account-atomic-workspace`) and (`dec:execution:account-owned-closing`).
+**Decision (Capability identity preflight)** · `dec:execution:account-capability-identity` `Lane::identity` returns a `LaneIdentity<'account>` borrowing the enclosing account, not the short Lane-handle loan. A session retains that token across calls, and `LaneIdentity::matches` compares the accounting object and logical lane coordinate, not the Lane handle's address or equality of Rust lifetime parameters; reacquiring the same unforked root preserves that identity, while distinct children and a parent are different. `RetainedReservation::belongs_to` checks that same accounting object and the reservation's current settlement lane, following the explicit transfer at join under (`dec:execution:account-retained-binding`). It does not transfer or rebind authority. A session bound to a lane rejects a substituted lane before productive admission, and a reserved transfer rejects an input reservation not belonging to its selected lane before consuming the input. These are Unsupported capability mismatches with static identifiers `account-lane` and `reservation-lane` respectively, preserved by the operation owner's failure carrier; they are not malformed content, exhaustion or supplier violations. Refusal leaves both accounts and all custody unchanged, with no charge or latch. An already stopped bound session returns its bound lane's retained stop first; an already stopped transfer receiver returns its own retained stop first. `LaneIdentity::stopped` exposes that account-wide cause without copying wide counters. The token has no productive or closing authority, exposes no raw coordinate and is neither Send nor Sync; its account lifetime is carried by a retaining session. Token creation and the identity predicates are infallible, nonallocating capability preflight, included in the existing admission validation rather than another scheduled owner-comparison action; they remain callable after a stop and grant no productive permission. Account/lane coordinates remain private and cannot be fabricated through these methods. A successful check alone proves neither live backing nor completed release (`dec:execution:account-shared-borrow`), (`dec:execution:account-reservation-custody`), (`dec:execution:account-lane-capabilities`), (`def:transport:foundation-checked-outcomes`), (`arg:execution:account-capability-identity`).
+
+**Argument (Lifetimes do not identify an account)** · `arg:execution:account-capability-identity` Two accounts or child lanes can have the same Rust lifetime, so a lifetime parameter cannot establish custody or a session's selected counters. A retained borrowed identity and explicit predicates let ports reject substitution without exporting a forgeable identity or silently moving a reservation to another account. This is bookkeeping validation, like rejecting foreign completed children before join, rather than a question's logical comparison of content-owner handles priced by (`tab:execution:account-primitive-charges`). Charging the wrong lane to discover that it is wrong would itself violate the selected receiver boundary; a documented caller precondition alone would leave an ordinary typed call with no defined refusal (`dec:execution:account-capability-identity`), (`dec:execution:account-lane-capabilities`), (`inv:execution:action-accounting-depends-only-on-the-accounted-question`).
+
+**Verification (Capability substitution)** · `verif:execution:account-capability-identity` Compare two accounts with overlapping Rust lifetimes, two sibling lanes, a child and its parent, and repeated uses of the same unforked root. After all its loans end, reacquire that root and check preservation of its serial state. Refuse substituted session lanes and foreign transfer reservations without consuming input, charging either account or changing a stop; distinguish the already stopped bound receiver. Complete a child and join with a retained reservation, then require belongs_to to recognize its receiving settlement lane rather than the old child coordinate. Retain a LaneIdentity beyond the short Lane-handle borrow and reject escape beyond its accounting owner. A Stop borrowed through that identity must outlive its short handle borrow while remaining tied to its account. These controls qualify (`dec:execution:account-capability-identity`) under (`verif:testing:design-account-controls`).
+
+**Listing (Account capability declarations)** · `listing:execution:account-capability-types` Reservation completion and custody follow (`dec:execution:account-reservation-custody`) and (`dec:execution:account-release-signals`); capability preflight follows (`dec:execution:account-capability-identity`). Lane, atomic-workspace and owned-close operations follow (`dec:execution:account-lane-capabilities`), (`dec:execution:account-atomic-workspace`) and (`dec:execution:account-owned-closing`).
 
 ```rust
 // pn_cbor_serde::account
@@ -198,6 +204,7 @@ pub struct RetainedReservation<'a> { /* identity, capacity, kind, state and clos
 pub struct ReleasePermit<'r, 'a> { reservation: &'r mut RetainedReservation<'a> }
 pub struct LaneAccount { /* private owned Context and root issuance state */ }
 pub struct Lane<'a> { /* private account loan, lane identity and optional owned backing */ }
+pub struct LaneIdentity<'a> { /* private account loan and logical lane coordinate */ }
 pub struct LaneRole { pub role: &'static str, pub occurrence: Count }
 pub struct ForkPlan { pub children: Vec<LaneRole> }
 pub struct Fork<'a> { /* frozen parent, admitted child roster and join reservation */ }
@@ -280,6 +287,7 @@ impl<'a> CustodyPermit<'a> {
 }
 impl<'a> RetainedReservation<'a> {
     pub fn capacity(&self) -> &Count;
+    pub fn belongs_to(&self, lane: &Lane<'_>) -> bool;
     pub fn into_owned_close(self, owner: &OwnedAccount) -> Result<OwnedClosingLease, RetainedReservation<'a>>;
     pub fn release_permit<'r>(&'r mut self, cost: PrimitiveCost) -> Result<ReleasePermit<'r, 'a>, Stop<'a>>;
 }
@@ -294,6 +302,7 @@ impl LaneAccount {
     pub fn finish(self) -> AccountReport;
 }
 impl<'a> Lane<'a> {
+    pub fn identity(&self) -> LaneIdentity<'a>;
     pub fn selection(&self) -> Selection;
     pub fn snapshot(&self) -> Result<Usage, HostResourceFailure>;
     pub fn failure(&self) -> Result<Option<OperationFailure>, HostResourceFailure>;
@@ -307,6 +316,10 @@ impl<'a> Lane<'a> {
     pub fn fail(&self, cause: OperationFailure) -> Stop<'a>;
     pub fn fork(self, phase: &'static str, plan: ForkPlan) -> Result<Fork<'a>, ForkFailure<'a>>;
     pub fn complete(self) -> Result<CompletedLane<'a>, Lane<'a>>;
+}
+impl<'a> LaneIdentity<'a> {
+    pub fn matches(&self, lane: &Lane<'_>) -> bool;
+    pub fn stopped(&self) -> Option<Stop<'a>>;
 }
 impl<'a> Fork<'a> {
     pub fn take_child(&mut self, index: usize) -> Option<Lane<'a>>;
