@@ -1342,6 +1342,7 @@ name = "pn-hash"
 version = "0.0.0"
 dependencies = [
  "blake3",
+ "pn-transport-test-fixtures",
 ]
 
 [[package]]

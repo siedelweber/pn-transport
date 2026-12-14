@@ -17,3 +17,6 @@ std-adapter = []
 
 [dependencies]
 blake3 = { workspace = true, optional = true }
+
+[dev-dependencies]
+pn-transport-test-fixtures = { path = "../../testing/fixtures" }

@@ -42,3 +42,6 @@ pub struct Field {
 
 /// RFC 8949 canonical and independently fixed refusal vectors.
 pub mod cbor;
+
+/// Independently fixed name-algorithm byte vectors.
+pub mod names;
