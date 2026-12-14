@@ -109,13 +109,13 @@ struct ShortReference;
 
 impl Serialize for ShortReference {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_newtype_struct("pn.cbor.ref32.v1", &ShortWord)
+        serializer.serialize_newtype_struct("pn.cbor.ref32.v0", &ShortWord)
     }
 }
 
 impl Serialize for FalseReference {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_newtype_struct("pn.cbor.ref32.v1", &"12345678901234567890123456789012")
+        serializer.serialize_newtype_struct("pn.cbor.ref32.v0", &"12345678901234567890123456789012")
     }
 }
 

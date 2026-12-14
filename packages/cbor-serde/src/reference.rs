@@ -3,7 +3,7 @@
 use serde_core::de::{self, Visitor};
 use serde_core::{Deserialize, Deserializer, Serialize, Serializer};
 
-pub(crate) const REFERENCE_NAME: &str = "pn.cbor.ref32.v1";
+pub(crate) const REFERENCE_NAME: &str = "pn.cbor.ref32.v0";
 
 /// Supplies the immutable word written for a reference occurrence.
 pub trait RefValue {
