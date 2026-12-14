@@ -328,11 +328,25 @@ if [[ $failed == 0 ]]; then step lint-document-naming cargo clippy -p pn-documen
 fi
 if [[ $failed == 0 ]]; then step lint-document-native cargo clippy -p pn-document --all-targets --no-default-features --features hash-protocol --no-deps --offline --locked --profile gate -- -D warnings
 fi
+if [[ $failed == 0 ]]; then step lint-document-hash-support cargo clippy -p pn-document --all-targets --no-default-features --features hash-protocol,test-support --no-deps --offline --locked --profile gate -- -D warnings
+fi
+if [[ $failed == 0 ]]; then step lint-document-blake3 cargo clippy -p pn-document --all-targets --no-default-features --features blake3,test-support --no-deps --offline --locked --profile gate -- -D warnings
+fi
 if [[ $failed == 0 ]]; then step lint-document-derive cargo clippy -p pn-document --all-targets --features derive --no-deps --offline --locked --profile gate -- -D warnings
 fi
 if [[ $failed == 0 ]]; then step test-document-native cargo test -p pn-document --no-default-features --features hash-protocol --lib --test native --offline --locked --profile gate
 fi
 if [[ $failed == 0 ]]; then step test-document-native-release cargo test -p pn-document --no-default-features --features hash-protocol --lib --test native --offline --locked --release
+fi
+if [[ $failed == 0 ]]; then step test-document-hash-supplier cargo test -p pn-document --no-default-features --features hash-protocol --test public_supplier --offline --locked --profile gate
+fi
+if [[ $failed == 0 ]]; then step test-document-hash-support cargo test -p pn-document --no-default-features --features hash-protocol,test-support --lib --offline --locked --profile gate
+fi
+if [[ $failed == 0 ]]; then step test-document-hash-support-release cargo test -p pn-document --no-default-features --features hash-protocol,test-support --lib --offline --locked --release
+fi
+if [[ $failed == 0 ]]; then step test-document-hash-blake3 cargo test -p pn-document --no-default-features --features blake3,test-support --lib --offline --locked --profile gate
+fi
+if [[ $failed == 0 ]]; then step test-document-hash-blake3-release cargo test -p pn-document --no-default-features --features blake3,test-support --lib --offline --locked --release
 fi
 if [[ $failed == 0 ]]; then step test-document-native-doc cargo test -p pn-document --no-default-features --features hash-protocol --doc --offline --locked --profile gate
 fi
