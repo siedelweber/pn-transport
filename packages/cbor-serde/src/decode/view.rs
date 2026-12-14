@@ -46,6 +46,8 @@ impl<'a> ItemCursor<'a> {
         if !matches!(head.major, 2 | 3) {
             return Err(DecodeError::IllFormed { offset: self.start });
         }
+        // Justified: the validated item span contains the parsed payload cursor.
+        #[expect(clippy::indexing_slicing, reason = "validated payload interval")]
         Ok(&self.input[position..self.end])
     }
 
@@ -80,8 +82,11 @@ impl<'a> ItemCursor<'a> {
         for position in 0..=index {
             let Some(child) = children.next() else { return Ok(None) };
             let child = child?;
+            // Justified: a validated child ends after its starting byte.
+            #[expect(clippy::arithmetic_side_effects, reason = "validated child extent")]
+            let extent = child.end - child.start;
             scanned = scanned
-                .checked_add(child.end - child.start)
+                .checked_add(extent)
                 .ok_or(DecodeError::IllFormed { offset: child.start })?;
             if position == index {
                 return Ok(Some((child, scanned)));
@@ -106,7 +111,10 @@ impl<'a> Iterator for ChildCursors<'a> {
         if self.remaining == 0 {
             return None;
         }
-        self.remaining -= 1;
+        // Justified: the zero-remaining guard precedes this decrement.
+        #[expect(clippy::arithmetic_side_effects, reason = "remaining is positive")]
+        let next = self.remaining - 1;
+        self.remaining = next;
         let item = ItemCursor::at(self.input, self.position);
         if let Ok(cursor) = item {
             self.position = cursor.end;

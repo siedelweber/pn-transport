@@ -1,5 +1,7 @@
 //! The slice bridge's `Frame` scratch and shared completion accounting; the sink bridge uses `StreamFrame`.
 
+#![deny(clippy::indexing_slicing, clippy::arithmetic_side_effects)]
+
 use crate::profile::{Error, ErrorKind, Limits};
 
 /// Opaque scratch for one compound or key span.

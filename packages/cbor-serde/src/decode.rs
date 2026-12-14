@@ -16,6 +16,8 @@
 //! the walk is iterative — an explicit stack of frames, never the call
 //! stack.
 
+#![deny(clippy::indexing_slicing, clippy::arithmetic_side_effects)]
+
 use std::cmp::Ordering;
 
 use crate::error::DecodeError;
@@ -235,13 +237,19 @@ impl ReadPolicy<'_> {
             // Reuse the strict head reader; this does not walk or allocate a value.
             let mut payload = start;
             let head = read_head(input, &mut payload)?;
+            // Justified: The decoder supplied both endpoints from the checked input cursor.
+            #[expect(clippy::indexing_slicing, reason = "start and end are checked input cursors")]
+            let bytes = &input[start..end];
+            // Justified: read_head begins at start and advances only within input.
+            #[expect(clippy::arithmetic_side_effects, reason = "payload is at or after start")]
+            let payload_offset = payload - start;
             visitor(CanonicalItem {
-                bytes: &input[start..end],
+                bytes,
                 offset: start,
                 depth,
                 major: head.major,
                 argument: head.argument,
-                payload_offset: payload - start,
+                payload_offset,
             });
         }
         Ok(())
@@ -281,7 +289,12 @@ impl ReadPolicy<'_> {
     fn container(&self, count: u64, nesting: usize, offset: usize) -> Result<(), DecodeError> {
         if let Self::Transport { limits, usage } = self {
             Self::limit(nesting, limits.nesting, "nesting", offset)?;
-            if count > (limits.items - usage.items) as u64 {
+            let available = limits.items.checked_sub(usage.items).ok_or(DecodeError::TransportLimit {
+                resource: "items",
+                limit: limits.items,
+                offset,
+            })?;
+            if count > available as u64 {
                 return Err(DecodeError::TransportLimit {
                     resource: "items",
                     limit: limits.items,
@@ -334,7 +347,10 @@ impl ReadPolicy<'_> {
             }
             reservation(amount).map_err(|()| DecodeError::CanonicalReservation { offset })?;
             usage.allocation_bytes = next;
-            usage.allocation_calls += 1;
+            usage.allocation_calls = usage.allocation_calls.checked_add(1).ok_or(DecodeError::CanonicalLimit {
+                limit: *allocation_bytes,
+                offset,
+            })?;
             return validation_reserve(values, capacity, usage, offset);
         }
         self.work(values.len(), offset)?;
@@ -360,9 +376,16 @@ impl ReadPolicy<'_> {
                 "allocation bytes",
                 offset,
             )?;
-            usage.allocation_calls += 1;
+            usage.allocation_calls = usage.allocation_calls.checked_add(1).ok_or(DecodeError::TransportLimit {
+                resource: "allocation bytes",
+                limit: limits.allocation_bytes,
+                offset,
+            })?;
+            let extent = capacity
+                .checked_sub(values.len())
+                .ok_or(DecodeError::TransportAllocation { offset })?;
             values
-                .try_reserve_exact(capacity - values.len())
+                .try_reserve_exact(extent)
                 .map_err(|_| DecodeError::TransportAllocation { offset })?;
         } else {
             values.reserve(additional);
@@ -381,7 +404,11 @@ impl ReadPolicy<'_> {
                 "allocation bytes",
                 offset,
             )?;
-            usage.allocation_calls += 1;
+            usage.allocation_calls = usage.allocation_calls.checked_add(1).ok_or(DecodeError::TransportLimit {
+                resource: "allocation bytes",
+                limit: limits.allocation_bytes,
+                offset,
+            })?;
         }
         Ok(bytes.into_boxed_slice())
     }
@@ -431,10 +458,10 @@ impl Value {
             };
             let (_, consumed) = decode_one(bytes, &mut policy)?;
             if consumed != bytes.len() {
-                return Err(DecodeError::TrailingBytes {
-                    offset: consumed,
-                    count: bytes.len() - consumed,
-                });
+                // Justified: the validated decoder cursor cannot pass the input length.
+                #[expect(clippy::arithmetic_side_effects, reason = "cursor is within input")]
+                let count = bytes.len() - consumed;
+                return Err(DecodeError::TrailingBytes { offset: consumed, count });
             }
             Ok(())
         })();
@@ -469,10 +496,10 @@ impl Value {
             let mut policy = ReadPolicy::Transport { limits, usage };
             let (value, consumed) = decode_one(bytes, &mut policy)?;
             if consumed != bytes.len() {
-                return Err(DecodeError::TrailingBytes {
-                    offset: consumed,
-                    count: bytes.len() - consumed,
-                });
+                // Justified: decode_one returns a cursor within bytes.
+                #[expect(clippy::arithmetic_side_effects, reason = "consumed cannot exceed bytes length")]
+                let count = bytes.len() - consumed;
+                return Err(DecodeError::TrailingBytes { offset: consumed, count });
             }
             Ok(value)
         })();
@@ -510,10 +537,10 @@ impl Value {
         })?;
         if consumed != bytes.len() {
             tracing::event!(tracing::Level::TRACE, outcome = "refusal");
-            return Err(DecodeError::TrailingBytes {
-                offset: consumed,
-                count: bytes.len() - consumed,
-            });
+            // Justified: The prefix reader returns a cursor within bytes.
+            #[expect(clippy::arithmetic_side_effects, reason = "consumed cannot exceed bytes length")]
+            let count = bytes.len() - consumed;
+            return Err(DecodeError::TrailingBytes { offset: consumed, count });
         }
         Ok(value)
     }
@@ -550,13 +577,26 @@ impl Value {
 fn validation_reserve<T>(values: &mut Vec<T>, capacity: usize, usage: &CanonicalUsage, offset: usize) -> Result<(), DecodeError> {
     // This observes this reservation site, not allocations that bypass it.
     #[cfg(test)]
-    budget_tests::requested(capacity * std::mem::size_of::<T>(), usage);
+    {
+        // Justified: reserve checked this product before calling the reservation callback.
+        #[expect(
+            clippy::arithmetic_side_effects,
+            reason = "capacity times element size was checked by reserve"
+        )]
+        let requested = capacity * std::mem::size_of::<T>();
+        budget_tests::requested(requested, usage);
+    }
     let _ = usage;
+    let extent = capacity
+        .checked_sub(values.len())
+        .ok_or(DecodeError::CanonicalAllocation { offset })?;
     values
-        .try_reserve_exact(capacity - values.len())
+        .try_reserve_exact(extent)
         .map_err(|_| DecodeError::CanonicalAllocation { offset })
 }
 
+// Justified: the iterative container state machine keeps its frame transitions together.
+#[expect(clippy::too_many_lines, reason = "iterative frame transitions share one state machine")]
 fn decode_one(input: &[u8], policy: &mut ReadPolicy<'_>) -> Result<(Value, usize), DecodeError> {
     let mut position = 0usize;
     let mut stack: Vec<Frame> = Vec::new();
@@ -575,7 +615,10 @@ fn decode_one(input: &[u8], policy: &mut ReadPolicy<'_>) -> Result<(Value, usize
         };
 
         loop {
-            policy.completed(input, value_start, position, stack.len() + 1)?;
+            // Justified: Every live frame was introduced by a consumed input item.
+            #[expect(clippy::arithmetic_side_effects, reason = "stack length is at most consumed input length")]
+            let depth = stack.len() + 1;
+            policy.completed(input, value_start, position, depth)?;
             let Some(frame) = stack.pop() else {
                 return Ok((value, position));
             };
@@ -594,6 +637,8 @@ fn decode_one(input: &[u8], policy: &mut ReadPolicy<'_>) -> Result<(Value, usize
                         policy.reserve(&mut items, 1, (!indefinite).then_some(remaining), value_start)?;
                         items.push(value);
                     }
+                    // Justified: A definite frame remains live only while a child remains.
+                    #[expect(clippy::arithmetic_side_effects, reason = "definite array has at least one remaining child")]
                     let remaining = if indefinite { remaining } else { remaining - 1 };
                     if !indefinite && remaining == 0 {
                         value = policy.array(items);
@@ -639,6 +684,8 @@ fn decode_one(input: &[u8], policy: &mut ReadPolicy<'_>) -> Result<(Value, usize
                             previous_key.map_or(0, |(index, _)| index),
                             value_start,
                         )?;
+                        // Justified: A definite map frame remains live only while an entry remains.
+                        #[expect(clippy::arithmetic_side_effects, reason = "definite map has at least one remaining entry")]
                         let remaining = if indefinite { remaining } else { remaining - 1 };
                         if !indefinite && remaining == 0 {
                             value = policy.map(entries);
@@ -663,7 +710,10 @@ fn decode_one(input: &[u8], policy: &mut ReadPolicy<'_>) -> Result<(Value, usize
 
 fn strict_key_order(input: &[u8], previous: Option<(usize, usize)>, start: usize, end: usize) -> Result<(), DecodeError> {
     if let Some((from, to)) = previous {
-        match input[from..to].cmp(&input[start..end]) {
+        // Justified: Both key spans were returned by the checked input cursor.
+        #[expect(clippy::indexing_slicing, reason = "both key intervals end within input")]
+        let order = input[from..to].cmp(&input[start..end]);
+        match order {
             Ordering::Less => {}
             Ordering::Equal => return Err(DecodeError::DuplicateMapKey { offset: start }),
             Ordering::Greater => return Err(DecodeError::UnsortedMapKeys { offset: start }),
@@ -686,7 +736,10 @@ fn read_next(
         );
     Ok(if closing {
         policy.work(1, *position)?;
-        *position += 1;
+        // Justified: input.get(position) returned the closing byte.
+        #[expect(clippy::arithmetic_side_effects, reason = "position indexes a present closing byte")]
+        let next = *position + 1;
+        *position = next;
         match stack.pop() {
             Some(Frame::Array { items, start, .. }) => Item::CompleteAt(Value::Array(Array::from_decoded(items)), start),
             Some(Frame::Map {
@@ -695,10 +748,18 @@ fn read_next(
                 start,
                 ..
             }) => Item::CompleteAt(Value::Map(Map::from_transport(entries)), start),
-            _ => return Err(DecodeError::IllFormed { offset: *position - 1 }),
+            _ => {
+                // Justified: position was advanced exactly once after seeing the closing byte.
+                #[expect(clippy::arithmetic_side_effects, reason = "position is at least one after closing byte")]
+                let offset = *position - 1;
+                return Err(DecodeError::IllFormed { offset });
+            }
         }
     } else {
-        policy.item(stack.len() + 1, *position)?;
+        // Justified: Every live frame has consumed at least one input byte.
+        #[expect(clippy::arithmetic_side_effects, reason = "stack length is bounded by consumed input")]
+        let depth = stack.len() + 1;
+        policy.item(depth, *position)?;
         read_item(input, position, policy, stack.len())?
     })
 }
@@ -722,7 +783,10 @@ fn transport_key_position(
         match existing.len().cmp(&key.len()).then_with(|| existing.cmp(key)) {
             Ordering::Equal => return Err(DecodeError::DuplicateMapKey { offset }),
             Ordering::Greater => {
-                policy.work(entries.len() - index, offset)?;
+                // Justified: enumerate yields an index strictly below entries.len().
+                #[expect(clippy::arithmetic_side_effects, reason = "enumerated index is below entries length")]
+                let remaining = entries.len() - index;
+                policy.work(remaining, offset)?;
                 return Ok(index);
             }
             Ordering::Less => {}
@@ -747,15 +811,24 @@ fn read_transport_string(
 ) -> Result<Value, DecodeError> {
     let mut bytes = Vec::new();
     if head.additional == 31 {
-        policy.container(0, nesting + 1, start)?;
+        // Justified: Every enclosing container consumed an input head.
+        #[expect(clippy::arithmetic_side_effects, reason = "nesting is bounded by consumed input heads")]
+        let depth = nesting + 1;
+        policy.container(0, depth, start)?;
         loop {
             if input.get(*position) == Some(&0xff) {
                 policy.work(1, *position)?;
-                *position += 1;
+                // Justified: input.get(position) returned the closing byte.
+                #[expect(clippy::arithmetic_side_effects, reason = "position indexes a present closing byte")]
+                let next = *position + 1;
+                *position = next;
                 break;
             }
             let chunk_start = *position;
-            policy.item(nesting + 2, chunk_start)?;
+            // Justified: String head and every enclosing frame consumed an input head.
+            #[expect(clippy::arithmetic_side_effects, reason = "chunk depth is bounded by consumed input heads")]
+            let depth = nesting + 2;
+            policy.item(depth, chunk_start)?;
             let chunk = read_head_policy(input, position, policy)?;
             if chunk.major != head.major || chunk.additional == 31 {
                 return Err(DecodeError::IllFormed { offset: chunk_start });
@@ -772,8 +845,11 @@ fn read_transport_string(
     if head.major == 2 {
         return Ok(Value::Bytes(Bytes::from_decoded(bytes)));
     }
-    let text = String::from_utf8(bytes.into_vec()).map_err(|error| DecodeError::InvalidUtf8 {
-        offset: start + error.utf8_error().valid_up_to(),
+    let text = String::from_utf8(bytes.into_vec()).map_err(|error| {
+        // Justified: valid_up_to is within the input-bounded collected payload.
+        #[expect(clippy::arithmetic_side_effects, reason = "UTF-8 valid prefix is within collected payload")]
+        let offset = start + error.utf8_error().valid_up_to();
+        DecodeError::InvalidUtf8 { offset }
     })?;
     Ok(Value::Text(Text::from_decoded(text.into_boxed_str())))
 }
@@ -790,8 +866,11 @@ fn append_payload(
     let payload = read_payload(input, position, length)?;
     policy.work(payload.len(), offset)?;
     if major == 3 {
-        std::str::from_utf8(payload).map_err(|error| DecodeError::InvalidUtf8 {
-            offset: offset + error.valid_up_to(),
+        std::str::from_utf8(payload).map_err(|error| {
+            // Justified: valid_up_to cannot exceed the checked payload length.
+            #[expect(clippy::arithmetic_side_effects, reason = "UTF-8 valid prefix fits checked payload")]
+            let at = offset + error.valid_up_to();
+            DecodeError::InvalidUtf8 { offset: at }
         })?;
     }
     policy.work(payload.len(), offset)?;
@@ -841,14 +920,18 @@ fn read_item(input: &[u8], position: &mut usize, policy: &mut ReadPolicy<'_>, ne
                     Value::Text(Text::from(text.to_owned()))
                 }),
                 Err(e) => {
-                    return Err(DecodeError::InvalidUtf8 {
-                        offset: payload_start + e.valid_up_to(),
-                    });
+                    // Justified: valid_up_to is within the payload returned by read_payload.
+                    #[expect(clippy::arithmetic_side_effects, reason = "UTF-8 prefix fits checked payload")]
+                    let offset = payload_start + e.valid_up_to();
+                    return Err(DecodeError::InvalidUtf8 { offset });
                 }
             }
         }
         ItemHead::Array { count, indefinite } => {
-            policy.container(if indefinite { 0 } else { count }, nesting + 1, start)?;
+            // Justified: Every enclosing container consumed an input head.
+            #[expect(clippy::arithmetic_side_effects, reason = "nesting is bounded by consumed input heads")]
+            let depth = nesting + 1;
+            policy.container(if indefinite { 0 } else { count }, depth, start)?;
             if !indefinite && count > remaining_bytes(input, *position) {
                 return Err(DecodeError::Truncated { offset: input.len() });
             }
@@ -874,8 +957,12 @@ fn read_item(input: &[u8], position: &mut usize, policy: &mut ReadPolicy<'_>, ne
             }
         }
         ItemHead::Map { count, indefinite } => {
-            policy.container(if indefinite { 0 } else { count.saturating_mul(2) }, nesting + 1, start)?;
-            if !indefinite && count > remaining_bytes(input, *position) / 2 {
+            // Justified: Every enclosing container consumed an input head.
+            #[expect(clippy::arithmetic_side_effects, reason = "nesting is bounded by consumed input heads")]
+            let depth = nesting + 1;
+            policy.container(if indefinite { 0 } else { count.saturating_mul(2) }, depth, start)?;
+            let maximum = remaining_bytes(input, *position) / 2;
+            if !indefinite && count > maximum {
                 return Err(DecodeError::Truncated { offset: input.len() });
             }
             match usize::try_from(count) {

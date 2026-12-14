@@ -1,5 +1,7 @@
 //! CBOR heads and major-seven scalar grammar shared by byte drivers.
 
+#![deny(clippy::indexing_slicing, clippy::arithmetic_side_effects)]
+
 use crate::error::DecodeError;
 use crate::scalar::{FloatWidth, bits_to_f64};
 
@@ -50,6 +52,8 @@ pub fn write_head_with<E>(major: u8, argument: u64, write: impl FnOnce(&[u8]) ->
         27 => head[1..9].copy_from_slice(&argument.to_be_bytes()),
         _ => {}
     }
+    // Justified: head_len selects only a prefix of the nine-byte head buffer.
+    #[expect(clippy::indexing_slicing, reason = "head length is at most nine")]
     write(&head[..length])
 }
 
@@ -206,7 +210,10 @@ pub fn read_head(input: &[u8], position: &mut usize) -> Result<Head, DecodeError
 pub(crate) fn validated_item_end(input: &[u8], position: &mut usize) -> Result<(), DecodeError> {
     let mut pending = 1u64;
     while pending != 0 {
-        pending -= 1;
+        // Justified: the loop guard proves pending is positive before decrementing.
+        #[expect(clippy::arithmetic_side_effects, reason = "pending is nonzero")]
+        let next = pending - 1;
+        pending = next;
         let head = read_head(input, position)?;
         match head.major {
             2 | 3 => {
@@ -244,11 +251,18 @@ pub(crate) fn read_head_with(
     let major = initial >> 5;
     let additional = initial & 0x1f;
     work(head_span(initial), start)?;
-    *position = start + 1;
+    // Justified: a byte at start exists, so advancing one remains within input.
+    #[expect(clippy::arithmetic_side_effects, reason = "start indexes an existing byte")]
+    let next = start + 1;
+    *position = next;
 
     let argument = match additional {
         0..=23 => u64::from(additional),
-        24 => u64::from(read_payload(input, position, 1)?[0]),
+        24 => {
+            // Justified: read_payload returned exactly one byte.
+            #[expect(clippy::indexing_slicing, reason = "payload length is one")]
+            u64::from(read_payload(input, position, 1)?[0])
+        }
         25 => read_argument::<2>(input, position)?,
         26 => read_argument::<4>(input, position)?,
         27 => read_argument::<8>(input, position)?,
@@ -277,6 +291,12 @@ pub(crate) fn read_head_with(
 fn read_argument<const N: usize>(input: &[u8], position: &mut usize) -> Result<u64, DecodeError> {
     let bytes = read_payload(input, position, N as u64)?;
     let mut buffer = [0u8; 8];
+    // Justified: private callers instantiate N only as two, four or eight.
+    #[expect(
+        clippy::arithmetic_side_effects,
+        clippy::indexing_slicing,
+        reason = "N is two, four or eight"
+    )]
     buffer[8 - N..].copy_from_slice(bytes);
     Ok(u64::from_be_bytes(buffer))
 }
@@ -288,11 +308,18 @@ pub(crate) fn read_payload<'a>(input: &'a [u8], position: &mut usize, len: u64) 
         return Err(DecodeError::Truncated { offset: input.len() });
     }
     let start = *position;
+    // Justified: the remaining-slice check bounds both the width and end position.
+    #[expect(clippy::arithmetic_side_effects, reason = "payload fits remaining input")]
     let end = start + len as usize;
     *position = end;
+    // Justified: start and end were bounded by the remaining-slice check.
+    #[expect(clippy::indexing_slicing, reason = "payload interval is within input")]
     Ok(&input[start..end])
 }
 
 pub(crate) fn remaining_bytes(input: &[u8], position: usize) -> u64 {
-    (input.len() - position) as u64
+    // Justified: every private caller keeps its cursor within the input slice.
+    #[expect(clippy::arithmetic_side_effects, reason = "cursor is within input")]
+    let remaining = input.len() - position;
+    remaining as u64
 }

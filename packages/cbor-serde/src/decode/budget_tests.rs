@@ -35,6 +35,8 @@ fn read(bytes: &[u8], limit: usize) -> Read {
     (result, usage, calls)
 }
 
+// Justified: the fixture sums previously admitted requests and one-based call indices.
+#[expect(clippy::arithmetic_side_effects, reason = "bounded reservation fixture totals")]
 fn accounted(usage: &CanonicalUsage, calls: &[(usize, usize, usize)]) {
     let mut total = 0;
     for (index, &(bytes, charged_calls, charged_bytes)) in calls.iter().enumerate() {

@@ -1,5 +1,7 @@
 //! Typed visits over the shared checked CBOR item grammar.
 
+#![deny(clippy::indexing_slicing, clippy::arithmetic_side_effects)]
+
 use serde_core::Deserialize;
 use serde_core::de::{self, DeserializeSeed, EnumAccess, IntoDeserializer, MapAccess, SeqAccess, VariantAccess, Visitor};
 
@@ -56,6 +58,8 @@ impl<'de, 's> Decoder<'de, 's> {
         })
     }
 
+    // Justified: the active frame index comes from a successful reserve.
+    #[expect(clippy::indexing_slicing, reason = "active frame was reserved")]
     fn direct_count(&self) -> usize {
         self.active.map_or(self.account.roots, |index| self.frames[index].direct)
     }
@@ -110,10 +114,14 @@ impl<'de, 's> Decoder<'de, 's> {
         let start = self.position;
         self.account.item(Some(start))?;
         if let Some(index) = self.active {
-            self.frames[index].direct = self.frames[index]
-                .direct
-                .checked_add(1)
-                .ok_or_else(|| self.fail(ErrorKind::Overflow))?;
+            // Justified: active is returned by reserve and remains below frames.len().
+            #[expect(clippy::indexing_slicing, reason = "active index is a reserved frame slot")]
+            let direct = self.frames[index].direct;
+            let next = direct.checked_add(1).ok_or_else(|| self.fail(ErrorKind::Overflow))?;
+            // Justified: active remains the reserved frame slot until this item completes.
+            #[expect(clippy::indexing_slicing, reason = "active index is a reserved frame slot")]
+            let frame = &mut self.frames[index];
+            frame.direct = next;
         }
         let general = self.profile.mode() == Mode::General;
         let result = read_head_with(self.input, &mut self.position, general, |amount, offset| {
@@ -168,6 +176,8 @@ impl<'de, 's> Decoder<'de, 's> {
         match self.next()? {
             ItemHead::Unsigned(value) => i64::try_from(value).map_err(|_| self.fail(ErrorKind::Shape)),
             ItemHead::Negative(value) => {
+                // Justified: A u64 plus one remains below i128::MAX.
+                #[expect(clippy::arithmetic_side_effects, reason = "u64 plus one fits i128")]
                 let n = -(i128::from(value) + 1);
                 i64::try_from(n).map_err(|_| self.fail(ErrorKind::Shape))
             }
@@ -230,7 +240,12 @@ impl<'de, 's> Decoder<'de, 's> {
                 }
                 let start = self.position;
                 let bytes = self.payload(count)?;
-                std::str::from_utf8(bytes).map_err(|e| self.account.fail(ErrorKind::Canonical, Some(start + e.valid_up_to())))
+                std::str::from_utf8(bytes).map_err(|e| {
+                    // Justified: valid_up_to cannot exceed the payload returned at start.
+                    #[expect(clippy::arithmetic_side_effects, reason = "UTF-8 prefix fits checked payload")]
+                    let offset = start + e.valid_up_to();
+                    self.account.fail(ErrorKind::Canonical, Some(offset))
+                })
             }
             _ => Err(self.fail(ErrorKind::Shape)),
         }
@@ -265,8 +280,11 @@ impl<'de, 's> Decoder<'de, 's> {
             Some(usize::try_from(count).map_err(|_| self.fail(ErrorKind::Overflow))?)
         };
         let index = self.account.reserve(1, self.frames.len())?;
-        self.frames[index] = Frame::empty();
-        self.frames[index].expected = remaining;
+        // Justified: reserve returns an index within frame storage.
+        #[expect(clippy::indexing_slicing, reason = "index was returned by frame reserve")]
+        let frame = &mut self.frames[index];
+        *frame = Frame::empty();
+        frame.expected = remaining;
         self.account.enter()?;
         let outer = self.active.replace(index);
         Ok(Access {
@@ -309,9 +327,12 @@ impl<'de, 's> Decoder<'de, 's> {
 
     fn final_result(&mut self) -> Result<(), Error> {
         if self.position != self.input.len() {
+            // Justified: read_head and read_payload never advance beyond input.
+            #[expect(clippy::arithmetic_side_effects, reason = "decoder cursor stays within input")]
+            let count = self.input.len() - self.position;
             return Err(Error::lower(crate::DecodeError::TrailingBytes {
                 offset: self.position,
-                count: self.input.len() - self.position,
+                count,
             }));
         }
         self.account.finish()
@@ -505,10 +526,14 @@ impl Access<'_, '_, '_> {
                 .checked_sub(1)
                 .ok_or_else(|| self.decoder.fail(ErrorKind::Overflow))?;
         }
-        self.decoder.frames[self.index].seen = self.decoder.frames[self.index]
-            .seen
-            .checked_add(1)
-            .ok_or_else(|| self.decoder.fail(ErrorKind::Overflow))?;
+        // Justified: Access stores the frame slot returned by reserve.
+        #[expect(clippy::indexing_slicing, reason = "access index is a reserved frame slot")]
+        let seen = self.decoder.frames[self.index].seen;
+        let next = seen.checked_add(1).ok_or_else(|| self.decoder.fail(ErrorKind::Overflow))?;
+        // Justified: Access retains that reserved frame slot until finish.
+        #[expect(clippy::indexing_slicing, reason = "access index is a reserved frame slot")]
+        let frame = &mut self.decoder.frames[self.index];
+        frame.seen = next;
         Ok(())
     }
 
@@ -520,7 +545,10 @@ impl Access<'_, '_, '_> {
                 if self.decoder.profile.mode() == Mode::Canonical {
                     self.check_missing(members, members.len())?;
                 } else if self.decoder.profile.none_policy() == crate::NonePolicy::Explicit {
-                    if self.decoder.frames[self.index].seen != members.len() {
+                    // Justified: Access stores the frame slot returned by reserve.
+                    #[expect(clippy::indexing_slicing, reason = "access index is a reserved frame slot")]
+                    let seen = self.decoder.frames[self.index].seen;
+                    if seen != members.len() {
                         return Err(self.decoder.fail(ErrorKind::Shape));
                     }
                 } else {
@@ -528,9 +556,15 @@ impl Access<'_, '_, '_> {
                         self.decoder.account.count(1, Some(self.decoder.position))?;
                         if !matches!(member.child()().layout(), Layout::Option(_)) {
                             let mut found = false;
-                            for slot in self.index + 1..self.decoder.account.used {
+                            // Justified: index is a live access frame below used.
+                            #[expect(clippy::arithmetic_side_effects, reason = "live access index is below used frames")]
+                            let first = self.index + 1;
+                            for slot in first..self.decoder.account.used {
                                 self.decoder.account.count(1, Some(self.decoder.position))?;
-                                if self.decoder.frames[slot].direct == member_index {
+                                // Justified: the scan range is bounded by the reserved used extent.
+                                #[expect(clippy::indexing_slicing, reason = "slot is below reserved used extent")]
+                                let direct = self.decoder.frames[slot].direct;
+                                if direct == member_index {
                                     found = true;
                                     break;
                                 }
@@ -549,7 +583,10 @@ impl Access<'_, '_, '_> {
     }
 
     fn check_missing(&mut self, members: &[crate::Member], until: usize) -> Result<(), Error> {
-        for member in &members[self.logical..until] {
+        // Justified: logical and until are positions in the declared member table.
+        #[expect(clippy::indexing_slicing, reason = "logical and until bound a declared member interval")]
+        let interval = &members[self.logical..until];
+        for member in interval {
             self.decoder.account.count(1, Some(self.decoder.position))?;
             if self.decoder.profile.none_policy() != crate::NonePolicy::Omit
                 || !matches!(member.child()().layout(), Layout::Option(_))
@@ -635,6 +672,8 @@ impl<'de> SeqAccess<'de> for Access<'_, 'de, '_> {
 
 impl<'de> MapAccess<'de> for Access<'_, 'de, '_> {
     type Error = Error;
+    // Justified: canonical and general key comparisons share the same cursor and frame state.
+    #[expect(clippy::too_many_lines, reason = "key comparisons share cursor and frame state")]
     fn next_key_seed<K: DeserializeSeed<'de>>(&mut self, seed: K) -> Result<Option<K::Value>, Error> {
         if self.pending {
             return Err(self.decoder.fail(ErrorKind::Shape));
@@ -648,14 +687,20 @@ impl<'de> MapAccess<'de> for Access<'_, 'de, '_> {
             if self.decoder.profile.mode() == Mode::Canonical {
                 if member < self.logical {
                     let end = self.decoder.position;
-                    if let Some((from, to)) = self.decoder.frames[self.index].prior {
+                    // Justified: Access holds the frame slot returned by reserve.
+                    #[expect(clippy::indexing_slicing, reason = "access index is a reserved frame slot")]
+                    let prior = self.decoder.frames[self.index].prior;
+                    if let Some((from, to)) = prior {
                         // The encoded key's length plus one matches the sink's comparison charge.
                         let work = end
                             .checked_sub(start)
                             .and_then(crate::canonical_key_comparison_work)
                             .ok_or_else(|| self.decoder.fail(ErrorKind::Overflow))?;
                         self.decoder.account.count(work, Some(start))?;
-                        let cause = if self.decoder.input[from..to] == self.decoder.input[start..end] {
+                        // Justified: Both key intervals came from checked decoder cursors.
+                        #[expect(clippy::indexing_slicing, reason = "both encoded key intervals end within input")]
+                        let same = self.decoder.input[from..to] == self.decoder.input[start..end];
+                        let cause = if same {
                             crate::DecodeError::DuplicateMapKey { offset: start }
                         } else {
                             crate::DecodeError::UnsortedMapKeys { offset: start }
@@ -668,10 +713,11 @@ impl<'de> MapAccess<'de> for Access<'_, 'de, '_> {
                 self.logical = member.checked_add(1).ok_or_else(|| self.decoder.fail(ErrorKind::Overflow))?;
             }
             self.pending_member = Some(member);
-            seed.deserialize(serde_core::de::value::BorrowedStrDeserializer::<Error>::new(
-                members[member].serde_name(),
-            ))
-            .map_err(|error| self.decoder.track(error))?
+            // Justified: declared_key returns an enumerated member index.
+            #[expect(clippy::indexing_slicing, reason = "member was enumerated from declared members")]
+            let name = members[member].serde_name();
+            seed.deserialize(serde_core::de::value::BorrowedStrDeserializer::<Error>::new(name))
+                .map_err(|error| self.decoder.track(error))?
         } else if let Layout::Map { key: child, .. } = self.layout {
             self.decoder.read_one_profile(child(), |decoder| seed.deserialize(decoder))?
         } else {
@@ -679,14 +725,20 @@ impl<'de> MapAccess<'de> for Access<'_, 'de, '_> {
         };
         let end = self.decoder.position;
         if self.decoder.profile.mode() == Mode::Canonical {
-            if let Some((from, to)) = self.decoder.frames[self.index].prior {
+            // Justified: Access holds the frame slot returned by reserve.
+            #[expect(clippy::indexing_slicing, reason = "access index is a reserved frame slot")]
+            let prior = self.decoder.frames[self.index].prior;
+            if let Some((from, to)) = prior {
                 // The encoded key's length plus one matches the sink's comparison charge.
                 let work = end
                     .checked_sub(start)
                     .and_then(crate::canonical_key_comparison_work)
                     .ok_or_else(|| self.decoder.fail(ErrorKind::Overflow))?;
                 self.decoder.account.count(work, Some(start))?;
-                let cause = match self.decoder.input[from..to].cmp(&self.decoder.input[start..end]) {
+                // Justified: Both key intervals came from checked decoder cursors.
+                #[expect(clippy::indexing_slicing, reason = "both encoded key intervals end within input")]
+                let order = self.decoder.input[from..to].cmp(&self.decoder.input[start..end]);
+                let cause = match order {
                     std::cmp::Ordering::Less => None,
                     std::cmp::Ordering::Equal => Some(crate::DecodeError::DuplicateMapKey { offset: start }),
                     std::cmp::Ordering::Greater => Some(crate::DecodeError::UnsortedMapKeys { offset: start }),
@@ -696,13 +748,24 @@ impl<'de> MapAccess<'de> for Access<'_, 'de, '_> {
                 }
             }
         } else {
-            for slot in self.index + 1..self.decoder.account.used {
-                if let Some((from, to)) = self.decoder.frames[slot].key
+            // Justified: index is a live access frame below used.
+            #[expect(clippy::arithmetic_side_effects, reason = "live access index is below used frames")]
+            let first = self.index + 1;
+            for slot in first..self.decoder.account.used {
+                // Justified: the scan range is bounded by the reserved used extent.
+                #[expect(clippy::indexing_slicing, reason = "slot is below reserved used extent")]
+                let key = self.decoder.frames[slot].key;
+                if let Some((from, to)) = key
                     && crate::key::equal(
                         self.decoder.input,
                         (from, to),
                         (start, end),
-                        &mut self.decoder.frames[self.decoder.account.used..],
+                        {
+                            // Justified: used is the reserved prefix of frame storage.
+                            #[expect(clippy::indexing_slicing, reason = "used bounds the reserved frame prefix")]
+                            let scratch = &mut self.decoder.frames[self.decoder.account.used..];
+                            scratch
+                        },
                         self.decoder.account.used,
                         &mut self.decoder.account,
                     )?
@@ -712,13 +775,19 @@ impl<'de> MapAccess<'de> for Access<'_, 'de, '_> {
             }
             let slot = self.decoder.account.reserve(1, self.decoder.frames.len())?;
             // A general map's retained key slot also remembers the declared member for completeness.
-            self.decoder.frames[slot] = Frame {
+            // Justified: reserve returns a slot within frame storage.
+            #[expect(clippy::indexing_slicing, reason = "slot was returned by frame reserve")]
+            let frame = &mut self.decoder.frames[slot];
+            *frame = Frame {
                 key: Some((start, end)),
                 direct: self.pending_member.unwrap_or(0),
                 ..Frame::empty()
             };
         }
-        self.decoder.frames[self.index].prior = Some((start, end));
+        // Justified: Access holds the frame slot returned by reserve.
+        #[expect(clippy::indexing_slicing, reason = "access index is a reserved frame slot")]
+        let frame = &mut self.decoder.frames[self.index];
+        frame.prior = Some((start, end));
         self.pending = true;
         Ok(Some(key))
     }
@@ -733,8 +802,11 @@ impl<'de> MapAccess<'de> for Access<'_, 'de, '_> {
                     .pending_member
                     .take()
                     .ok_or_else(|| self.decoder.fail(ErrorKind::Shape))?;
+                // Justified: pending_member was produced by declared_key over this table.
+                #[expect(clippy::indexing_slicing, reason = "pending member was enumerated from declared members")]
+                let member = &members[index];
                 if self.decoder.profile.none_policy() == crate::NonePolicy::Omit
-                    && let Layout::Option(inner) = members[index].child()().layout()
+                    && let Layout::Option(inner) = member.child()().layout()
                 {
                     seed.deserialize(Present {
                         decoder: self.decoder,
@@ -743,7 +815,7 @@ impl<'de> MapAccess<'de> for Access<'_, 'de, '_> {
                     .map_err(|error| self.decoder.track(error))?
                 } else {
                     self.decoder
-                        .read_one_profile(members[index].child()(), |decoder| seed.deserialize(decoder))?
+                        .read_one_profile(member.child()(), |decoder| seed.deserialize(decoder))?
                 }
             }
             _ => self.decoder.read_one(|decoder| seed.deserialize(decoder))?,
