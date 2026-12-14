@@ -1,0 +1,15 @@
+[environment]
+python-version = "3.15"
+
+[analysis]
+allowed-unresolved-imports = []
+replace-imports-with-any = []
+respect-type-ignore-comments = false
+strict-equality-semantics = true
+strict-generic-narrowing = true
+
+[rules]
+all = "error"
+
+[terminal]
+error-on-warning = true

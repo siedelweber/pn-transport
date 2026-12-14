@@ -1,0 +1,12 @@
+[project]
+name = "pn-transport-gate"
+version = "0.0.0"
+requires-python = ">=3.15,<3.16"
+
+[tool.ruff]
+required-version = "0.17.7"
+target-version = "py315"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = ["D203", "D213", "COM812", "ISC001"]
