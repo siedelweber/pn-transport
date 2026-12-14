@@ -96,7 +96,7 @@ pub struct Ceilings {
 pub use crate::count::Count;
 
 pub fn begin(allowance: Option<Allowance>) -> Context;
-// Composed operations and nested adapters share Context through a port or scoped permit.
+// Composed productive ports and nested adapters borrow the selected &Lane<'_>.
 ```
 
 **Definition (Explicit selection)** · `def:execution:account-selection-meaning` `None` selects `defaults_v0()` and records that selection in the context. `Some(Bounded(c))` uses every supplied finite ceiling exactly, including zero; a zero value never means unspecified. `Some(Unbounded)` compares against no ceiling in any dimension. There is no sentinel integer or null field meaning unbounded, and no maximum machine integer serving as infinity. A bounded context that has refused an admission remains failed even if its next requested delta is zero. Spending exactly a ceiling is not a failure: an operation that needs no further primitive then completes. Changing the allowance requires a separately requested root operation, not a child operation's fallback or an adapter's private reset. `begin` constructs administrative state; it executes no parser, adapter, resolver or allocator request. Count values and defaults can be constructed before entering the operation (`rule:execution:caller-allowance-and-fallback`).
