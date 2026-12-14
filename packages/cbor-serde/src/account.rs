@@ -6,8 +6,8 @@
 use std::cell::Cell;
 use std::cell::{Ref, RefCell, RefMut};
 use std::cmp::Ordering;
+use std::marker::PhantomData;
 use std::ops::{Deref, DerefMut};
-#[cfg(feature = "test-support")]
 use std::rc::Rc;
 
 pub use crate::count::{Count, CountInputFailure, HostResourceFailure};
@@ -819,6 +819,34 @@ pub struct LaneAccount {
 #[derive(Debug)]
 pub struct Lane<'a> {
     context: &'a Context,
+    coordinate: LaneCoordinate,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum LaneCoordinate {
+    Root,
+}
+
+/// A non-authorizing identity for one account and logical lane.
+#[derive(Debug)]
+pub struct LaneIdentity<'a> {
+    context: &'a Context,
+    coordinate: LaneCoordinate,
+    local_only: PhantomData<Rc<()>>,
+}
+
+impl<'a> LaneIdentity<'a> {
+    /// Compare the account object and logical lane, independent of handle address.
+    #[must_use]
+    pub fn matches(&self, lane: &Lane<'_>) -> bool {
+        std::ptr::eq(self.context, lane.context) && self.coordinate == lane.coordinate
+    }
+
+    /// Borrow the account-wide stop, if one is retained.
+    #[must_use]
+    pub fn stopped(&self) -> Option<Stop<'a>> {
+        self.context.stopped()
+    }
 }
 
 impl LaneAccount {
@@ -830,7 +858,10 @@ impl LaneAccount {
 
     /// Borrow the serial root until the lane and its borrowed results end.
     pub fn root(&mut self) -> Option<Lane<'_>> {
-        Some(Lane { context: &self.context })
+        Some(Lane {
+            context: &self.context,
+            coordinate: LaneCoordinate::Root,
+        })
     }
 
     /// Transfer the reached account report after the root loan ends.
@@ -876,6 +907,16 @@ impl LaneAccount {
 }
 
 impl<'a> Lane<'a> {
+    /// Retain the selected account and logical lane without productive authority.
+    #[must_use]
+    pub fn identity(&self) -> LaneIdentity<'a> {
+        LaneIdentity {
+            context: self.context,
+            coordinate: self.coordinate,
+            local_only: PhantomData,
+        }
+    }
+
     #[cfg(feature = "test-support")]
     pub(crate) fn has_observer(&self, observer: &Rc<dyn AllocationObserver>) -> bool {
         self.context.has_observer(observer)
@@ -956,6 +997,7 @@ impl<'a> AtomicPermit<'a> {
             depth,
             requests,
             resources,
+            coordinate,
         } = self;
         let count = resources.len();
         let mut slots = Vec::new();
@@ -1016,6 +1058,7 @@ impl<'a> AtomicPermit<'a> {
                     account,
                     lease,
                     capacity: resource.capacity,
+                    settlement_lane: coordinate,
                     physical: PhysicalOutcome::Pending,
                     completed: false,
                     release_started: false,
@@ -2502,6 +2545,7 @@ impl Context {
             lease,
             capacity,
             kind,
+            coordinate: LaneCoordinate::Root,
             pending: PendingResident {
                 account: self,
                 capacity: pending_capacity,
@@ -2557,6 +2601,7 @@ impl Context {
             lease,
             capacity,
             kind,
+            coordinate: LaneCoordinate::Root,
             pending: PendingResident {
                 account: self,
                 capacity: pending_capacity,
@@ -2578,7 +2623,9 @@ impl<'a> Lane<'a> {
         cost: PrimitiveCost,
         close: Counters,
     ) -> Result<ReservationPermit<'a>, Stop<'a>> {
-        self.context.reserve_resource(phase, kind, capacity, cost, close)
+        let mut permit = self.context.reserve_resource(phase, kind, capacity, cost, close)?;
+        permit.coordinate = self.coordinate;
+        Ok(permit)
     }
 
     /// Admit custody of an existing resource on this selected lane.
@@ -2593,7 +2640,9 @@ impl<'a> Lane<'a> {
         cost: PrimitiveCost,
         close: Counters,
     ) -> Result<CustodyPermit<'a>, Stop<'a>> {
-        self.context.admit_custody(phase, kind, capacity, cost, close)
+        let mut permit = self.context.admit_custody(phase, kind, capacity, cost, close)?;
+        permit.coordinate = self.coordinate;
+        Ok(permit)
     }
 }
 
@@ -2625,6 +2674,7 @@ pub struct ReservationPermit<'a> {
     lease: ClosingLease<'a>,
     capacity: Count,
     kind: ReservationKind,
+    coordinate: LaneCoordinate,
     pending: PendingResident<'a>,
 }
 
@@ -2640,6 +2690,7 @@ impl<'a> ReservationPermit<'a> {
             mut lease,
             capacity,
             kind,
+            coordinate,
             pending,
         } = self;
         permit.start()?;
@@ -2649,6 +2700,7 @@ impl<'a> ReservationPermit<'a> {
             lease,
             capacity,
             kind,
+            coordinate,
             pending,
         })
     }
@@ -2661,6 +2713,7 @@ pub struct PendingReservation<'a> {
     lease: ClosingLease<'a>,
     capacity: Count,
     kind: ReservationKind,
+    coordinate: LaneCoordinate,
     pending: PendingResident<'a>,
 }
 
@@ -2673,6 +2726,7 @@ impl<'a> PendingReservation<'a> {
             lease,
             capacity,
             kind,
+            coordinate,
             mut pending,
         } = self;
         if kind == ReservationKind::Resident {
@@ -2683,6 +2737,7 @@ impl<'a> PendingReservation<'a> {
             account,
             lease,
             capacity,
+            settlement_lane: coordinate,
             physical: PhysicalOutcome::Pending,
             completed: false,
             release_started: false,
@@ -2712,6 +2767,7 @@ pub struct CustodyPermit<'a> {
     lease: ClosingLease<'a>,
     capacity: Count,
     kind: ReservationKind,
+    coordinate: LaneCoordinate,
     pending: PendingResident<'a>,
 }
 
@@ -2727,6 +2783,7 @@ impl<'a> CustodyPermit<'a> {
             mut lease,
             capacity,
             kind,
+            coordinate,
             mut pending,
         } = self;
         permit.start()?;
@@ -2739,6 +2796,7 @@ impl<'a> CustodyPermit<'a> {
             account,
             lease,
             capacity,
+            settlement_lane: coordinate,
             physical: PhysicalOutcome::Pending,
             completed: false,
             release_started: false,
@@ -2759,6 +2817,7 @@ pub struct RetainedReservation<'a> {
     account: &'a Context,
     lease: ClosingLease<'a>,
     capacity: Count,
+    settlement_lane: LaneCoordinate,
     physical: PhysicalOutcome,
     completed: bool,
     release_started: bool,
@@ -2785,6 +2844,12 @@ impl<'a> RetainedReservation<'a> {
     #[must_use]
     pub fn capacity(&self) -> &Count {
         &self.capacity
+    }
+
+    /// Check the current settlement lane without moving this authority.
+    #[must_use]
+    pub fn belongs_to(&self, lane: &Lane<'_>) -> bool {
+        std::ptr::eq(self.account, lane.context) && self.settlement_lane == lane.coordinate
     }
 
     /// Transfer the reservation's original closing authority to a borrowed result.
@@ -2939,6 +3004,7 @@ pub struct AtomicPermit<'a> {
     depth: Count,
     requests: Counters,
     resources: Vec<AtomicResource>,
+    coordinate: LaneCoordinate,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -3251,6 +3317,7 @@ impl Context {
             depth,
             requests,
             resources: workspace,
+            coordinate: LaneCoordinate::Root,
         })
     }
 }
@@ -3266,7 +3333,9 @@ impl<'a> Lane<'a> {
         call: PrimitiveCost,
         workspace: Vec<AtomicResource>,
     ) -> Result<AtomicPermit<'a>, Stop<'a>> {
-        self.context.admit_atomic(phase, call, workspace)
+        let mut permit = self.context.admit_atomic(phase, call, workspace)?;
+        permit.coordinate = self.coordinate;
+        Ok(permit)
     }
 }
 
@@ -3514,6 +3583,55 @@ mod tests {
             .start()
             .map_err(|_| "start")?
             .acquired())
+    }
+
+    /// ´test:unit:serial-lane-identity-is-account-bound´
+    #[test]
+    fn serial_lane_identity_is_account_bound() -> Result<(), &'static str> {
+        let mut first = LaneAccount::new(begin(Some(Allowance::Unbounded)));
+        let mut second = LaneAccount::new(begin(Some(Allowance::Unbounded)));
+        {
+            let lane = first.root().ok_or("first root")?;
+            let foreign = second.root().ok_or("second root")?;
+            let before = lane.snapshot().map_err(|_| "before")?;
+            let foreign_before = foreign.snapshot().map_err(|_| "foreign before")?;
+            let identity = lane.identity();
+            assert!(identity.matches(&lane));
+            let same_coordinate = super::Lane {
+                context: lane.context,
+                coordinate: super::LaneCoordinate::Root,
+            };
+            assert!(identity.matches(&same_coordinate));
+            assert!(!identity.matches(&foreign));
+            assert!(identity.stopped().is_none());
+            let mut reservation = resident(&lane)?;
+            assert!(reservation.belongs_to(&lane));
+            assert!(!reservation.belongs_to(&foreign));
+            reservation
+                .release_permit(release_cost())
+                .map_err(|_| "release")?
+                .succeeded()
+                .map_err(|_| "settle")?;
+            assert_eq!(foreign.snapshot().map_err(|_| "foreign after")?, foreign_before);
+            assert_eq!(
+                lane.snapshot().map_err(|_| "after")?.spent_or_peak.work,
+                Count::from_u64(1_088)
+            );
+            assert_eq!(before.spent_or_peak.work, Count::zero());
+            assert!(identity.stopped().is_none());
+        }
+        {
+            let identity = {
+                let lane = first.root().ok_or("reissued root")?;
+                let retained = lane.fail(OperationFailure::Storage(StorageFailure { phase: "identity" }));
+                assert_eq!(retained.class(), FailureClass::Storage);
+                lane.identity()
+            };
+            assert_eq!(identity.stopped().ok_or("retained stop")?.class(), FailureClass::Storage);
+        }
+        assert!(first.try_finish().is_ok());
+        assert!(second.try_finish().is_ok());
+        Ok(())
     }
 
     /// ´test:unit:meter-width-three-literal-vector´
@@ -4016,6 +4134,7 @@ mod tests {
         workspace.acquired(0).map_err(|_| "backing")?;
         workspace.enter().map_err(|_| "enter")?.returned(None).map_err(|_| "return")?;
         let mut retained = workspace.take_retained(0).ok_or("retained")?;
+        assert!(retained.belongs_to(&lane));
         workspace.finish().map_err(|_| "workspace finish")?;
         assert_eq!(lane.snapshot().map_err(|_| "snapshot")?.live_buffer_bytes, Count::from_u64(3));
         retained
@@ -4151,6 +4270,7 @@ mod tests {
             .map_err(|_| "custody admit")?
             .accept()
             .map_err(|_| "custody accept")?;
+        assert!(resident.belongs_to(&lane));
         let storage_cost = PrimitiveCost {
             work: Count::from_u64(32),
             resolver_calls: Count::zero(),
