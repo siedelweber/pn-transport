@@ -101,7 +101,7 @@ fn header(schema: &pn_cddl_serde::Schema, rules: &[pn_document::BodyRule]) -> Re
             return Err(EnvelopeEvidenceFailure::BadDirective);
         }
         match name.as_str() {
-            "@pn-envelope" if !marker && arguments.as_slice() == ["1"] && next_directive == 0 => {
+            "@pn-envelope" if !marker && arguments.as_slice() == ["0"] && next_directive == 0 => {
                 marker = true;
                 next_directive = 1;
             }
@@ -291,7 +291,10 @@ pub fn assert_envelope_membership(bytes: &[u8], limits: &InstanceLimits, cell: &
 
 #[cfg(test)]
 mod tests {
-    use super::{EnvelopeEvidenceCell, EnvelopeEvidenceSpec, assert_envelope_evidence, assert_envelope_membership};
+    use super::{
+        EnvelopeEvidenceCell, EnvelopeEvidenceFailure, EnvelopeEvidenceSpec, assert_envelope_evidence,
+        assert_envelope_membership, header,
+    };
     use crate::{
         AssignmentEvidenceError, CaseEvidence, CaseSpec, Coordinate, NamespaceLabel, NamespaceLiteral, Operation, Registry,
         Theory, Version,
@@ -352,7 +355,7 @@ mod tests {
         repr: Repr::Array,
     };
 
-    fn schema_with(namespace: &str) -> Schema {
+    fn schema_with(namespace: &str, marker: &str) -> Schema {
         let limits = SchemaLimits {
             source_bytes: 4096,
             output_bytes: 4096,
@@ -361,7 +364,7 @@ mod tests {
             depth: 16,
         };
         let text = format!(
-            "; @pn-envelope 1\n; @pn-namespace \"{namespace}\"\n; @pn-version 0 0 0\nroot = {{0 => \"com.example\", 1 => [0, 0, uint], 2 => [bool]}}"
+            "; @pn-envelope {marker}\n; @pn-namespace \"{namespace}\"\n; @pn-version 0 0 0\nroot = {{0 => \"com.example\", 1 => [0, 0, uint], 2 => [bool]}}"
         );
         parse_schema(&text, limits)
             .expect("fixed schema parses")
@@ -370,14 +373,30 @@ mod tests {
             .finish()
             .expect("fixed schema resolves")
     }
+
+    /// ´test:unit:envelope-marker-accepts-only-zero´
+    #[test]
+    fn envelope_marker_accepts_only_zero() {
+        let supported = schema_with("com.example", "0");
+        assert!(matches!(
+            header(&supported, &[]),
+            Ok((namespace, version)) if namespace == "com.example" && version == Version::new(0, 0, 0)
+        ));
+
+        for argument in ["1", "2", "00"] {
+            let unsupported = schema_with("com.example", argument);
+            assert_eq!(header(&unsupported, &[]), Err(EnvelopeEvidenceFailure::BadDirective));
+        }
+    }
+
     fn wrong_schema() -> Result<&'static Schema, SchemaEvidenceError> {
         static CELL: OnceLock<Schema> = OnceLock::new();
-        let _ = CELL.get_or_init(|| schema_with("com.other"));
+        let _ = CELL.get_or_init(|| schema_with("com.other", "0"));
         CELL.get().ok_or(SchemaEvidenceError::Provider)
     }
     fn right_schema() -> Result<&'static Schema, SchemaEvidenceError> {
         static CELL: OnceLock<Schema> = OnceLock::new();
-        let _ = CELL.get_or_init(|| schema_with("com.example"));
+        let _ = CELL.get_or_init(|| schema_with("com.example", "0"));
         CELL.get().ok_or(SchemaEvidenceError::Provider)
     }
     fn extra_rule_schema() -> Result<&'static Schema, SchemaEvidenceError> {
@@ -390,7 +409,7 @@ mod tests {
             depth: 16,
         };
         let _ = CELL.get_or_init(|| parse_schema(
-            "; @pn-envelope 1\n; @pn-namespace \"com.example\"\n; @pn-version 0 0 0\n; @pn-instance-rule rule:identity:common-document-reading\nroot = {0 => \"com.example\", 1 => [0, 0, uint], 2 => [bool]}",
+            "; @pn-envelope 0\n; @pn-namespace \"com.example\"\n; @pn-version 0 0 0\n; @pn-instance-rule rule:identity:common-document-reading\nroot = {0 => \"com.example\", 1 => [0, 0, uint], 2 => [bool]}",
             limits).expect("extra rule syntax").into_builder(limits).expect("extra rule builder")
             .finish().expect("extra rule schema"));
         CELL.get().ok_or(SchemaEvidenceError::Provider)
@@ -404,7 +423,7 @@ mod tests {
             work: 4096,
             depth: 16,
         };
-        let text = "; @pn-envelope 1\n; @pn-namespace \"com.example\"\n; @pn-version 0 0 0\nroot = {0 => \"com.example\", 1 => [0, 0, uint], 2 => [uint]}";
+        let text = "; @pn-envelope 0\n; @pn-namespace \"com.example\"\n; @pn-version 0 0 0\nroot = {0 => \"com.example\", 1 => [0, 0, uint], 2 => [uint]}";
         let _ = CELL.get_or_init(|| {
             parse_schema(text, limits)
                 .expect("fixed schema parses")

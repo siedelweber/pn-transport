@@ -158,7 +158,7 @@ fn check_resource_refusals() {
 /// ´test:integration:text-pair-comments´
 #[test]
 fn text_pair_comments() {
-    let external = "; @pn-envelope 1\n; ordinary note\nroot = {0 => uint} ; tail\n";
+    let external = "; @pn-envelope 0\n; ordinary note\nroot = {0 => uint} ; tail\n";
     let draft = parse_schema(external, limits()).expect("external syntax");
     let mut replay = String::new();
     write_schema_draft(&draft, &mut replay, limits()).expect("replay");
@@ -170,7 +170,7 @@ fn text_pair_comments() {
         .expect("checked schema");
     let mut publication = String::new();
     write_schema(&schema, &mut publication, limits()).expect("publication");
-    assert!(publication.contains("@pn-envelope 1"));
+    assert!(publication.contains("@pn-envelope 0"));
     assert!(publication.contains("ordinary note"));
     assert!(publication.contains("tail"));
     assert_eq!(schema.comments().len(), 3);

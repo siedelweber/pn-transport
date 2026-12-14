@@ -880,7 +880,7 @@ mod tests {
                 .finish()
                 .expect("row schema resolves")
         };
-        let source = "; @pn-envelope 1\n; @pn-namespace \"com.example\"\n; @pn-version 0 0 0\n; @pn-instance-rule rule:identity:common-document-reading\nroot = {0 => \"com.example\", 1 => [0, 0, uint], 2 => [* [first, second]]}\nfirst = bstr .size 32\nsecond = bstr .size 32\n";
+        let source = "; @pn-envelope 0\n; @pn-namespace \"com.example\"\n; @pn-version 0 0 0\n; @pn-instance-rule rule:identity:common-document-reading\nroot = {0 => \"com.example\", 1 => [0, 0, uint], 2 => [* [first, second]]}\nfirst = bstr .size 32\nsecond = bstr .size 32\n";
         let schema = parse(source);
         assert!(envelope_body_corresponds(&spec, &schema, 4096).expect("finite rows"));
         let bad_arity = parse(&source.replace("[* [first, second]]", "[* [first]]"));
@@ -925,7 +925,7 @@ mod tests {
                 .finish()
                 .expect("map resolves")
         };
-        let source = "; @pn-envelope 1\n; @pn-namespace \"com.example\"\n; @pn-version 0 0 0\nroot = {0 => \"com.example\", 1 => [0, 0, uint], 2 => body}\nbody = {* key => val}\nkey = key-bytes\nval = val-bytes\nkey-bytes = bstr .size 1\nval-bytes = bstr .size 2\n";
+        let source = "; @pn-envelope 0\n; @pn-namespace \"com.example\"\n; @pn-version 0 0 0\nroot = {0 => \"com.example\", 1 => [0, 0, uint], 2 => body}\nbody = {* key => val}\nkey = key-bytes\nval = val-bytes\nkey-bytes = bstr .size 1\nval-bytes = bstr .size 2\n";
         assert!(envelope_body_corresponds(&spec, &parse(source), 4096).expect("aliased map"));
         let mutants = [
             source.replace("{* key => val}", "[* key, val]"),
@@ -973,7 +973,7 @@ mod tests {
             work: 4096,
             depth: 16,
         };
-        let schema = parse_schema("; @pn-envelope 1\n; @pn-namespace \"com.example\"\n; @pn-version 0 0 0\nroot = {0 => \"com.example\", 1 => [0, 0, uint], 2 => {* key => val}}\nkey = bstr .size 2\nval = bstr .size 1\n",
+        let schema = parse_schema("; @pn-envelope 0\n; @pn-namespace \"com.example\"\n; @pn-version 0 0 0\nroot = {0 => \"com.example\", 1 => [0, 0, uint], 2 => {* key => val}}\nkey = bstr .size 2\nval = bstr .size 1\n",
             schema_limits).expect("mutant syntax").into_builder(schema_limits).expect("mutant builder")
             .finish().expect("mutant schema");
         let profile = Profile::declared(Mode::Canonical, Repr::Array, NonePolicy::Explicit, &MAP).expect("map layout");
@@ -1014,7 +1014,7 @@ mod tests {
             work: 4096,
             depth: 16,
         };
-        let source = "; @pn-envelope 1\n; @pn-namespace \"com.example\"\n; @pn-version 0 0 0\nroot = {0 => \"com.example\", 1 => [0, 0, uint], 2 => {* key => val}}\nkey = bstr .size 1\nval = bstr .size 2\n";
+        let source = "; @pn-envelope 0\n; @pn-namespace \"com.example\"\n; @pn-version 0 0 0\nroot = {0 => \"com.example\", 1 => [0, 0, uint], 2 => {* key => val}}\nkey = bstr .size 1\nval = bstr .size 2\n";
         let mutations = [
             ("collection", source.replace("{* key => val}", "[* key, val]"), &FIELDS[..]),
             ("occurrence", source.replace("{* key => val}", "{+ key => val}"), &FIELDS[..]),
@@ -1064,7 +1064,7 @@ mod tests {
             depth: 16,
         };
         let schema = parse_schema(
-            "; @pn-envelope 1\n; @pn-namespace \"com.example\"\n; @pn-version 0 0 0\nroot = {0 => \"com.example\", 1 => [0, 0, uint], 2 => [* [first]]}\nfirst = bstr .size 32\n",
+            "; @pn-envelope 0\n; @pn-namespace \"com.example\"\n; @pn-version 0 0 0\nroot = {0 => \"com.example\", 1 => [0, 0, uint], 2 => [* [first]]}\nfirst = bstr .size 32\n",
             schema_limits,
         )
         .expect("mutant syntax")

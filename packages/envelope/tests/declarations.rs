@@ -179,7 +179,7 @@ fn schema() -> Result<&'static Schema, pn_document::__private::SchemaEvidenceErr
     static SCHEMA: OnceLock<Schema> = OnceLock::new();
     let _ = SCHEMA.get_or_init(|| {
         let limits = SchemaLimits { source_bytes: 4096, output_bytes: 4096, allocation_bytes: 4 * 1024 * 1024, work: 4096, depth: 16 };
-        parse_schema("; @pn-envelope 1\n; @pn-namespace \"com.example\"\n; @pn-version 0 0 0\nroot = {0 => \"com.example\", 1 => [0, 0, uint], 2 => [bool]}", limits)
+        parse_schema("; @pn-envelope 0\n; @pn-namespace \"com.example\"\n; @pn-version 0 0 0\nroot = {0 => \"com.example\", 1 => [0, 0, uint], 2 => [bool]}", limits)
             .expect("fixed schema parses")
             .into_builder(limits).expect("fixed schema builder")
             .finish().expect("fixed schema resolves")
@@ -268,7 +268,7 @@ fn nonzero_alias_schema() -> Result<&'static Schema, pn_document::__private::Sch
     static SCHEMA: OnceLock<Schema> = OnceLock::new();
     let _ = SCHEMA.get_or_init(|| {
         let limits = SchemaLimits { source_bytes: 4096, output_bytes: 4096, allocation_bytes: 4 * 1024 * 1024, work: 4096, depth: 16 };
-        parse_schema("; @pn-envelope 1\n; @pn-namespace \"com.example.alias-seven\"\n; @pn-version 7 4 9\nroot = {0 => \"com.example.alias-seven\", 1 => [7, 4, uint], 2 => [bool]}", limits)
+        parse_schema("; @pn-envelope 0\n; @pn-namespace \"com.example.alias-seven\"\n; @pn-version 7 4 9\nroot = {0 => \"com.example.alias-seven\", 1 => [7, 4, uint], 2 => [bool]}", limits)
             .expect("nonzero alias schema parses")
             .into_builder(limits).expect("nonzero alias schema builder")
             .finish().expect("nonzero alias schema resolves")
@@ -312,7 +312,7 @@ fn words_schema() -> Result<&'static Schema, pn_document::__private::SchemaEvide
     static CELL: OnceLock<Schema> = OnceLock::new();
     let _ = CELL.get_or_init(|| {
         let limits = SchemaLimits { source_bytes: 4096, output_bytes: 4096, allocation_bytes: 4 * 1024 * 1024, work: 4096, depth: 16 };
-        parse_schema("; @pn-envelope 1\n; @pn-namespace \"com.example.words\"\n; @pn-version 0 0 0\nroot = {0 => \"com.example.words\", 1 => [0, 0, uint], 2 => [bstr .size 32]}", limits)
+        parse_schema("; @pn-envelope 0\n; @pn-namespace \"com.example.words\"\n; @pn-version 0 0 0\nroot = {0 => \"com.example.words\", 1 => [0, 0, uint], 2 => [bstr .size 32]}", limits)
             .expect("word schema parses")
             .into_builder(limits).expect("word schema builder")
             .finish().expect("word schema resolves")
@@ -355,7 +355,7 @@ fn rows_schema() -> Result<&'static Schema, pn_document::__private::SchemaEviden
     let _ = CELL.get_or_init(|| {
         let limits = SchemaLimits { source_bytes: 4096, output_bytes: 4096, allocation_bytes: 4 * 1024 * 1024, work: 4096, depth: 16 };
         parse_schema(
-            "; @pn-envelope 1\n; @pn-namespace \"com.example.rows\"\n; @pn-version 0 0 0\n; @pn-instance-rule rule:identity:common-document-reading\nroot = {0 => \"com.example.rows\", 1 => [0, 0, uint], 2 => [* [first, second]]}\nfirst = bstr .size 32\nsecond = bstr .size 32\n",
+            "; @pn-envelope 0\n; @pn-namespace \"com.example.rows\"\n; @pn-version 0 0 0\n; @pn-instance-rule rule:identity:common-document-reading\nroot = {0 => \"com.example.rows\", 1 => [0, 0, uint], 2 => [* [first, second]]}\nfirst = bstr .size 32\nsecond = bstr .size 32\n",
             limits,
         )
         .expect("rows schema parses")
@@ -559,7 +559,7 @@ fn build_byte_map_schema() -> Schema {
         builder.rule(rule("key-cell", byte_rule("32"))).expect("map key rule");
         builder.rule(rule("value-cell", byte_rule("32"))).expect("map value rule");
         for (directive, arguments) in [
-            ("@pn-envelope", vec!["1".to_owned()]),
+            ("@pn-envelope", vec!["0".to_owned()]),
             ("@pn-namespace", vec!["\"com.example.byte-map\"".to_owned()]),
             ("@pn-version", vec!["0".to_owned(), "0".to_owned(), "0".to_owned()]),
         ] {
@@ -664,7 +664,7 @@ fn variant_byte_map_schema(namespace: &str, alias_body: bool, key_width: usize, 
         builder.rule(rule).expect("variant map rule");
     }
     for (directive, arguments) in [
-        ("@pn-envelope", vec!["1".to_owned()]),
+        ("@pn-envelope", vec!["0".to_owned()]),
         ("@pn-namespace", vec![format!("\"{namespace}\"")]),
         ("@pn-version", vec!["0".to_owned(), "0".to_owned(), "0".to_owned()]),
     ] {
@@ -755,7 +755,7 @@ fn sequence_schema(source: &str) -> Schema {
 fn plain_sequence_schema() -> Result<&'static Schema, pn_document::__private::SchemaEvidenceError> {
     static CELL: OnceLock<Schema> = OnceLock::new();
     let _ = CELL.get_or_init(|| sequence_schema(
-        "; @pn-envelope 1\n; @pn-namespace \"com.example.sequence\"\n; @pn-version 0 0 0\n; @pn-instance-rule rule:xchg:document-sequences\nroot = {0 => \"com.example.sequence\", 1 => [0, 0, uint], 2 => [+ word]}\nword = bstr .size 32\n"
+        "; @pn-envelope 0\n; @pn-namespace \"com.example.sequence\"\n; @pn-version 0 0 0\n; @pn-instance-rule rule:xchg:document-sequences\nroot = {0 => \"com.example.sequence\", 1 => [0, 0, uint], 2 => [+ word]}\nword = bstr .size 32\n"
     ));
     CELL.get().ok_or(pn_document::__private::SchemaEvidenceError::Provider)
 }
@@ -763,7 +763,7 @@ fn plain_sequence_schema() -> Result<&'static Schema, pn_document::__private::Sc
 fn reference_sequence_schema() -> Result<&'static Schema, pn_document::__private::SchemaEvidenceError> {
     static CELL: OnceLock<Schema> = OnceLock::new();
     let _ = CELL.get_or_init(|| sequence_schema(
-        "; @pn-envelope 1\n; @pn-namespace \"com.example.reference-sequence\"\n; @pn-version 0 0 0\n; @pn-instance-rule rule:xchg:document-sequences\nroot = {0 => \"com.example.reference-sequence\", 1 => [0, 0, uint], 2 => [* word]}\nword = bstr .size 32\n"
+        "; @pn-envelope 0\n; @pn-namespace \"com.example.reference-sequence\"\n; @pn-version 0 0 0\n; @pn-instance-rule rule:xchg:document-sequences\nroot = {0 => \"com.example.reference-sequence\", 1 => [0, 0, uint], 2 => [* word]}\nword = bstr .size 32\n"
     ));
     CELL.get().ok_or(pn_document::__private::SchemaEvidenceError::Provider)
 }
@@ -1993,7 +1993,7 @@ fn flat_sequence_fixed_evidence() {
         };
         assert!(inspect(&changed, schema).is_err());
     }
-    let source = "; @pn-envelope 1\n; @pn-namespace \"com.example.sequence\"\n; @pn-version 0 0 0\n; @pn-instance-rule rule:xchg:document-sequences\nroot = {0 => \"com.example.sequence\", 1 => [0, 0, uint], 2 => [+ word]}\nword = bstr .size 32\n";
+    let source = "; @pn-envelope 0\n; @pn-namespace \"com.example.sequence\"\n; @pn-version 0 0 0\n; @pn-instance-rule rule:xchg:document-sequences\nroot = {0 => \"com.example.sequence\", 1 => [0, 0, uint], 2 => [+ word]}\nword = bstr .size 32\n";
     let occurrence = sequence_schema(&source.replace("[+ word]", "[* word]"));
     assert!(inspect(binding, &occurrence).is_err());
     let width = sequence_schema(&source.replace(".size 32", ".size 31"));
@@ -3002,7 +3002,7 @@ fn wrong_rule_schema() -> Result<&'static Schema, pn_document::__private::Schema
     let _ = CELL.get_or_init(|| {
         let limits = SchemaLimits { source_bytes: 4096, output_bytes: 4096, allocation_bytes: 4 * 1024 * 1024, work: 4096, depth: 16 };
         parse_schema(
-            "; @pn-envelope 1\n; @pn-namespace \"com.example.rows\"\n; @pn-version 0 0 0\n; @pn-instance-rule rule:identity:another-rule\nroot = {0 => \"com.example.rows\", 1 => [0, 0, uint], 2 => [* [first, second]]}\nfirst = bstr .size 32\nsecond = bstr .size 32\n",
+            "; @pn-envelope 0\n; @pn-namespace \"com.example.rows\"\n; @pn-version 0 0 0\n; @pn-instance-rule rule:identity:another-rule\nroot = {0 => \"com.example.rows\", 1 => [0, 0, uint], 2 => [* [first, second]]}\nfirst = bstr .size 32\nsecond = bstr .size 32\n",
             limits,
         )
         .expect("wrong-rule syntax")
@@ -3018,7 +3018,7 @@ fn missing_rule_schema() -> Result<&'static Schema, pn_document::__private::Sche
     let _ = CELL.get_or_init(|| {
         let limits = SchemaLimits { source_bytes: 4096, output_bytes: 4096, allocation_bytes: 4 * 1024 * 1024, work: 4096, depth: 16 };
         parse_schema(
-            "; @pn-envelope 1\n; @pn-namespace \"com.example.rows\"\n; @pn-version 0 0 0\nroot = {0 => \"com.example.rows\", 1 => [0, 0, uint], 2 => [* [first, second]]}\nfirst = bstr .size 32\nsecond = bstr .size 32\n",
+            "; @pn-envelope 0\n; @pn-namespace \"com.example.rows\"\n; @pn-version 0 0 0\nroot = {0 => \"com.example.rows\", 1 => [0, 0, uint], 2 => [* [first, second]]}\nfirst = bstr .size 32\nsecond = bstr .size 32\n",
             limits,
         )
         .expect("missing-rule syntax")
