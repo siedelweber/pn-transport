@@ -427,6 +427,7 @@
 |`cargo +nightly clippy --workspace --all-targets --offline --locked --profile gate -- -D warnings`|Workspace Rust lint under its configured lint policy.|
 |`cargo +nightly clippy --workspace --all-targets --all-features --offline --locked --profile gate -- -D warnings`|Lint exported test support and feature-gated code, including scoped lint expectations; feature union does not witness independence.|
 |`cargo +nightly clippy --workspace --all-targets --all-features --offline --locked --release -- -D warnings`|Lint release-only paths and expectations with the same configured source discipline.|
+|`cargo +nightly clippy --workspace --all-targets --offline --locked --release -- -D warnings`|Default release workspace lint, including code hidden by feature union.|
 |`cargo +nightly test --workspace --exclude pn-transport-verification --lib --bins --tests --offline --locked --profile gate`|Ordinary package tests, including private assertion evidence and integration targets selected by manifests.|
 |`cargo +nightly test --workspace --doc --offline --locked --profile gate`|Public examples and compile-fail documentation.|
 |`cargo +nightly check --workspace --benches --examples --offline --locked --profile gate`|Retained benchmark/example compilation.|
@@ -439,7 +440,7 @@
 
 **Explanation (Lower feature selections)** · `expl:testing:cargo-lower` These commands preserve every lower-package feature-specific entry check. New integration support may add `required-features` targets, but must not hide a retained test behind a feature none of these commands selects. The dedicated support commands below select additional inspection/adapters explicitly (`impl:cbor:native-values-entry`), (`impl:execution:account-entry-batteries`), (`verif:composition:naming-entry`).
 
-**Table (Lower Cargo invocations)** · `tab:testing:cargo-lower`
+**Table (Lower Cargo invocations)** · `tab:testing:cargo-lower` The document-derive and no-default envelope-derive release Clippy selections qualify profile-dependent expectations and generated declaration paths under their selected features. Gate-profile results do not establish release behavior, and an all-feature selection can hide default or no-default paths (`rule:testing:lint-contract`), (`dec:testing:design-tools`).
 
 |Exact invocation|Coverage|
 |----------------|--------|
@@ -474,6 +475,8 @@
 |`cargo +nightly clippy -p pn-envelope --all-targets --no-default-features --features derive --no-deps --offline --locked --profile gate -- -D warnings`|Envelope derive.|
 |`cargo +nightly test -p pn-envelope --no-default-features --features derive,naming --offline --locked --profile gate`|Envelope declarations with naming.|
 |`cargo +nightly test -p pn-envelope --no-default-features --features derive,naming --test declarations_release --test declarations --offline --locked --release`|Explicit release evidence without debug providers.|
+|`cargo +nightly clippy -p pn-document --all-targets --features derive --no-deps --offline --locked --release -- -D warnings`|Document derive and declaration fixtures in release.|
+|`cargo +nightly clippy -p pn-envelope --all-targets --no-default-features --features derive --no-deps --offline --locked --release -- -D warnings`|Envelope derive and declaration fixtures in release without default features.|
 
 **Explanation (New support and upper facilities)** · `expl:testing:cargo-new` The following proposed package selections add the designed support and owned upper facilities. Integration files remain ordinary tests so these package commands select them; the guide index identifies the file and case for each control. Inspection and assertion tests use the same support implementation in release. The owned engine's dedicated memory-model command over the selected bumpalo fork must be fixed before that implementation is admitted; these Cargo tests do not stand in for it (`tab:testing:parts`), (`cav:testing:release-and-soundness`).
 
