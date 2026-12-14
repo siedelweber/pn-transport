@@ -3,6 +3,7 @@
 #![cfg(feature = "blake3")]
 
 use pn_hash::{Blake3Algorithm, Blake3Hasher, ByteAlgorithm, ByteHashState, Hasher};
+use std::fmt::Write as _;
 
 // BLAKE3 authors' ordinary-mode vectors at public source revision
 // 282d06646f0f47d90091e3413d0be2ba5bee3b1e, test_vectors/test_vectors.json.
@@ -105,4 +106,24 @@ fn ordinary_one() {
 fn ordinary_chunk_edges() {
     check_protocol_row(ROWS[2]);
     check_protocol_row(ROWS[3]);
+}
+
+fn check_block_edge(length: usize, expected: &str) {
+    let cycle: Vec<u8> = (0..=250).collect();
+    let input: Vec<u8> = cycle.iter().copied().cycle().take(length).collect();
+    for partition in [0, 1024] {
+        let mut actual = String::with_capacity(64);
+        for byte in protocol_result(&input, partition, false) {
+            assert!(write!(&mut actual, "{byte:02x}").is_ok());
+        }
+        assert_eq!(actual, expected, "input length {length}, partition {partition}");
+    }
+}
+
+/// ´test:integration:ordinary-block-edges´
+#[test]
+fn ordinary_block_edges() {
+    // The authors' ordinary-mode rows 1024 and 1025 at the source revision named above `ROWS`, first 32 output bytes.
+    check_block_edge(1024, "42214739f095a406f3fc83deb889744ac00df831c10daa55189b5d121c855af7");
+    check_block_edge(1025, "d00278ae47eb27b34faecf67b4fe263f82d5412916c1ffd97c8cb7fb814b8444");
 }
