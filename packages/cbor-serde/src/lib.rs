@@ -9,7 +9,9 @@ pub use error::DecodeError;
 #[doc(hidden)]
 pub use serde_core as serde;
 
-#[cfg(feature = "serde")]
+#[cfg(any(feature = "serde", feature = "value"))]
+pub mod account;
+#[cfg(any(feature = "serde", feature = "value"))]
 mod count;
 #[cfg(feature = "serde")]
 mod de;
@@ -189,6 +191,8 @@ pub mod decode;
 #[cfg(feature = "value")]
 #[doc(hidden)]
 pub mod encode;
+#[cfg(feature = "value")]
+pub mod extents;
 #[cfg(any(feature = "value", feature = "serde"))]
 mod grammar;
 #[cfg(feature = "value")]
