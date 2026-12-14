@@ -258,7 +258,7 @@ fn main() {
 |Case|Required observation|
 |----|--------------------|
 |Handwritten label, borrowed friend and owned fresh object|All complete through the manual traits; siblings share retained parent data; no static lifetime or parent clone is required.|
-|Two query siblings, first Pending and second Ready|Both are invoked before the first completes; their output slots remain in collected order.|
+|Selected coordinator with two query siblings, first Pending and second Ready, both results selected for the answer|Both are invoked before the first completes, because each newly installed task receives its initial attempt (`dec:execution:engine-queues`); their output slots remain in collected order. Another physical realization, including one that runs these siblings one at a time, and permitted omission of speculative work under (`dec:execution:engine-prune`) are compared by their prescribed answer and account, without requiring this overlap observation (`dec:execution:engine-concurrency`), (`inv:execution:action-accounting-depends-only-on-the-accounted-question`), (`alg:testing:allowance-witness`).|
 |Alias groups and repeated fragments|One invocation per active collected group; distinct aliases remain separate calls.|
 |Concrete implementation default differs from interface default|Invocation uses the concrete field's checked default, while preparation retains declared-type provenance.|
 |Deep nested objects, lists and wrappers|Parse/collection inputs and completion/drop use bounded host stacks with sufficient bounded and explicit-unbounded accounts.|
