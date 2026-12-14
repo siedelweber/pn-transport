@@ -318,6 +318,8 @@ if [[ $failed == 0 ]]; then step test-cbor-serde-only cargo test -p pn-cbor-serd
 fi
 if [[ $failed == 0 ]]; then step test-cbor-profiles cargo test -p pn-cbor-serde --no-default-features --features serde,alloc,value,derive --offline --locked --profile gate
 fi
+if [[ $failed == 0 ]]; then step test-cbor-account cargo test -p pn-cbor-serde --no-default-features --features serde,alloc,value,derive,test-support --offline --locked --profile gate
+fi
 if [[ $failed == 0 ]]; then step test-cbor-profiles-release cargo test -p pn-cbor-serde --no-default-features --features serde,alloc,value,derive --offline --locked --release
 fi
 if [[ $failed == 0 ]]; then step lint-document cargo clippy -p pn-document --all-targets --no-deps --offline --locked --profile gate -- -D warnings
