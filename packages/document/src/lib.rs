@@ -5,6 +5,7 @@
 #[cfg(all(test, feature = "derive", debug_assertions))]
 extern crate self as pn_document;
 
+pub mod adapters;
 mod binding;
 mod declaration;
 #[doc(hidden)]
