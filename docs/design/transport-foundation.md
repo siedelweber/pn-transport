@@ -268,7 +268,7 @@
 
 ## Remaining design boundaries · `sec:transport:foundation-open-boundaries`
 
-**Caveat (Scoped completion)** · `cav:transport:foundation-completion-limits` The remaining choices in (`sec:transport:foundation-set-choices`) still bound facility readiness, among them strong sealed access, media admission and consumer migration (`open:composition:strong-sealed-access-design`), (`open:documents:media-admission-grammar`), (`open:compatibility:foundation-consumer-migration`). An implementation unable to preserve the adopted basis reports that divergence; it does not silently revise the basis (`dec:transport:basis-precedence`).
+**Caveat (Scoped completion)** · `cav:transport:foundation-completion-limits` The remaining waits in (`sec:transport:foundation-set-choices`) still bound facility readiness, among them external-storage strong sealed access, media checker qualification and consumer adoption evidence (`open:composition:strong-sealed-access-design`), (`open:documents:admission-media-evidence`), (`open:compatibility:foundation-consumer-migration`). An implementation unable to preserve the adopted basis reports that divergence; it does not silently revise the basis (`dec:transport:basis-precedence`).
 
 ## Typed stable document authoring · `sec:documents:foundation-typed-authoring`
 
