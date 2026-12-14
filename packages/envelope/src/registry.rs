@@ -229,8 +229,6 @@ impl Registry {
     ///     .expect_err("key 3 is new and required");
     /// assert!(matches!(err, AcquireError::InclusionViolated { against: 0, .. }));
     /// ```
-    // Justified: the public acquisition API takes ownership of the coordinate and theory as one acquisition request.
-    #[allow(clippy::needless_pass_by_value)]
     ///
     /// # Errors
     /// Returns an acquisition error for coordinate mismatch, implicit restraint reach, nonincreasing acquisition, changed theory or invalid minor extension.

@@ -163,7 +163,7 @@ impl DocumentReadPolicy {
     }
 
     // Justified: only the staged reader tests create a policy until the first document family provides a library caller.
-    #[allow(dead_code)]
+    #[cfg_attr(not(test), expect(dead_code, reason = "document family caller pending"))]
     pub(crate) fn new(
         descriptor: &'static Descriptor,
         held: &'static Registry,
@@ -357,7 +357,7 @@ impl StageDriver {
 
 /// Run the one precedence chain before lending a materialized value.
 // Justified: only the stage-order tests call this driver until a document family's reader supplies the stage work.
-#[allow(dead_code)]
+#[cfg_attr(not(test), expect(dead_code, reason = "document reader stage work pending"))]
 pub(crate) fn drive_read(
     policy: &DocumentReadPolicy,
     input: Option<&[u8]>,
