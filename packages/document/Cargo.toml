@@ -65,6 +65,8 @@ default = []
 derive = ["dep:pn-document-derive", "dep:serde", "dep:serde_core"]
 hash-protocol = ["dep:pn-hash"]
 naming = ["hash-protocol"]
+blake3 = ["hash-protocol", "pn-hash/blake3"]
+test-support = ["pn-cbor-serde/test-support"]
 
 [dependencies]
 serde_core = { workspace = true, features = ["alloc"], optional = true }
@@ -82,3 +84,4 @@ tracing.workspace = true
 [dev-dependencies]
 pn-cbor-serde = { workspace = true, features = ["serde", "value", "alloc", "test-support"] }
 pn-testkit.workspace = true
+pn-transport-test-fixtures = { path = "../../testing/fixtures" }

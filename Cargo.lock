@@ -1288,6 +1288,7 @@ dependencies = [
  "pn-document-derive",
  "pn-hash",
  "pn-testkit",
+ "pn-transport-test-fixtures",
  "regexml",
  "serde",
  "serde_core",

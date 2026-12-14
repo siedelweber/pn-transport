@@ -17,6 +17,8 @@ pub mod internal;
 mod name;
 mod publication;
 mod rows;
+#[cfg(feature = "test-support")]
+pub mod test_support;
 #[cfg(feature = "derive")]
 mod wire;
 

@@ -9,7 +9,7 @@ import sys
 FEATURE_CLASSES = {
     "pn-cbor-serde": {"default": "production", "alloc": "production", "serde": "production", "derive": "production", "value": "production", "test-support": "development-only"},
     "pn-cddl-serde": {},
-    "pn-document": {"default": "production", "derive": "production", "hash-protocol": "production", "naming": "production"},
+    "pn-document": {"default": "production", "derive": "production", "hash-protocol": "production", "naming": "production", "blake3": "production", "test-support": "development-only"},
     "pn-document-derive": {"default": "production"},
     "pn-envelope": {"default": "production", "derive": "production", "naming": "production"},
     "pn-interchange": {},
