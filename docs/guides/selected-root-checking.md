@@ -39,11 +39,11 @@ impl<'model, 'source, 'account> RetainedTheoryFailure<'model, 'source, 'account>
 // pn_document::evaluation::root; frozen except where a line says otherwise
 // Debug is implemented by hand, writing the entry count, without requiring it of AdmittedEntry.
 pub struct AdmittedRegistry<'supplier> { entries: Vec<AdmittedEntry<'supplier>> }
-#[derive(Clone)]
+#[derive(Clone, Copy)]
 pub(crate) enum AdmittedEntry<'supplier> {
-    Predicate(&'supplier crate::adapters::matching::MatchingEntry),
-    PrefixGrammar(&'supplier crate::adapters::matching::MatchingEntry),
-    Membership(&'supplier crate::adapters::matching::MatchingEntry),
+    Predicate(crate::adapters::matching::MatchingEntry<'supplier>),
+    PrefixGrammar(crate::adapters::matching::MatchingEntry<'supplier>),
+    Membership(crate::adapters::matching::MatchingEntry<'supplier>),
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum RegistryRole { Predicate, PrefixGrammar, Membership, Source, ObservationSink }
@@ -111,9 +111,9 @@ impl AcceptedSetExclusion { pub fn identity(&self) -> &str; }
 #[derive(Debug)]
 pub struct AcceptedSetEvidence { /* private admitted consumer and supplier evidence */ }
 // Debug is implemented by hand over the admitted semantic and cost identities.
-pub struct AdmittedMembership<'supplier> { entry: &'supplier crate::adapters::matching::MatchingEntry }
+pub struct AdmittedMembership<'supplier> { entry: crate::adapters::matching::MatchingEntry<'supplier> }
 impl<'supplier> AdmittedMembership<'supplier> {
-    pub(crate) fn entry(&self) -> &'supplier crate::adapters::matching::MatchingEntry;
+    pub(crate) fn entry(&self) -> &crate::adapters::matching::MatchingEntry<'supplier>;
 }
 #[derive(Debug)]
 pub struct AcceptedSetBinding<'description> {
