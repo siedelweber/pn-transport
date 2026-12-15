@@ -33,7 +33,7 @@ pub trait ByteHashState {
 }
 ```
 
-**Signature (Declaration and support)** · `sig:composition:declared-names-declarations` The public `name.rs` surface behind `naming`, re-exported at the crate root, declares the complete type key, procedure and borrowed support. `Procedure` binds one reading, input form, parameters, algorithm identifier, width, vectors and uniqueness flag. `Support::prepare` borrows the caller's separate immutable procedure, admitted-algorithm and profile sequences and their backing for its lifetime, without requiring static storage or taking supplier state. An outside supplier obtains an `AdmittedHashAlgorithm` through the public fallible borrowing constructor in `pn_document::adapters::hashing` under `hash-protocol`, then lends it in the algorithm sequence; a raw `ByteAlgorithm` or identifier alone cannot enter support (`dec:composition:naming-support`), (`sig:adapters:custom-hash`), (`dec:adapters:hash-entry`). The admitted handle is the public borrowing route fixed by (`sig:adapters:custom-hash`), and naming borrows it without a second erasure boundary. The naming constructor validates syntax and declaration consistency in sequence order and searches preceding entries for duplicate identifiers before returning usable support. Invalid syntax, duplicates and inconsistent declarations return located `Nonconforming` with role and declaration position; an account stop keeps its own class, and failure leaves caller sequences and handles owned by the caller. Construction starts no hash session and creates no registry entry. Later resolution searches procedure, then its algorithm, compares their declared output lengths and refuses an unequal pair as located `Nonconforming`, has the adapter repeat its admission check on the selected algorithm's handle, then searches the required profile; missing or invalid support stops the dependent search. That check compares the procedure's `algorithm_id` with the identifier the handle retains and requests no cost identity, because lending the admitted handle selects its cost admission (`dec:composition:naming-logical-lookups`), (`dec:adapters:admission-check`), (`dec:adapters:resolve`). Identifier equality compares exact octet lengths first and stops on unequal lengths without inspecting payload; equal lengths compare corresponding octets in admitted 1,024-octet blocks and a final shorter block, retaining the full block containing a first unequal octet (`dec:composition:naming-key-equality`), (`dec:execution:account-logical-lookup`). `resolve_type` returns a borrowed `ResolvedNameType` with its single declared flag, without hashing; unknown required support is `Unsupported`. `resolve_type` pays one 20-W prepared-use action for its supplied `Support` and then the lookup, comparison and admission-check traces, while `Support::prepare` pays the full validation of its sequences and no prepared-use action, regardless of physical cache or index (`dec:composition:naming-logical-lookups`), (`dec:execution:account-logical-reuse`). Both construction and resolution take the caller's selected productive lane under (`dec:execution:account-shared-borrow`).
+**Signature (Declaration and support)** · `sig:composition:declared-names-declarations` The public `name.rs` surface behind `naming`, re-exported at the crate root, declares the complete type key, procedure and borrowed support. `Procedure` binds one reading, input form, parameters, algorithm identifier, width, vectors and uniqueness flag. `Support::prepare` borrows the caller's separate immutable procedure, admitted-algorithm and profile sequences and their backing for its lifetime, without requiring static storage or taking supplier state. An outside supplier obtains an `AdmittedHashAlgorithm` through the public fallible borrowing constructor in `pn_document::adapters::hashing` under `hash-protocol`, then lends it in the algorithm sequence; a raw `ByteAlgorithm` or identifier alone cannot enter support (`dec:composition:naming-support`), (`sig:adapters:custom-hash`), (`dec:adapters:hash-entry`). The admitted handle is the public borrowing route fixed by (`sig:adapters:custom-hash`), and naming borrows it without a second erasure boundary. The naming constructor validates syntax and declaration consistency in sequence order and searches preceding entries for duplicate identifiers before returning usable support. Invalid syntax, duplicates and inconsistent declarations return located `Nonconforming` with role and declaration position; an account stop keeps its own class, and failure leaves caller sequences and handles owned by the caller. Construction starts no hash session and creates no registry entry. Later resolution searches procedure, then its algorithm, compares their declared output lengths and refuses an unequal pair as located `Nonconforming`, has the adapter repeat its admission check on the selected algorithm's handle, then searches the required profile; missing or invalid support stops the dependent search. That check compares the procedure's `algorithm_id` with the identifier the handle retains and requests no cost identity, because lending the admitted handle selects its cost admission (`dec:composition:naming-logical-lookups`), (`dec:adapters:admission-check`), (`dec:adapters:resolve`). Identifier equality compares exact octet lengths first and stops on unequal lengths without inspecting payload; equal lengths compare corresponding octets in admitted 1,024-octet blocks and a final shorter block, retaining the full block containing a first unequal octet (`dec:composition:naming-key-equality`), (`dec:execution:account-logical-lookup`). `resolve_type` returns a borrowed `ResolvedNameType` with its single declared flag, without hashing; unknown required support is `Unsupported`. `resolve_type` pays one 20-W prepared-use action for its supplied `Support` and then the lookup, comparison and admission-check traces, while `Support::prepare` pays the full validation of its sequences and no prepared-use action, regardless of physical cache or index (`dec:composition:naming-logical-lookups`), (`dec:execution:account-logical-reuse`). Both construction and resolution take the caller's selected productive lane under (`dec:execution:account-shared-borrow`). The fields of `ResolvedNameType` and `ResolvedName` are visible only within `name` and its child modules. The rest of the crate reads them through the `pub(crate)` readers below, which resolve no support, compare no content and admit no action of their own; the declaration gives the identifier, input form, algorithm and width (`sig:composition:naming-carriers`).
 
 ```rust
 // Frozen: declared in src/name.rs behind feature "naming"; callers write
@@ -76,6 +76,11 @@ pub struct ResolvedNameType<'support> {
     kind: NameKind<'support>,
     implementation: &'support AdmittedHashAlgorithm<'support>,
 }
+impl<'support> ResolvedNameType<'support> {
+    pub(crate) fn kind(&self) -> &NameKind<'support>;
+    pub(crate) fn claims_uniqueness(&self) -> bool;
+    pub(crate) fn declaration(&self) -> &'support Procedure<'support>;
+}
 pub fn resolve_type<'support>(
     name_type: NameType<'_>, support: &'support Support<'support>, lane: &Lane<'_>,
 ) -> Result<ResolvedNameType<'support>, OperationFailure>;
@@ -90,7 +95,7 @@ pub fn resolve_type<'support>(
 // pn_document::EncodedName and so on, and the crate writes crate::name::read_reference.
 pub struct EncodedName<'input> { procedure: &'input str, kind: NameKind<'input>, digest: &'input [u8] }
 pub struct ResolvedName<'input, 'support> {
-    name_type: ResolvedNameType<'support>, digest: &'input [u8],
+    pub(super) name_type: ResolvedNameType<'support>, pub(super) digest: &'input [u8],
 }
 pub struct TypedReference<'input, 'contract, 'support> {
     name: ResolvedName<'input, 'support>,
@@ -106,6 +111,8 @@ pub struct OwnedName<'support> {
     digest: Vec<u8>,
 }
 impl<'input, 'support> ResolvedName<'input, 'support> {
+    pub(crate) fn name_type(&self) -> &ResolvedNameType<'support>;
+    pub(crate) fn digest(&self) -> &'input [u8];
     pub fn to_owned_name(&self, lane: &Lane<'_>)
         -> Result<OwnedName<'support>, OperationFailure>;
 }
@@ -141,9 +148,9 @@ pub struct SubjectOrigin<'input> { pub binding: &'input str, pub ordinal: Count 
 // pn_document::RetainedSubject, pn_document::check_name and so on.
 // CompleteBytes: unresolved concrete provider-backed representation.
 pub struct RetainedSubject<'input, 'contract> {
-    bytes: CompleteBytes<'input>,
-    checked: Option<CheckedView<'input, 'contract>>,
-    origin: SubjectOrigin<'input>,
+    pub(super) bytes: CompleteBytes<'input>,
+    pub(super) checked: Option<CheckedView<'input, 'contract>>,
+    pub(super) origin: SubjectOrigin<'input>,
 }
 pub struct ReadingInput<'input, 'contract> {
     pub subject: &'input RetainedSubject<'input, 'contract>,
@@ -211,13 +218,13 @@ impl<'input, 'contract, 'account> NamingFailure<'input, 'contract, 'account> {
 }
 pub enum CheckResult { Match, HashMismatch }
 pub struct NameCheck<'check, 'contract> {
-    result: CheckResult,
-    claims_uniqueness: bool,
-    subject: &'check RetainedSubject<'check, 'contract>,
-    name_type: &'check ResolvedNameType<'check>,
-    expected: &'check [u8], // the expected digest of the complete key
+    pub(super) result: CheckResult,
+    pub(super) claims_uniqueness: bool,
+    pub(super) subject: &'check RetainedSubject<'check, 'contract>,
+    pub(super) name_type: &'check ResolvedNameType<'check>,
+    pub(super) expected: &'check [u8], // the expected digest of the complete key
 }
-pub struct CheckedSubject<'check, 'contract> { check: NameCheck<'check, 'contract> }
+pub struct CheckedSubject<'check, 'contract> { pub(super) check: NameCheck<'check, 'contract> }
 pub fn check_name<'check, 'contract, 'account>(
     expected: &'check ResolvedName<'check, 'check>,
     subject: &'check RetainedSubject<'check, 'contract>,
