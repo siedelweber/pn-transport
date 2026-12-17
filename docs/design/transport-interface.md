@@ -28,7 +28,7 @@
 
 ## Publishable forks · `sec:transport:transport-interface-publishable-forks`
 
-**Rule (Publishable forks)** · `rule:compatibility:publishable-forks` By stable, publish the library's own engine and every retained forked dependency through registry-usable packages without exposing execution internals to make publication possible; publication names are specified in design. (`inv:execution:the-consumer-contract-is-independent-of-the-engine`), (`inv:compatibility:interface-compatibility-claims-match-the-public-contract`).
+**Rule (Publishable forks)** · `rule:compatibility:publishable-forks` By stable, publish the library's own engine and every retained forked dependency through registry-usable packages without exposing execution internals to make publication possible; publication names are specified in design (`open:compatibility:public-fork-packages`). (`inv:execution:the-consumer-contract-is-independent-of-the-engine`), (`inv:compatibility:interface-compatibility-claims-match-the-public-contract`).
 
 **Verification (Publishable forks conformance)** · `verif:compatibility:publishable-forks-conformance` Inspect stable-release dependency publication and public interfaces for registry-usable owned packages and retained forks, rather than relying on Git dependencies or consumer-invisible patch overrides; this deadline does not require publication throughout development. (`rule:compatibility:publishable-forks`).
 
