@@ -1,0 +1,150 @@
+# Standard GraphQL retrieval · `spec:graphql:standard-retrieval`
+
+**Document (Scope)** · `guide:graphql:retrieval-scope` A client requests named material through one native-CBOR GraphQL field; a service supplies its selected source, and a recipient checks the actual carried candidates. Generic acquisition and cohorts use (`spec:composition:mechanisms`); historical examination uses (`spec:evidence:faithful-records`).
+
+**Decision (Route ownership)** · `dec:graphql:retrieval-owners` `pnByName` is the common route for CBOR documents, served SDL, operation text and pinned contracts (`rule:graphql:common-by-name-route`). The service selects source and disclosure scope within its admitted view; lookup grants no access to hidden profile material (`rule:graphql:discovery-and-contracts-for-the-admitted-surface`). Composition supplies candidate checking, source continuations and scoped results. This facility supplies their GraphQL meaning, not another storage service or naming evaluator.
+
+## Surface contracts · `sec:graphql:retrieval-contracts`
+
+**Definition (SDL construction)** · `def:graphql:retrieval-sdl-assembly` The following hand-specified layout fixes the route types and wrappers, without defaults or descriptions. Before publication insert each scalar query URL as its specifiedBy carrier and each other named type query as the library contract directive, using (`rule:graphql:wire-directive-carrier-checking`). Built-in String and Boolean keep their fixed meanings. The schema declaration applies to the standalone root; a service installs pnByName with these arguments and result meaning in its selected query root. This layout without actual carriers is not publishable SDL (`rule:graphql:required-type-contracts`). A service's served SDL repeats the route's named types and their carriers exactly as published; its own query-root contract describes the pnByName member with the `.byname-result` contract's entry type.
+
+**Listing (Route SDL layout)** · `listing:graphql:retrieval-sdl` The explicit model follows (`def:graphql:retrieval-sdl-assembly`).
+
+```graphql
+schema { query: PNRetrievalQuery }
+scalar PNName
+scalar PNVersion
+scalar PNRetrievedValue
+enum PNMaterial { CBOR SDL OPERATION }
+input PNContractExpectation { namespace: String! version: PNVersion! }
+input PNByNameRequest { name: PNName! material: PNMaterial! contract: PNContractExpectation }
+enum PNOccurrenceStatus { VERIFIED HASH_MISMATCH }
+enum PNMissingStatus { MISSING }
+enum PNUnsupportedStatus { ALGORITHM_NOT_SUPPORTED }
+type PNOccurrenceFinding { occurrence: String! status: PNOccurrenceStatus! }
+type PNMissingFinding { status: PNMissingStatus! }
+union PNReferenceFinding = PNOccurrenceFinding | PNMissingFinding
+enum PNCheckStatus { PASS FAIL UNSUPPORTED UNAVAILABLE NOT_EVALUATED }
+type PNContractChecks { kind: PNCheckStatus! edition: PNCheckStatus! form: PNCheckStatus! headSyntax: PNCheckStatus! namespace: PNCheckStatus! version: PNCheckStatus! }
+type PNCborCandidate { occurrence: String! document: PNRetrievedValue! contract: PNContractChecks }
+type PNTextCandidate { occurrence: String! text: String! }
+union PNCandidate = PNCborCandidate | PNTextCandidate
+type PNUnique { claimsUniqueness: Boolean complete: Boolean! scope: String! candidate: PNCandidate findings: [PNReferenceFinding!]! }
+type PNMatches { claimsUniqueness: Boolean complete: Boolean! scope: String! members: [PNCandidate!]! findings: [PNReferenceFinding!]! }
+type PNUnsupported { claimsUniqueness: Boolean status: PNUnsupportedStatus! }
+union PNByNameResult = PNUnique | PNMatches | PNUnsupported
+type PNRetrievalQuery { pnByName(request: PNByNameRequest!): PNByNameResult! }
+directive @io_github_siedelweber_pntransport_contract(query: String!) on OBJECT | INTERFACE | UNION | ENUM | INPUT_OBJECT
+```
+
+**Definition (Exact contract sources)** · `def:graphql:retrieval-source` For each table row, concatenate three LF-terminated head lines: `; @pn-envelope 0`, `; @pn-namespace` followed by one space and the quoted full namespace, and `; @pn-version 0 0 0`. Append `entry = `, the entry production and LF, then the complete common tail below with one LF after every line. There is no BOM, blank separator or trailing space. The full namespace is `io.github.siedelweber.pntransport` plus the suffix. These independently authored sources retain zero in every version component (`dec:transport:stable-identities`). A changed complete source requires coordinated publication under its selected revision; stable compatibility follows (`rule:compatibility:one-meaning-per-identifier`).
+
+**Table (Route contract identities)** · `tab:graphql:retrieval-identifiers` Each pairing uses an identifier allocated by (`tab:transport:wire-identifier-suffix-table`) and supplies one source under (`def:graphql:retrieval-source`); this table allocates no identifiers.
+
+|SDL type|Suffix|Version|Entry production|Allocation|
+|--------|------|-------|----------------|----------|
+|PNName|`.byname-name`|`[0,0,0]`|`name`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNVersion|`.byname-version`|`[0,0,0]`|`version`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNRetrievedValue|`.byname-value`|`[0,0,0]`|`retrieved-value`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNMaterial|`.byname-material`|`[0,0,0]`|`material`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNContractExpectation|`.byname-contract`|`[0,0,0]`|`expectation`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNByNameRequest|`.byname-request`|`[0,0,0]`|`request`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNOccurrenceStatus|`.byname-occurrence-status`|`[0,0,0]`|`occurrence-status`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNMissingStatus|`.byname-missing-status`|`[0,0,0]`|`missing-status`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNUnsupportedStatus|`.byname-unsupported-status`|`[0,0,0]`|`unsupported-status`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNOccurrenceFinding|`.byname-occurrence-finding`|`[0,0,0]`|`occurrence-finding`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNMissingFinding|`.byname-missing-finding`|`[0,0,0]`|`missing-finding`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNReferenceFinding|`.byname-reference-finding`|`[0,0,0]`|`reference-finding`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNCheckStatus|`.byname-check-status`|`[0,0,0]`|`check-status`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNContractChecks|`.byname-contract-checks`|`[0,0,0]`|`contract-checks`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNCborCandidate|`.byname-cbor`|`[0,0,0]`|`cbor-candidate`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNTextCandidate|`.byname-text`|`[0,0,0]`|`text-candidate`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNCandidate|`.byname-candidate`|`[0,0,0]`|`candidate`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNUnique|`.byname-unique`|`[0,0,0]`|`unique-result`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNMatches|`.byname-matches`|`[0,0,0]`|`matches-result`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNUnsupported|`.byname-unsupported`|`[0,0,0]`|`unsupported-result`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNByNameResult|`.byname-result`|`[0,0,0]`|`result`|(`tab:transport:wire-identifier-suffix-table`)|
+|PNRetrievalQuery|`.byname-query`|`[0,0,0]`|`query-root`|(`tab:transport:wire-identifier-suffix-table`)|
+
+**Listing (Common contract tail)** · `listing:graphql:retrieval-cddl` The entry production is prepended as specified above. The leaf tag is provisional under (`open:composition:wire-leaf-registration`). The closed maps apply under (`dec:graphql:schema-output-domain`): an alias identifies an occurrence of its schema field, and a fixed meta-field keeps its fixed meaning, not a consumer-map member. Broader omission and alias occurrence semantics remain (`open:operation:output-occurrences`).
+
+```cddl
+query-root = {? "pnByName": result}
+name = [procedure: label, kind: name-kind, digest: bstr]
+name-kind = 0 / [1, label]
+blob-name = [label, 0, bstr]
+cddl-name = [blake-id, [1, det-id], bstr .size 32]
+version = [uint, uint, uint]
+material = "CBOR" / "SDL" / "OPERATION"
+expectation = {"namespace": label, "version": version}
+request = {"name": name, "material": "CBOR", ? "contract": null}
+        / {"name": cddl-name, "material": "CBOR", "contract": expectation}
+        / {"name": blob-name, "material": "SDL" / "OPERATION", ? "contract": null}
+occurrence-status = "VERIFIED" / "HASH_MISMATCH"
+missing-status = "MISSING"
+unsupported-status = "ALGORITHM_NOT_SUPPORTED"
+occurrence = tstr .regexp "(0|[1-9][0-9]*)"
+reference-finding = occurrence-finding / missing-finding
+occurrence-finding = {"occurrence": occurrence, "status": occurrence-status}
+missing-finding = {"status": missing-status}
+check-status = "PASS" / "FAIL" / "UNSUPPORTED" / "UNAVAILABLE" / "NOT_EVALUATED"
+contract-checks = {? "kind": check-status, ? "edition": check-status, ? "form": check-status, ? "headSyntax": check-status, ? "namespace": check-status, ? "version": check-status}
+retrieved-value = #6.53441([1, digest: ref<blake-id, 0>, bytes: #6.24(bstr .cbor any)])
+ref<A, K> = bstr .size 32
+cbor-candidate = {? "occurrence": occurrence, ? "document": retrieved-value, ? "contract": contract-checks / null}
+text-candidate = {? "occurrence": occurrence, ? "text": tstr}
+candidate = cbor-candidate / text-candidate
+unique-result = {"claimsUniqueness": true, "complete": true, "scope": tstr, ? "candidate": candidate / null, ? "findings": [* reference-finding]}
+matches-result = {"claimsUniqueness": false, "complete": true, "scope": tstr, ? "members": [* candidate], ? "findings": [* reference-finding]}
+unsupported-result = {"claimsUniqueness": null, "status": unsupported-status}
+result = unique-result / matches-result / unsupported-result
+label = tstr .regexp "[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+"
+blake-id = "io.github.siedelweber.pntransport.blake332"
+det-id = "io.github.siedelweber.pntransport.det"
+```
+
+**Decision (Carrier publication)** · `dec:graphql:retrieval-carrier-publication` Construct the deterministic CDDL document for each exact source, name that whole document using the fixed library reproducible reference, and construct its namespace/version query under (`def:documents:wire-cddl-query-form`). The URL carries that complete query according to (`def:graphql:wire-contract-carrier-forms`). Publish actual linked source/model/document/query/URL fixtures; a placeholder digest or unresolved URL is not a contract carrier. Explicit source/model agreement follows (`rule:practice:compiled-definitions`). The common tail and SDL are hand-specified; generated digest fixtures require the independent checking below.
+
+## Requests and carried results · `sec:graphql:retrieval-meaning`
+
+**Decision (Native input)** · `dec:graphql:retrieval-input` PNName and PNVersion accept their native CBOR categories through variables, with no non-null literal or default. The version is three unsigned integers, not three GraphQL Int values. Input objects and enums retain ordinary GraphQL coercion; the coerced request satisfies the selected CDDL branch. Omitted or null contract means no agreement request. A non-null expectation requires CBOR material and the fixed reproducible CDDL name; SDL and OPERATION require blob names. Resolve support before width checks and candidate acquisition. A known wrong width or incompatible branch is invalid input; unknown required naming support produces PNUnsupported with null flag (`rule:composition:unsupported-identifiers`), (`rule:graphql:input-coercion`).
+
+**Decision (Encoded result leaf)** · `dec:graphql:retrieval-value` PNRetrievedValue carries exactly one unchanged encoded CBOR item as named insertion under (`rule:composition:wire-leaf-carriage-and-position-checks`). Its library blob reference names those complete bytes and is distinct from the caller's requested reading. It admits neither unnamed insertion nor reference-only output. Name checks and encountered identity assertions apply to both associations. A matching carrier identity does not establish the requested reading, child's form or target membership. Publication depends on (`open:composition:wire-leaf-registration`).
+
+**Decision (Raw source result)** · `dec:graphql:retrieval-text` SDL and OPERATION return PNTextCandidate. Apply (`rule:evidence:wire-source-retention-and-retrieval`) to the source name and carry the source contents as CBOR text. Invalid UTF-8 is never carried with replacement characters; it receives the unrepresentable-candidate disposition of (`dec:graphql:retrieval-result-meaning`). A match does not establish source syntax or historical validity. Native CBOR text validity belongs to framing under (`def:execution:question-raw-measures`); raw source bytes remain the separate blob subject of (`dec:composition:naming-exact-subject`).
+
+**Decision (Result and finding meaning)** · `dec:graphql:retrieval-result-meaning` The declared flag selects PNUnique or PNMatches under (`dec:composition:mechanisms-cohorts`); unknown required naming support selects PNUnsupported. PNUnique's selected null candidate means scoped absence after completed enumeration. The scope string identifies the source's declared scope, not global discovery. An occurrence is its zero-based candidate ordinal written in canonical decimal. VERIFIED and HASH_MISMATCH refer to that occurrence's requested naming reading; MISSING is a scoped absence finding, not a fictional candidate. Preserve mismatching occurrence findings even when no candidate matched. A candidate whose naming reading completes but whose bytes the selected carrier cannot represent, being CBOR material that fails native framing (including invalid UTF-8 text) or is not exactly one encoded item, or raw SDL or OPERATION material that is not valid UTF-8, is neither algorithm not supported, a scoped absence nor a member: the route returns no PNByNameResult arm, the pnByName field completes as a field error under (`rule:graphql:graphql-error-distinctions`), and the serving operation retains that candidate's occurrence finding as local evidence. Completion follows (`dec:composition:mechanisms-enumeration-end`). The ordinal counts candidates in the source's logical chain across continuations, never arrival order. A member carries its first occurrence, and members and findings are presented by first occurrence under (`dec:operation:question-order`). A completed enumeration with no matching candidate carries exactly one MISSING finding after every occurrence finding.
+
+**Decision (Contract checks)** · `dec:graphql:retrieval-contract-findings` With a non-null expectation, report kind, edition, form, head syntax, namespace and version independently. PASS/FAIL establish the selected predicate's positive/negative result; UNSUPPORTED identifies missing required support, UNAVAILABLE missing evidence, and NOT_EVALUATED a requested check not performed. When selected, the contract field is null only if no agreement was requested. Name agreement remains separate: a matching wrong-kind item retains its name finding without becoming an admitted CDDL contract (`rule:documents:wire-query-agreement-checks`). Preparing its evaluator is a further purpose. See (`def:documents:admission-query-agreement`).
+
+**Decision (Selected output agreement)** · `dec:graphql:retrieval-agreement` Bind each product key explicitly to its schema field and each sum arm to its concrete type. Runtime-arm evidence follows (`dec:evidence:records-runtime`). The interpretation core remains required: claimsUniqueness/complete/scope for unique and matches, claimsUniqueness/status for unsupported, occurrence/status for occurrence findings, and status for missing findings. At each visited abstract position the standard helper selects unconditional `__typename` and the required members of every possible arm. Status fields of different enum types in the finding union use distinct aliases to preserve GraphQL field-merging validity. Absent sufficient evidence leaves dependent checks unavailable. See (`tab:graphql:schema-agreement`), (`dec:graphql:schema-output-domain`), (`open:cbor:foundation-prepared-inspection`).
+
+**Decision (Omission scope)** · `dec:graphql:retrieval-optional-payloads` The standard products permit omission of candidate, members, findings, document, text, occurrence, contract and individual contract-check members only where their CDDL marks them optional. Omission asserts neither null, emptiness nor success. A selected GraphQL non-null field must still occur; CDDL optionality does not excuse a malformed response. The full helper selects all interpretation and payload members. Partial selections retain only the evidence actually returned. General alias/relational-output interpretation remains (`open:operation:output-occurrences`); these independent products do not settle it. See (`dec:graphql:schema-omission`), (`cav:graphql:schema-binding-limit`).
+
+## Complete uses and bootstrap · `sec:graphql:retrieval-entries`
+
+**Decision (Client and service uses)** · `dec:graphql:retrieval-entries` A client prepares the standard request with `schema.request(reference)` or elects `reference.follow(schema.via(wire))`, using (`tab:operation:entries`) and (`dec:operation:remote-follow`). The request helper selects the complete result and candidate/finding arms described above. A service binds its chosen source to this route and delegates the acquisition to Composition within the enclosing operation. A recipient can instead examine supplied request/reply evidence through (`dec:evidence:records-examination-entry`), without acquiring anything or executing the remote service. The service binding is the `by_name` binding of (`listing:operation:service-path`) under the "Bind a service" entry of (`tab:operation:entries`). Binding this route directly from declaration data waits on (`open:execution:question-schema-declarations`) and (`open:graphql:schema-declaration-family`); the exact-SDL route retains its existing entry.
+
+**Decision (Received result checking)** · `dec:graphql:retrieval-received-checks` Associate the reply with the exact retained request, expected name, material and contract expectation. Check returned flag/arm consistency, candidate payload names and direct-byte cohort consistency; duplicate set members and incompatible branches are contradictions, not repaired output. Remote VERIFIED, complete and scope values remain claims alongside local findings. The interpretation of remote claims follows (`def:composition:mechanisms-source-scope`). Missing selected material limits the local result rather than proving absence.
+
+**Decision (Fixed-compatible bootstrap domain)** · `dec:graphql:retrieval-bootstrap-domain` The standard bootstrap uses locally prepared fixed definitions from this source roster and supported carrier/naming meanings. Accept a remote pin only when its requested namespace/version and checked named contract agree with that locally known definition; familiar type or field names do not establish compatibility. Reject substituted or incompatible pins from this domain, and retain unavailable interpretation when necessary conversion support is missing. This is the supported domain of (`dec:operation:bootstrap`) for the standard route; it accepts no remotely declared meaning as its own proof. See (`dec:graphql:schema-contract-association`), (`dec:graphql:scalar-forms-preparation`).
+
+**Decision (Acquiring checking preparation)** · `dec:graphql:retrieval-checking-preparation` The caller selects pins and destination policy through (`dec:operation:prepare-checking`). Narrow returned-contract name/form/head agreement can establish a contract before the enclosing reply has enough evidence for complete GraphQL conformance. Retain the enclosing obligations as unavailable rather than demand circular full-reply proof or trust the reply unchecked. Additional references cannot enlarge the selected acquisition roster. Supplied-material preparation remains independently usable. See (`dec:graphql:schema-acquisition`).
+
+**Definition (Evidence handoff)** · `def:graphql:retrieval-evidence-handoff` Downstream checking and execution receive exact retained bytes, their original source, the requested complete name, selected scope, every relevant occurrence finding and actual local completion evidence separately from remote claims. Typed follow preserves the reference's position contract and any separately selected local definition. Fixed response content and operation observations use the shared boundary; this route adds no progress driver or custody protocol (`dec:operation:remote-follow`), (`dec:operation:scoped-completion`). See (`dec:composition:foundation-reference-type-provider`), (`cav:documents:admission-target-dependency`).
+
+**Table (Catalogue coverage)** · `tab:graphql:retrieval-questions` These are selections from (`tab:execution:question-catalogue`) and (`tab:execution:question-inclusion`). Operations on input the caller already holds stand on (`open:cbor:held-value-operations`); these purpose selections describe them neither as accounted nor as free of account. See (`open:cbor:foundation-held-value-account`).
+
+|Purpose|Questions admitted|
+|-------|------------------|
+|Prepare standard request|The Request preparation row of (`tab:execution:question-inclusion`). Checked schema preparation is its own purpose.|
+|Serve by-name selection|The Execute and Live follow and typed read row of (`tab:execution:question-inclusion`).|
+|Examine received reply|The Resident examination row of (`tab:execution:question-inclusion`).|
+|Remote typed follow|The Ask/check or remote typed follow row of (`tab:execution:question-inclusion`).|
+|Acquire selected contracts|The Acquiring checking preparation row of (`tab:execution:question-inclusion`).|
+
+## Qualification · `sec:graphql:retrieval-qualification`
+
+**Open Question (Published fixtures and leaf allocation)** · `open:graphql:retrieval-publication` Stable interoperable publication waits for (`open:composition:wire-leaf-registration`), actual assigned-tag source fixtures, and independently checked source/model/document/query/URL chains for all twenty-two contracts. No real digest or carrier fixture is claimed by this document. The publication owner must bind these definitions to the schema's explicit product/sum routes and demonstrate the fixed-compatible bootstrap before advertising it. Every source carries the common tail, whose insertion form uses the provisional insertion value; if registration replaces that value, all twenty-two sources, their contract names and every served SDL carrying them change at version zero, and if it confirms the value, none changes. The reference value occurs in none of these sources. No pin computed before registration is stable. See (`verif:graphql:scalar-forms-publication-controls`).
+
+**Verification (Route controls)** · `verif:graphql:retrieval-controls` Generate and independently decode every contract and query with real digest-linked carriers under (`rule:testing:independent-expectations`). Check unknown naming support, malformed widths, material/expectation mismatches and invalid UTF-8 before candidate handoff. Exercise unique absence, late conflicts in both profiles, false-flag empty/singleton sets, repeated identical bytes, mismatches and incomplete enumeration through Composition. Check full selections, optional omission, missing required core, aliases, unavailable runtime evidence and contradictory branch flags without adding fields to a received answer. Use hostile pins: same namespace with different named bytes, wrong version, altered carrier meaning and missing conversion; none qualifies by its spelling alone. Test narrow contract admission beside an incompletely checkable reply, retained remote claims without local End, exact byte/source handoff and acquisition-free supplied examination. These are qualification obligations, not passing results; common operation controls remain (`tab:operation:witnesses`). A fixture chain of the standard route counts toward the carrier controls wherever it contains the carrier under test; a carrier the route does not exercise needs a vector of its own (`verif:transport:wire-form-controls`).
