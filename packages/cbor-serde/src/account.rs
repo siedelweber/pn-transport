@@ -1607,7 +1607,7 @@ fn assert_unstopped(state: &AccountState) {
 }
 
 fn assert_within_ceiling(proposed: &Counters, depth: &Count, ceiling: &Ceilings) {
-    // inv:execution:the-allowance-bounds-library-work-and-resolver-calls
+    // inv:execution:the-allowance-bounds-accounted-work-and-resolver-calls
     assert!(
         proposed.work.cmp_exact(&ceiling.work) != Ordering::Greater
             && proposed.resolver_calls.cmp_exact(&ceiling.resolver_calls) != Ordering::Greater
