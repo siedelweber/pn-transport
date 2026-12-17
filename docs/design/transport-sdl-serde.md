@@ -32,7 +32,7 @@
 
 ## Source and shared reading · `sec:sdlserde:source`
 
-**Decision (Exact source relationship)** · `dec:sdlserde:source-relationship` Parsed results retain actual source bytes separately from decoded model text. Spans identify byte intervals in that source, never a later printing. Authored values have model coordinates and no invented source positions. A foreign source coordinate cannot be used as evidence for another source. Transformed strings own their decoded backing; they never borrow a temporary decoding buffer. Unchanged borrowed leaves retain their real source lifetime. This supplies the recorded-source use of (`rule:graphql:published-sdl-authority`).
+**Decision (Exact source relationship)** · `dec:sdlserde:source-relationship` Parsed results retain actual source bytes separately from decoded model text. Spans identify byte intervals in that source, never a later printing. Authored values have model coordinates and no invented source positions. A foreign source coordinate cannot be used as evidence for another source. Transformed strings own their decoded backing; they never borrow a temporary decoding buffer. Unchanged borrowed leaves retain their real source lifetime. This supplies the recorded-source use of (`rule:graphql:sdl-published-as-served`).
 
 **Decision (Shared lexical meaning)** · `dec:sdlserde:shared-lexical-meaning` SDL and executable parsing share names, token boundaries, number recognition, quoted/block string interpretation, constant productions and type-reference productions. An internal component reader reports its consumed source interval and leaves the next delimiter to its enclosing grammar; a standalone root reader requires complete input. No parser-transition order or public token-demand operation follows from this sharing. Executable selections and variables remain with the executable grammar owner under (`rule:graphql:rules-ownership`). Sharing this lexical layer with, or replacing, the admitted upstream executable parser requires renewed dependency evidence under (`dec:graphql:parser-admission`).
 
@@ -46,7 +46,7 @@
 
 ## Printing · `sec:sdlserde:printing`
 
-**Decision (Printing contract)** · `dec:sdlserde:printing-contract` The ordered model and selected printer edition determine UTF-8 bytes with no BOM, comments, tabs or trailing spaces. Separate top-level definitions with one blank line and end a document with one LF. Component roots omit that final LF and surrounding blank lines. Preserve order and literal lexemes; do not sort, merge extensions, infer roots or omit supplied built-ins. Indent nested members by two spaces. These choices implement (`rule:graphql:edition-identified-canonical-sdl-printing`); they promise no semantic identity or future served-source stability under (`rule:graphql:published-sdl-authority`). When the schema owner prints a view, its lowering of declarations into this model is part of the same identified mapping (`rule:graphql:edition-identified-canonical-sdl-printing`); from the stable release a change to either part takes a new edition.
+**Decision (Printing contract)** · `dec:sdlserde:printing-contract` The ordered model and selected printer edition determine UTF-8 bytes with no BOM, comments, tabs or trailing spaces. Separate top-level definitions with one blank line and end a document with one LF. Component roots omit that final LF and surrounding blank lines. Preserve order and literal lexemes; do not sort, merge extensions, infer roots or omit supplied built-ins. Indent nested members by two spaces. These choices implement (`rule:graphql:edition-identified-canonical-sdl-printing`); they promise no semantic identity or future served-source stability under (`rule:graphql:sdl-published-as-served`). When the schema owner prints a view, its lowering of declarations into this model is part of the same identified mapping (`rule:graphql:edition-identified-canonical-sdl-printing`); from the stable release a change to either part takes a new edition.
 
 **Table (Production spelling)** · `tab:sdlserde:production-spelling` Apply the following in grammar field order.
 
@@ -79,7 +79,7 @@
 |Input object I with field a defaulting to integer 1|`input I {\n  a: Int = 1\n}\n`|
 |Query field f with argument a of Int and result String|`type Query {\n  f(\n    a: Int\n  ): String\n}\n`|
 
-**Caveat (Carrier syntax)** · `cav:sdlserde:carrier-syntax` The carrier vector establishes string and directive spelling only; it claims no valid contract. Schema preparation interprets the carrier and checks agreement. A normalized printing never replaces actual historical served bytes under (`rule:graphql:published-sdl-authority`), and type meaning remains governed by (`rule:graphql:layout-and-type-meaning`).
+**Caveat (Carrier syntax)** · `cav:sdlserde:carrier-syntax` The carrier vector establishes string and directive spelling only; it claims no valid contract. Schema preparation interprets the carrier and checks agreement. A normalized printing never replaces actual historical served bytes under (`rule:graphql:sdl-published-as-served`), and type meaning remains governed by (`rule:graphql:layout-and-type-meaning`).
 
 ## Operations and joins · `sec:sdlserde:operations`
 

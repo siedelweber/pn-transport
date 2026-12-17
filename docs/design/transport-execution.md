@@ -2,11 +2,11 @@
 
 **Document (Scope and grounds)** · `guide:transport:transport-execution-scope` This record specifies the library-owned execution boundary, shared caller allowance and consumer executor duties. Its checks are conformance obligations, not reports of passing tests; current parser counters do not bound an exchange.
 
-## Library-owned async-first execution · `sec:transport:transport-execution-library-owned-execution-and-engine-pin`
+## Library-owned async-first execution · `sec:transport:transport-execution-library-owned-async-first-execution`
 
-**Rule (Library-owned async-first execution)** · `rule:execution:library-owned-execution-and-engine-pin` Keep execution, bounds, counting and cost accounting under library ownership. Use the library's own async-first engine to execute consumer resolvers behind the library-owned execution and value boundary; GraphQL validity decisions remain in the rules layer. (`inv:graphql:admitted-values-survive-the-native-boundary`), (`inv:execution:the-consumer-contract-is-independent-of-the-engine`), (`inv:execution:the-allowance-bounds-library-work-and-resolver-calls`), (`inv:architecture:dependencies-preserve-ownership-boundaries`), (`inv:architecture:rules-can-judge-an-answer-without-execution`).
+**Rule (Library-owned async-first execution)** · `rule:execution:library-owned-async-first-execution` Keep execution, bounds, counting and cost accounting under library ownership. Use the library's own async-first engine to execute consumer resolvers behind the library-owned execution and value boundary; GraphQL validity decisions remain in the rules layer. (`inv:graphql:admitted-values-survive-the-native-boundary`), (`inv:execution:the-consumer-contract-is-independent-of-the-engine`), (`inv:execution:the-allowance-bounds-library-work-and-resolver-calls`), (`inv:architecture:dependencies-preserve-ownership-boundaries`), (`inv:architecture:rules-can-judge-an-answer-without-execution`).
 
-**Verification (Library-owned execution and engine pin conformance)** · `verif:execution:library-owned-execution-and-engine-pin-conformance` Inspect dependency and execution ownership for the owned engine, native values and no transfer of rules-layer validity decisions to execution; exercise consumer resolver semantics and domain errors through the independent boundary. (`rule:execution:library-owned-execution-and-engine-pin`).
+**Verification (Library-owned async-first execution conformance)** · `verif:execution:library-owned-async-first-execution-conformance` Inspect dependency and execution ownership for the owned engine, native values and no transfer of rules-layer validity decisions to execution; exercise consumer resolver semantics and domain errors through the independent boundary. (`rule:execution:library-owned-async-first-execution`).
 
 ## Caller allowance and fallback · `sec:transport:transport-execution-caller-allowance-and-fallback`
 
