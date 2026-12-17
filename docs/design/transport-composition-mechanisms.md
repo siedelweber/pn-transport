@@ -52,7 +52,7 @@
 
 ## Accounted questions and joins · `sec:composition:mechanisms-questions`
 
-**Table (Purpose coverage)** · `tab:composition:mechanisms-questions` These selections refer to (`tab:execution:question-catalogue`) and (`tab:execution:question-inclusion`); they introduce no independent helper charge. Operations on input the caller already holds stand on (`open:cbor:held-value-operations`); these purpose selections describe them neither as accounted nor as free of account. See (`open:cbor:foundation-held-value-account`).
+**Table (Purpose coverage)** · `tab:composition:mechanisms-questions` These selections refer to (`tab:execution:question-catalogue`) and (`tab:execution:question-inclusion`); they introduce no independent helper charge. These purpose selections describe accounted questions. Independently requested held-value operations require facility classification, complete bounds and fitting signatures under (`def:execution:plain-held-value-operations`), (`rule:execution:plain-value-extent`) and (`open:cbor:held-value-operations`); possession does not exempt interpretation, naming, following or delivery. See (`open:cbor:foundation-held-value-qualification`).
 
 |Complete purpose|Catalogue questions admitted|
 |----------------|----------------------------|

@@ -4,7 +4,7 @@
 
 ## Caller purposes · `sec:composition:sealed-access-purposes`
 
-**Table (Publication requests)** · `tab:composition:sealed-access-requests` The caller selects the subject definition, form, explicit association operands and optional naming reading. Standard support follows (`dec:operation:support`). These purposes use the common operation protocol, with the accounting qualification boundary below; whether inspecting a retained publication is an accounted operation depends on (`open:cbor:foundation-held-value-account`).
+**Table (Publication requests)** · `tab:composition:sealed-access-requests` The caller selects the subject definition, form, explicit association operands and optional naming reading. Standard support follows (`dec:operation:support`). These purposes use the common operation protocol, with the accounting qualification boundary below; classification and qualification of independently inspecting a retained publication remain with (`open:cbor:foundation-held-value-qualification`).
 
 |Purpose|Inputs|Requested result|
 |-------|------|----------------|
@@ -58,7 +58,7 @@
 |Accept explicitly supplied source content|Q13/Q14 according to the selected source contract|
 |Deliver retained bytes|Q23 with the prescribed supplier inclusion|
 
-**Open Question (Publication inclusion and held access)** · `open:composition:sealed-access-account-boundary` Accounting and this facility must settle complete publication/restoration inclusion before qualification under (`cav:execution:question-inclusion-scope`). The held operands are the selected definition, draft or original subject, backing and requested naming/association evidence; the requested output adds the strong resident guarantee. Independently requested whole-pass access also needs its purpose and inclusion settled. Held-field observation, binding comparison and copying depend on (`open:cbor:foundation-held-value-account`). No public shared account connects publication, restoration and replay; private authority, where needed, is governed by (`dec:operation:capability`).
+**Open Question (Publication inclusion and held access)** · `open:composition:sealed-access-account-boundary` Accounting and this facility must settle complete publication/restoration inclusion before qualification under (`cav:execution:question-inclusion-scope`). The held operands are the selected definition, draft or original subject, backing and requested naming/association evidence; the requested output adds the strong resident guarantee. Independently requested whole-pass access also needs its purpose and inclusion settled. Classification, bounds and signatures for held-field observation, binding comparison and copying remain with (`open:cbor:foundation-held-value-qualification`). No public shared account connects publication, restoration and replay; private authority, where needed, is governed by (`dec:operation:capability`).
 
 ## Qualification · `sec:composition:sealed-access-qualification`
 

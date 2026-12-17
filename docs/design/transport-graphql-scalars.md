@@ -91,7 +91,7 @@
 
 **Decision (Operation integration)** · `dec:graphql:scalar-forms-operation-purposes` A scalar role is selected within a complete preparation, input interpretation, returned-value completion or received-answer judgment. Each request identifies descriptor meaning, subject/source origin, required graph/contract support and requested result scope. Results use (`def:operation:attempt`), (`dec:operation:scoped-completion`) and (`dec:operation:evidence-ownership`); the directional helper roles alone do not introduce four independent public entries (`def:execution:question-combination`), (`dec:execution:question-inclusion`).
 
-**Table (Accounted scalar purposes)** · `tab:graphql:scalar-forms-question-map` Catalogue rows identify the admitted purposes, with all combination/inclusion and measurement rules left at their owner (`tab:execution:question-catalogue`), (`dec:execution:question-inclusion`).
+**Table (Accounted scalar purposes)** · `tab:graphql:scalar-forms-question-map` Catalogue rows identify the admitted purposes, with all combination/inclusion and measurement rules left at their owner (`tab:execution:question-catalogue`), (`dec:execution:question-inclusion`). These rows cover accounted preparation, interpretation, construction and naming, including their internal rendering. Independently requested rendering or comparison of established held values requires the separate classification, complete bound and signature of (`open:graphql:rules-held-value-qualification`); no row qualifies an operation as plain.
 
 |Purpose|Inputs and result|Catalogue application|
 |-------|-----------------|---------------------|
