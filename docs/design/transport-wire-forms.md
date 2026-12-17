@@ -4,14 +4,14 @@
 
 ## Scope and reading contract · `sec:transport:wire-scope-and-reading-contract`
 
-**Definition (Wire identifiers and editions)** · `def:documents:wire-identifiers-and-editions` Append each suffix below to `io.github.siedelweber.pntransport`, the root chosen by (`dec:transport:library-namespace-root`). These are full wire identifiers, distinct from repository labels. Library editions and contract versions are zero, with triples written `[0, 0, 0]`; their interpretation is pinned to the selected revision (`dec:transport:stable-identities`). Stable compatibility follows (`rule:compatibility:one-meaning-per-identifier`). The `.det` profile means exactly (`rule:cbor:built-in-deterministic-profile`) with its cited numeric rules. The `.sdlprint` edition is `[0, 0, 0]`; it identifies the complete transformation governed by (`rule:graphql:edition-identified-canonical-sdl-printing`), including view-to-model lowering and model printing, never an SDL blob identity. Selecting the label does not qualify the syntax owner's mapping or supported string domain. See (`dec:graphql:schema-lower`).
+**Definition (Wire identifiers and editions)** · `def:documents:wire-identifiers-and-editions` Append each suffix below to `io.github.siedelweber.pntransport`, the root chosen by (`dec:transport:library-namespace-root`). These are full wire identifiers, distinct from repository labels. Library editions and contract versions are zero, with triples written `[0, 0, 0]`; their interpretation is pinned to the selected revision (`dec:transport:stable-identities`). Stable compatibility follows (`rule:compatibility:one-meaning-per-identifier`). The `.det` profile means exactly (`rule:cbor:built-in-deterministic-profile`) with its cited numeric rules. See (`dec:graphql:schema-lower`).
 
 **Table (Wire identifiers)** · `tab:transport:wire-identifier-suffix-table` This table allocates identifiers for the forms specified here, the standard route contracts specified by (`def:graphql:retrieval-source`), and the request, request-metadata and admission-refusal layouts specified by (`def:graphql:exchange-request-form`), (`def:admission:metadata-form`) and (`def:admission:refusal-wire`), under (`def:documents:wire-identifiers-and-editions`).
 
 |Suffix|Meaning|Occurrence|
 |------|-------|----------|
 |`.name`, `.blake332`|Name carrier; exact-byte unkeyed BLAKE3 with 32 output bytes|layout label only: .name; encoded: .blake332|
-|`.det`, `.sdlprint`|Built-in deterministic profile; SDL printer edition|encoded|
+|`.det`|Built-in deterministic profile|encoded|
 |`.document`, `.cddl`, `.cddlquery`|Standalone frame; exact-text contract; pinned query|layout label only: .document; encoded: .cddl, .cddlquery|
 |`.specifiedby`, `.contract`|Scalar and non-scalar SDL contract carriers|layout label only; contract has the specified SDL spelling|
 |`.schema`, `.response`|Schema binding; faithful response form|layout label only|
