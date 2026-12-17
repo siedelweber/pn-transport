@@ -1,0 +1,168 @@
+# Transport constraints · `spec:constraints:transport-constraints-design`
+
+**Document (Scope)** · `guide:constraints:transport-constraints-scope` This design specifies data-bound relational obligations for selected CDDL contracts: what authors write, preparation, operand interpretation and located findings. Construction and exact reading use the same obligations. Foundation owns selected-root judgments and complete subjects; this facility owns descriptor extraction and expression meaning (`rule:cbor:bound-constraint-extensions`), (`dec:constraints:foundation-position-binding`).
+
+## Authoring and preparation · `sec:constraints:constraint-authoring`
+
+**Decision (Descriptor carriage)** · `dec:constraints:descriptor-cddl-carriage` Attach a descriptor as the operand of the library `.pn` control at the CDDL value position it constrains. Its vocabulary is `io.github.siedelweber.pntransport.constraints`, edition zero (`rule:documents:namespace-allocation`), (`dec:transport:stable-identities`), (`rule:compatibility:pre-stable-coordination`). This is a library extension, not a claim that the token registers a public CDDL operator. The descriptor stays inside the exact contract source; changing its source changes that source even where extraction yields equal data. A direct selected-root request discovers only controls in its selected closure (`def:cbor:foundation-prepared-selection`), (`dec:cbor:foundation-preparation-scope`). To combine a standard control with `.pn`, use a named intermediate: `title = tstr .regexp "[A-Za-z ]+"`, then `checked-title = title .pn checks`.
+
+**Definition (Literal reading)** · `def:constraints:descriptor-literal-reading` Extract one data value from a singleton CDDL literal expression: integer, text, bytes, Boolean, null or a fixed array of those values, with acyclic literal aliases. Array labels have no data meaning. Occurrence ranges, alternatives, maps, tags, controls, computed expressions, generic applications and unresolved names are excluded from this literal subset. Use the syntax owner's decoded literals, preserving exact source and alias-use/definition coordinates. The subset constrains the descriptor operand, not ordinary application values (`def:cbor:foundation-prepared-selection`), (`rule:cbor:bound-constraint-extensions`). Literal and coordinate supply follows (`dec:cddl:preparation-handoff`).
+
+**Definition (Natural constants)** · `def:constraints:descriptor-natural-spelling` An ordinary unsigned literal represents a natural within its CBOR argument range; wider constants use `["nat", bytes]`, where bytes are a nonempty unsigned big-endian magnitude with no leading zero except the single-byte zero. Widths are positive and bit indices for fixed-width bytes are strictly less than eight times the width. These are mathematical conditions, without a machine-integer limit. Text and byte literals retain decoded content without normalization (`dec:cbor:foundation-extent-evidence`).
+
+**Listing (Descriptor data grammar)** · `listing:constraints:descriptor-edition-zero-cddl` The grammar defines descriptor data, not the application contract. Its static conditions and semantic operators are specified below (`def:constraints:descriptor-literal-reading`).
+
+```cddl
+descriptor = [vocabulary, 0, ? bindings, obligations]
+vocabulary = "io.github.siedelweber.pntransport.constraints"
+bindings = ["bindings", * binding]
+binding = branch-binding
+branch-binding = ["label-branches", local-id, target, [1* arm-label]]
+target = ["at", path] / ["type", type-name]
+arm-label = [local-id, arm-selector]
+arm-selector = ["array-arity", natural]
+             / ["leading-bytes", bstr]
+             / ["leading-byte-set", [1* bstr]]
+obligations = ["all", 1* check]
+check = ["check", local-id, predicate]
+
+predicate = check
+          / ["true"] / ["false"]
+          / ["all", * predicate] / ["or", * predicate]
+          / ["not", predicate] / ["iff", predicate, predicate]
+          / ["when", predicate, predicate]
+          / ["eq", term, term] / ["lt", number, number]
+          / ["le", number, number] / ["gt", number, number]
+          / ["ge", number, number]
+          / ["present", position] / ["bit", position, natural]
+          / ["bytes-bit", position, byte-order, width, natural]
+          / ["bytes-empty", position] / ["collection-empty", collection]
+          / ["composite-empty", [1* predicate]]
+          / ["extent-count", claim, collection]
+          / ["extent-length", claim, position]
+          / ["unique-alternative", position]
+          / ["each", collection, predicate] / ["some", collection, predicate]
+          / ["some-over", [1* collection], predicate]
+          / ["for-type", type-name, predicate]
+          / ["order", collection, path, comparator, order-mode]
+          / ["unique", collection, path, comparator]
+          / ["set", set-mode, collection, path, collection, path, comparator]
+          / ["zip-equal", collection, path, collection, path, comparator]
+          / ["predicate", identifier, uint, literal-data, [* position]]
+
+term = number / ["literal", tstr / bstr / bool / nil]
+     / ["value", position] / ["selected-alternative", local-id]
+number = natural / ["uint", position] / ["count", collection]
+       / ["bytes-length", position] / ["prefix", grammar, position]
+       / ["bytes-uint", position, byte-order, width]
+claim = ["uint", position] / ["prefix", grammar, position]
+      / ["bytes-uint", position, byte-order, width]
+grammar = "uint-be-min" / "u8-tagged-le-min"
+        / ["extension", identifier, uint, literal-data]
+comparator = "natural" / "bytes-lex" / "text-utf8"
+           / ["fixed-bytes-uint", byte-order, width]
+           / ["tuple", [1* comparator]]
+order-mode = "strict" / "nonstrict"
+set-mode = "subset" / "disjoint" / "equal"
+byte-order = "be" / "le"
+width = natural
+natural = uint / ["nat", bstr]
+
+position = path / ["root", path] / ["subject", local-id, natural, path]
+path = [* path-step]
+path-step = natural / ["key", key] / ["tag"]
+key = uint / nint / tstr / bstr / bool / nil
+collection = position / ["keys", position] / ["values", position]
+           / ["subjects", local-id]
+literal-data = uint / nint / tstr / bstr / bool / nil / [* literal-data]
+local-id = tstr .regexp "[a-z][a-z0-9-]*"
+type-name = tstr
+identifier = tstr .regexp "[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+"
+```
+
+**Definition (Static preparation)** · `def:constraints:descriptor-static-types` Check identifiers, grammar arities, expression categories, positive widths and canonical natural constants before instance checking. Check IDs and binding IDs are separately unique within a descriptor; labels are unique within a branch binding. An unknown vocabulary, edition, operator, grammar or comparator is unsupported with its identity retained. A known operator with invalid arity, a cyclic literal alias or an impossible expression category is an invalid contract. Position-dependent kind mismatch remains an instance operand failure. Preparation uses Foundation's selected root and retains the use position independently of an alias definition (`dec:cbor:foundation-preparation-scope`), (`dec:constraints:foundation-position-binding`).
+
+**Decision (Complete use)** · `dec:constraints:descriptor-entry-use` The author prepares the selected contract or supplies it directly to construction/read; no separate descriptor owner must be assembled. An independent relationship request supplies its bound descriptor, selected value and required evidence through Foundation's check entrance. Descriptor preparation follows (`dec:cbor:foundation-preparation-scope`); support and retention follow (`dec:operation:support`) and (`dec:operation:evidence-ownership`).
+
+## Positions and interpretation · `sec:constraints:constraint-positions`
+
+**Definition (Paths and scope)** · `def:constraints:descriptor-paths` An empty path denotes the current value. A natural step selects an array ordinal; a key step selects an exact typed map key; a tag step selects the tagged content. A root position starts at the value to which this descriptor is attached, unchanged inside member quantifiers. Missing final members are absent; an incompatible intermediate container is operand failure. Null and empty values remain present. Paths do not decode opaque bytes or acquire referenced subjects (`rule:cbor:bound-constraint-extensions`), (`dec:cbor:foundation-evidence-binding`). Native occurrence order and coordinates come from (`dec:cbor:native-observations`); retained byte views use (`def:cbor:native-encoding-views`).
+
+**Definition (Collections and occurrences)** · `def:constraints:descriptor-collections` A collection position selects an array; keys and values select a map's corresponding members in retained order. Quantifier bodies use each selected member as current while preserving the attached root. Type-based scope selects occurrences established by the chosen contract interpretation, not fields with a matching spelling. The resolved type must identify one instantiated selection; ambiguity requires an explicit alias. Selected-arm dependencies form an acyclic dependency relation: an obligation cannot rely on its own unresolved branch to establish that branch (`dec:cbor:foundation-candidate-controls`).
+
+**Definition (Arm labels)** · `def:constraints:descriptor-arm-labels` A branch binding labels distinct statically identified alternatives of its target. Array arity and leading-byte selectors identify declared array arms; their selector sets must be disjoint and every requested label must identify one arm. Labels are exposed only after unique interpretation, not by inspecting a discriminator before candidate controls. An absent target supplies no selected label; zero occurrences of a type supplies no invented occurrence. An unsupported labeling scheme does not by itself change ordinary union membership (`def:cbor:foundation-membership-and-selection`).
+
+## Operator meanings · `sec:constraints:constraint-operators`
+
+**Table (Scalar and extent operators)** · `tab:constraints:descriptor-scalar-operators` These meanings preserve mathematical values and exact byte subjects under (`rule:cbor:bound-constraint-extensions`), (`dec:cbor:foundation-extent-evidence`).
+
+|Operator|Meaning|
+|--------|-------|
+|uint|Read an ordinary unsigned integer, without stripping tags.|
+|value; literal|Read or supply an unsigned integer, bytes, text, Boolean or null; no implicit serialization of other kinds.|
+|count; bytes-length|Actual collection cardinality or byte payload length.|
+|bytes-uint|Interpret exactly the declared positive width in the declared byte order as a magnitude; retain every original byte.|
+|eq|Mathematical natural equality; exact byte/text equality; Boolean/null equality within kind. Different kinds compare false.|
+|lt; le; gt; ge|Exact natural comparisons without rounding or saturation.|
+|bit|Test the unsigned integer's bit, least significant first; indices above significant width yield false.|
+|bytes-bit|Test an in-width bit of the declared-width byte magnitude in its declared order; bit zero is least significant.|
+|prefix|Decode the entire field under the selected prefix grammar; require consumed length equal to field length.|
+|extent-count; extent-length|Compare an input-carried magnitude claim with actual input content. Greater is malformed unbacked extent; smaller is nonconformance; equal holds. A computed constant compared by eq is ordinary truth, not a declared extent.|
+
+**Table (Whole-field prefix languages)** · `tab:constraints:descriptor-prefix-grammars` These explicit languages implement the prefix obligations required by (`rule:cbor:bound-constraint-extensions`). They describe accepted bytes, not a decoding algorithm.
+
+|Grammar|Accepted spelling|
+|-------|-----------------|
+|uint-be-min|Nonempty unsigned big-endian magnitude. Zero is one zero octet; other values start nonzero. Empty is truncated; longer leading-zero forms are nonminimal.|
+|u8-tagged-le-min|00–fc is the complete one-octet value. fd, fe and ff require exactly 2, 4 and 8 little-endian octets, with minimum values 253, 65536 and 4294967296 respectively.|
+|extension|An identified admitted grammar and literal configuration determine the complete accepted set and exact magnitude/consumed-length result.|
+
+**Definition (Prefix findings)** · `def:constraints:descriptor-prefix-reading` Missing required bytes are malformed; complete nonminimal or trailing spellings are nonconforming. Unknown grammar support is unsupported. Prefix interpretation does not authorize an allocation from the claimed magnitude; actual backing remains Foundation's extent obligation (`dec:cbor:foundation-extent-evidence`), (`tab:constraints:descriptor-prefix-grammars`).
+
+**Table (Logic and scope)** · `tab:constraints:descriptor-logical-operators` Semantic evaluation selects truth and diagnostics as follows; it does not prescribe an implementation trace (`rule:cbor:bound-constraint-extensions`).
+
+|Operator|Meaning|
+|--------|-------|
+|check|Attach its obligation ID to the enclosed predicate's findings.|
+|true; false|Completed Boolean constants.|
+|all; or; not|Left-to-right conjunction/disjunction to decisive truth; empty conjunction true, empty disjunction false. Not reverses only completed truth.|
+|when; iff|When evaluates its body only for a true condition; false holds vacuously. Iff evaluates both operands and compares truth; it is not a presence guard.|
+|present|Absence is false; any present value is true. Wrong intermediate kind remains operand failure.|
+|bytes-empty; collection-empty|Test actual length/cardinality of the required kind; absence is not empty.|
+|composite-empty|Conjunction of the explicitly supplied emptiness predicates, without hidden component selection.|
+|each; some|Universal/existential judgment in retained member order, empty true/false respectively.|
+|some-over|Existential judgment over the listed collections in listed order, each body's current value being its member.|
+|for-type|Universal judgment over established occurrences of the selected type; no occurrences holds vacuously.|
+|unique-alternative|Require unique interpretation at the position, including candidate controls.|
+|selected-alternative|Read the established label of its branch binding; never select a branch itself.|
+
+**Decision (Truth and prescribed suppliers)** · `dec:constraints:descriptor-truth-account-separation` The logical tables determine semantic truth and diagnostic relevance. Supplied-operator occurrence selection belongs to (`dec:execution:question-operator-set`); neither a guard's result nor evaluator short-circuiting changes that contract. A supplied placement incompatible with that occurrence rule cannot be advertised as a supported whole judgment. This preserves the distinction between an unneeded semantic finding and the prescribed operation (`tab:constraints:descriptor-logical-operators`). Preparation identifies such a placement — a supplied operator at a position that exists only under an interpretation, union arm or extent that a supplied answer selects — and reports the selection unsupported for the whole-judgment form; placements under guards or quantifiers over structurally established positions are compatible.
+
+**Definition (Comparators)** · `def:constraints:descriptor-comparators` Natural compares exact unsigned magnitudes; bytes-lex and text-utf8 compare unsigned octet sequences lexicographically, with a proper prefix smaller. Fixed-bytes-uint requires the declared width and byte order. Tuple compares components lexicographically using its explicit comparator list and matching tuple arity. Validate every selected operand's comparator sort; an early difference cannot hide an ill-typed later component (`rule:cbor:bound-constraint-extensions`).
+
+**Table (Collection relations)** · `tab:constraints:descriptor-relation-operators` Projection paths are relative to each member and retain original subject locations. No relation sorts or rewrites input (`def:constraints:descriptor-comparators`).
+
+|Operator|Meaning|
+|--------|-------|
+|order|Adjacent projected members increase strictly or nonstrictly as selected; empty and singleton collections hold.|
+|unique|No two projected members compare equal; empty and singleton collections hold.|
+|set subset/disjoint/equal|Compare projected equivalence classes, ignoring repeated membership; subset requires each left class on the right, disjoint forbids overlap, equal requires both inclusions.|
+|zip-equal|Equal cardinalities and comparator equality at each corresponding ordinal; retains multiplicity and order.|
+
+**Definition (Located results)** · `def:constraints:descriptor-truth-and-locations` Findings retain obligation ID, descriptor use and definition coordinates where distinct, operator and actual value/subject positions. Completed false is distinct from invalid operand, malformed extent, unsupported meaning or unavailable evidence. A reached non-Boolean failure propagates through logic and cannot become false or be inverted into success, except that inside a union arm it is that arm's completed refusal under (`dec:cbor:foundation-candidate-controls`). Diagnostics select the first decisive witness in the semantic order: written operand order for logic, retained member order for quantifiers and relations, and structural coordinate order for `for-type` occurrences. The witness of `order` is the first adjacent pair that fails; of `unique`, the first member equal to an earlier member, with the earliest such member; of `set` subset, the first left member whose class is absent on the right; of `set` equal, that subset witness, else the first right member whose class is absent on the left; of `set` disjoint, the first left member whose class occurs on the right, with the first such right member; of `zip-equal`, the two cardinalities when they differ, else the first unequal ordinal. A comparator sort failure is reported at the first ill-typed operand in retained order and replaces any truth witness of that relation. Several `.pn` uses reached in one value report in the structural coordinate order of their positions, and uses at one position in source order; a skipped body supplies no content finding. Common operation endings and retained evidence use (`def:cbor:foundation-located-judgment`), (`dec:operation:evidence-ownership`).
+
+## Supplied evidence and qualification · `sec:constraints:constraint-evidence`
+
+**Decision (Predicate and grammar admission)** · `dec:constraints:descriptor-predicate-admission` An extension identifies its meaning and edition, one literal configuration value and an ordered operand-position list. Preparation validates configuration and operand arity/sorts against the selected support. Invocation receives checked operands of those sorts; a sort is a top-level kind requirement, not proof of contract conformance. Absent is not null. A predicate returns completed truth or a distinct semantic failure; a grammar returns an exact magnitude and consumed length. Under the `predicate` operator, an identifier bound to the membership role answers whether its whole byte operand is in the selected set; a prefix result never certifies that operand. No anonymous executable description or fallback parser is installed (`dec:operation:support`), (`dec:execution:question-suppliers`), (`def:documents:foundation-accepted-set-binding`). The service roles, binding checks and supplier admission are (`dec:adapters:judgment-roles`), (`dec:adapters:bound-service`) and (`dec:adapters:supplier-admission`); discardable supplied positions follow (`dec:adapters:judgment-binding`).
+
+**Definition (Association operands)** · `def:constraints:descriptor-subject-operands` A subject binding identifies a checked role in a supplied association. Subjects follows that role's occurrence order; subject selects one ordinal and path in a complete bound instance. These operand spellings are recognized but unsupported until the association binding grammar is settled; the current bindings grammar establishes branch bindings only. Missing association evidence or ordinal in the eventual supported form is unavailable, not an empty subject and not false under present. Absence within an available subject remains ordinary path absence. Carried association refusals retain the original finding, requirement selection, role and binding identity beside the descriptor location (`def:composition:foundation-subject-identity`), (`def:composition:foundation-association-judgment`).
+
+**Caveat (Supported evaluator domain)** · `cav:constraints:descriptor-qualified-domain` The required input-local count, prefix, section, order, uniqueness and collection relations are those of (`rule:cbor:bound-constraint-extensions`). Apply (`cav:cbor:foundation-domain-qualification`) to their recursive/generic and pattern uses. The constraint evaluator's argument must cover nested quantification, exact arithmetic and intermediate results; finite syntax alone does not establish that argument.
+
+**Decision (Catalogue integration)** · `dec:constraints:descriptor-catalogue` Preparation participates in Q2 after the source/model entrances specified in (`tab:cbor:foundation-accounted-purposes`). Inherent constraints are included in Q4 construction and Q5 reading; an independently requested supported relation uses Q6. Supplied operators use Q13 as prescribed by (`tab:execution:question-catalogue`), (`tab:execution:question-inclusion`) and (`dec:execution:question-operator-set`). These are complete-purpose selections, not per-expression admissions.
+
+**Caveat (Held descriptor use)** · `cav:constraints:descriptor-held-use` Descriptor inspection, binding comparison and finding copying are described neither as accounted nor as free of account until (`open:cbor:foundation-held-value-account`) is settled; association-dependent purposes also wait for (`open:composition:foundation-requirements-form`) and (`open:cbor:foundation-composite-inclusion`).
+
+**Verification (Focused semantic controls)** · `verif:constraints:descriptor-focused-controls` Check identical obligations on construction and received values with independent expectations: wrong root, malformed literal, duplicate ID, unknown support under a guard, absent/null/empty, zero and wide magnitudes, wrong byte width, and bits at both width boundaries. Prefix controls include fc, fd fd 00, fe 00 00 01 00, truncated fd, nonminimal fd fc 00 and trailing 01 00. Exercise zero/one/many alternatives, empty quantifiers, when versus iff, false versus terminal failure, comparator sort failures, repeated set members and order-sensitive zip equality. Preserve exact original bytes and source locations (`rule:cbor:bound-constraint-extensions`), (`def:constraints:descriptor-truth-and-locations`).
+
+**Verification (Qualification and joins)** · `verif:constraints:descriptor-qualification` Supply the evaluator argument and occurrence-set controls required by (`open:execution:question-finite-domain`), with actual retained source/operand lifetime witnesses under (`dec:operation:evidence-ownership`). Show that Constraints consumes Foundation interpretation and supplied associations rather than running another parser, fetching dependencies or invoking GraphQL resolvers. Subject-dependent controls await the requirements form; no passing evidence is asserted by this design (`open:composition:foundation-requirements-form`), (`dec:constraints:descriptor-truth-account-separation`).
