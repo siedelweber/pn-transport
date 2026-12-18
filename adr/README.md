@@ -10,7 +10,7 @@
 
 ## GraphQL over CBOR sets · `sec:graphql:record-set`
 
-**Document (GraphQL set route)** · `guide:graphql:record-set` The transport basis and GraphQL layer requirements define the target contract. The existing parser concept, design, integration guide and package README describe the built parser/re-export subset and its evidence, including upstream types exposed without the optional engine; they do not establish a CBOR-native execution or independent checking boundary (`rule:graphql:pure-cbor-exchange`), (`rule:compatibility:engine-independent-public-vocabulary`).
+**Document (GraphQL set route)** · `guide:graphql:record-set` The transport basis and GraphQL layer requirements define the target contract. The parser concept, design, integration guide and package README describe the built parser subset and its evidence, including upstream syntax types; they do not establish a CBOR-native execution or independent checking boundary (`rule:graphql:pure-cbor-exchange`), (`rule:compatibility:engine-independent-public-vocabulary`).
 
 **Report (Concept examination)** · `rep:graphql:concept-examination` On 2026-12-10 the concept was examined against (`crit:practice:finished-set`) and the lexical, phase, counting and default-document premises in peer-network-rs `aff45bc59f5f0577e13e3ae1afca38ed7ab673b0`. Its kinds and grounds matched those premises and the node executor's present behaviour. The front matter, source-accounting ground and default-document scope have been corrected; the concept is finished for design (`rec:graphql:concept`), (`rule:practice:completion-record`).
 

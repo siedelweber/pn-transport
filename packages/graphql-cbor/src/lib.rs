@@ -1,14 +1,8 @@
 //! Bounded GraphQL document parsing without consumer schema or wire policy.
 //! The consuming stages keep one source and one immutable set of limits.
 
-/// Optional GraphQL execution engine.
-#[cfg(feature = "engine")]
-pub use async_graphql as engine;
-/// GraphQL syntax parser, available in both feature selections.
+/// GraphQL syntax parser for the bounded helper.
 pub use async_graphql_parser as parser;
-/// Optional GraphQL value types.
-#[cfg(feature = "engine")]
-pub use async_graphql_value as value;
 
 mod expansion;
 mod graph;

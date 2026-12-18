@@ -54,10 +54,6 @@ missing_const_for_fn = "allow"
 
 [dependencies]
 async-graphql-parser.workspace = true
-async-graphql = { workspace = true, optional = true }
-async-graphql-derive = { workspace = true, optional = true }
-async-graphql-value = { workspace = true, optional = true }
 
 [features]
 default = []
-engine = ["dep:async-graphql", "dep:async-graphql-derive", "dep:async-graphql-value"]

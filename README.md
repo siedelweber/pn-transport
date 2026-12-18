@@ -2,7 +2,7 @@
 
 **Goal (A shared document transport)** · `goal:practice:shared-transport` pn-transport is a CBOR-native GraphQL library. Its separately useful CBOR/CDDL, document, composition and hashing facilities support library-owned GraphQL rules and execution while consumers retain domain meaning and deployment (`sec:transport:transport-vision-1-the-vision`), (`prin:architecture:replaceable-parts-serve-one-centre`).
 
-**Fact (Present state)** · `fact:practice:present-state` This repository holds the eight built crates in (`tab:practice:transport-crates`), their selected implementation, direct documents and isolated gate. The original seven have import provenance in peer-network-rs at the commit in (`fact:extraction:source-tree`); the library records and adopted invariants are indexed in (`guide:extraction:library-records`), while consumer records remain source-owned. The eighth, pn-graphql-cbor, builds a bounded parser and an optional engine-family re-export; later adapters remain unbuilt. The consumer node still owns GraphQL execution and its control carriers, while generic CBOR message entries remain in pn-interchange. A consumer's published pin invokes (`rule:practice:consumer-notice`).
+**Fact (Present state)** · `fact:practice:present-state` This repository holds the eight built crates in (`tab:practice:transport-crates`), their selected implementation, direct documents and isolated gate. The original seven have import provenance in peer-network-rs at the commit in (`fact:extraction:source-tree`); the library records and adopted invariants are indexed in (`guide:extraction:library-records`), while consumer records remain source-owned. The eighth, pn-graphql-cbor, builds a bounded parser with upstream syntax types; later adapters remain unbuilt. The consumer node still owns GraphQL execution and its control carriers, while generic CBOR message entries remain in pn-interchange. A consumer's published pin invokes (`rule:practice:consumer-notice`).
 
 ## The boundary · `sec:practice:boundary`
 
@@ -27,7 +27,7 @@
 |pn-envelope|Assigned theories, envelopes and registry acceptance|
 |pn-interchange|Interchange facade, tested schema and registry claims, and canonical encoding route|
 |pn-hash|32-byte hash protocol and optional hashers|
-|pn-graphql-cbor|Bounded GraphQL parsing and optional engine-family re-export|
+|pn-graphql-cbor|Bounded GraphQL parsing and upstream parser types|
 
 **Fact (Hasher selection)** · `fact:practice:hash-selection` The current Hash and Hasher interface returns 32 bytes and has an optional BLAKE3 backend. This is the present implementation, not conformance to the algorithm-identified, per-algorithm-length contract; consumer recipe selection remains distinct from the library's initially supplied BLAKE3 algorithm (`rule:composition:minimal-hashing-contract`), (`rule:composition:hash-test-vectors`).
 

@@ -7,4 +7,4 @@ publish = false
 [workspace]
 
 [dependencies]
-pn-graphql-cbor = { path = "../..", default-features = false, features = ["engine"] }
+pn-graphql-cbor = { path = "../..", default-features = false }

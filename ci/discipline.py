@@ -116,8 +116,8 @@ def graphql_codec(metadata):
         name = packages[node["id"]]
         if name == "serde_cbor":
             fail("graphql-codec: independent serde CBOR codec resolved")
-        if name == "async-graphql" and "cbor" in node.get("features", []):
-            fail("graphql-codec: upstream CBOR feature resolved")
+        if name in ("async-graphql", "async-graphql-derive"):
+            fail(f"graphql-codec: upstream engine crate resolved: {name}")
 
 
 def resolved_graph(metadata):
@@ -438,7 +438,6 @@ def main():
         manifest_inputs(paths)
         resolved_graph(metadata)
         graphql_codec(json.loads(Path("/output/graphql-off-resolution.json").read_text()))
-        graphql_codec(json.loads(Path("/output/graphql-engine-resolution.json").read_text()))
         source_inputs(paths)
         xchg_checks(*xchg_inputs(ROOT), metadata, ROOT)
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, subprocess.CalledProcessError) as error:
@@ -710,24 +709,26 @@ def negative_controls():
                 failures.append(f"fuzz-lock-checksum: wrong refusal: {error}")
         else:
             failures.append("fuzz-lock-checksum: accepted")
-        selected = json.loads(Path("/output/graphql-engine-resolution.json").read_text())
+        selected = json.loads(Path("/output/graphql-off-resolution.json").read_text())
         try:
             graphql_codec(selected)
             print("PROBE=graphql-codec-admitted ACCEPTED=no independent CBOR codec")
         except ValueError as error:
             failures.append(f"graphql-codec-admitted: wrong refusal: {error}")
-        engine = next(package for package in selected["packages"] if package["name"] == "async-graphql")
-        mutated = copy.deepcopy(selected)
-        next(node for node in mutated["resolve"]["nodes"] if node["id"] == engine["id"])["features"].append("cbor")
-        try:
-            graphql_codec(mutated)
-        except ValueError as error:
-            if "graphql-codec: upstream CBOR feature resolved" in str(error):
-                print(f"PROBE=graphql-codec-feature REFUSED={error}")
+        for crate in ("async-graphql", "async-graphql-derive"):
+            mutated = copy.deepcopy(selected)
+            probe_id = f"{crate}-probe"
+            mutated["packages"].append({"id": probe_id, "name": crate})
+            mutated["resolve"]["nodes"].append({"id": probe_id, "features": []})
+            try:
+                graphql_codec(mutated)
+            except ValueError as error:
+                if f"graphql-codec: upstream engine crate resolved: {crate}" in str(error):
+                    print(f"PROBE=graphql-codec-{crate} REFUSED={error}")
+                else:
+                    failures.append(f"graphql-codec-{crate}: wrong refusal: {error}")
             else:
-                failures.append(f"graphql-codec-feature: wrong refusal: {error}")
-        else:
-            failures.append("graphql-codec-feature: accepted")
+                failures.append(f"graphql-codec-{crate}: accepted")
         mutated = copy.deepcopy(selected)
         mutated["packages"].append({"id": "serde-cbor-probe", "name": "serde_cbor"})
         mutated["resolve"]["nodes"].append({"id": "serde-cbor-probe", "features": []})
