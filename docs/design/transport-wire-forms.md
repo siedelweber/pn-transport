@@ -6,7 +6,7 @@
 
 **Definition (Wire identifiers and editions)** · `def:documents:wire-identifiers-and-editions` Append each suffix below to `io.github.siedelweber.pntransport`, the root chosen by (`dec:transport:library-namespace-root`). These are full wire identifiers, distinct from repository labels. Library editions and contract versions are zero, with triples written `[0, 0, 0]`; their interpretation is pinned to the selected revision (`dec:transport:stable-identities`). Stable compatibility follows (`rule:compatibility:one-meaning-per-identifier`). The `.det` profile means exactly (`rule:cbor:built-in-deterministic-profile`) with its cited numeric rules. See (`dec:graphql:schema-lower`).
 
-**Table (Wire identifiers)** · `tab:transport:wire-identifier-suffix-table` This table allocates identifiers for the forms specified here, the standard route contracts specified by (`def:graphql:retrieval-source`), and the request, request-metadata and admission-refusal layouts specified by (`def:graphql:exchange-request-form`), (`def:admission:metadata-form`) and (`def:admission:refusal-wire`), under (`def:documents:wire-identifiers-and-editions`).
+**Table (Wire identifiers)** · `tab:transport:wire-identifier-suffix-table` This table allocates identifiers for the forms specified here, the standard route contracts specified by (`def:graphql:retrieval-source`), and the request and request-metadata layouts specified by (`def:graphql:exchange-request-form`) and (`def:admission:metadata-form`), under (`def:documents:wire-identifiers-and-editions`).
 
 |Suffix|Meaning|Occurrence|
 |------|-------|----------|
@@ -17,7 +17,6 @@
 |`.schema`, `.response`|Schema binding; faithful response form|layout label only|
 |`.request`|Edition-zero GraphQL request (`def:graphql:exchange-request-form`)|layout label only|
 |`.requestmetadata`|Request admission metadata component (`def:admission:metadata-form`)|layout label only|
-|`.admissionrefusal`|Admission refusal detail (`def:admission:refusal-wire`)|layout label only|
 |`.record`, `.variables`|Faithful record; variable bindings|layout label only: .variables; encoded: .record|
 |`.bundle`, `.completeness`|Bundle; finite inventory declaration|layout label only: .completeness; encoded: .bundle|
 |`.report`|Separate-findings report|encoded|
@@ -197,11 +196,12 @@ graphql-error = {
   "message": tstr,
   ? "locations": [+ { "line": uint, "column": uint }],
   ? "path": [+ (tstr / uint)],
-  ? "extensions": { * tstr => any }
+  ? "extensions": { * consumer-key => any }
 }
+consumer-key = tstr .ne "io.github.siedelweber.pntransport"
 ```
 
-**Rule (Wire response shape checks)** · `rule:graphql:wire-response-shape-checks` The wildcard in `extensions` admits other owners' keys, never a second occurrence of the library root. This edition defines only `schema` under that root; additional library entries need a specified meaning rather than being silently accepted. The response has only the three GraphQL top-level fields shown. CDDL's `any` is a structural bound, not permission to bypass schema completion: `data` is a response object or null, input and response objects use text keys, undefined is rejected, and tags occur only at declared scalar/document boundaries. Error locations are positive one-based integers; paths use response names and zero-based list indices. Source locations, paths and extensions have their GraphQL roles. A pre-execution failure omits `data`; propagated execution failure can make `data` null. At least `data` or nonempty `errors` occurs. Responses with only `extensions` are not completed answers.
+**Rule (Wire response shape checks)** · `rule:graphql:wire-response-shape-checks` The wildcard in `extensions` admits other owners' keys, never a second occurrence of the library root. This edition defines only `schema` under that root in top-level extensions; additional library entries need a specified meaning rather than being silently accepted. No library entry is defined inside an error's extensions, whose keys exclude the library root under (`dec:transport:library-namespace-root`). A received error containing that key fails the response shape check; retain its bytes and error evidence without deleting the key or giving it a library meaning (`rule:graphql:wire-response-faithful-reading`), (`dec:evidence:records-error-evidence`). The response has only the three GraphQL top-level fields shown. CDDL's `any` is a structural bound, not permission to bypass schema completion: `data` is a response object or null, input and response objects use text keys, undefined is rejected, and tags occur only at declared scalar/document boundaries. Error locations are positive one-based integers; paths use response names and zero-based list indices. Source locations, paths and extensions have their GraphQL roles. A pre-execution failure omits `data`; propagated execution failure can make `data` null. At least `data` or nonempty `errors` occurs. Responses with only `extensions` are not completed answers.
 
 **Rule (Wire response faithful reading)** · `rule:graphql:wire-response-faithful-reading` The response form declares faithful handling; adding another top-level form field would violate the response shape. Faithful-record framing and the reader's response contract carry that reading context. Reading preserves the received map order, including an order different from collected order; sorting for naming is forbidden. Produced response order follows (`rule:graphql:collected-response-order`), while its separate received-order finding follows (`rule:graphql:order-apart-from-validity`). Schema-binding array order fixes positions without giving CBOR map order semantic meaning.
 
