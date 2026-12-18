@@ -1,6 +1,6 @@
-# Bounded GraphQL over CBOR · `spec:graphql:design`
+# Bounded GraphQL over CBOR · `spec:graphql:bounded-parser-design`
 
-**Specification (First-cut parser design)** · `spec:graphql:design-scope` This document describes the existing bounded parser and upstream re-export integration. It is not the completed design for the library-owned CBOR-native value, rules, execution or checking boundary; target obligations are in the transport basis and layer requirements, and the executable rules boundary is specified by (`spec:graphql:executable-rules-design`).
+**Specification (First-cut parser design)** · `spec:graphql:bounded-parser-scope` This document describes the existing bounded parser and upstream re-export integration. It is not the completed design for the library-owned CBOR-native value, rules, execution or checking boundary; target obligations are in the transport basis and layer requirements, and the executable rules boundary is specified by (`spec:graphql:executable-rules-design`).
 
 ## Stage and limits API · `sec:graphql:bounds-api`
 
