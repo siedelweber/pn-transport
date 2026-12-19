@@ -159,7 +159,7 @@ Bool = boolean leaf
 
 **Decision (String output)** · `dec:sdlserde:string-output` Print admitted decoded string sequences using valid language spellings that recover the same sequences. Do not normalize text or substitute replacement characters. The admitted domain remains subject to (`open:sdlserde:unicode-contract`); no particular escape spelling or quoted-versus-block layout is required across printers.
 
-**Caveat (Carrier syntax)** · `cav:sdlserde:carrier-syntax` A carrier syntax example illustrates strings and directives only; it claims no valid contract. Schema preparation interprets the carrier and checks agreement. A faithful printing never replaces actual historical served bytes under (`rule:graphql:sdl-published-as-served`), and type meaning remains governed by (`rule:graphql:layout-and-type-meaning`).
+**Caveat (Carrier syntax)** · `cav:sdlserde:carrier-syntax` A carrier syntax example illustrates strings and directives only; it claims no valid contract. Schema owns carrier interpretation during framing of supplied SDL for a schema purpose (`dec:graphql:schema-carrier-selection-handoff`), and graph assembly, carrier coverage and agreement in its later graph and binding question (`dec:execution:question-measure-discovery`); syntax checks no carrier (`dec:sdlserde:syntax-responsibility`). A faithful printing never replaces actual historical served bytes under (`rule:graphql:sdl-published-as-served`), and type meaning remains governed by (`rule:graphql:layout-and-type-meaning`).
 
 ## Operations and joins · `sec:sdlserde:operations`
 
@@ -173,7 +173,7 @@ Bool = boolean leaf
 |Build an explicit native syntax model|Certified model with funded measures|Q24, then Q1 for its model/syntax certification (`dec:execution:question-measure-discovery`).|
 |Print a held finished model/component|Complete faithful text|Q7 for the accounted case; independent classification and signature remain (`open:cbor:held-value-operations`)|
 |Explicitly copy model or retained source|Requested resident copy|Q7 for the accounted case; independent classification and signature remain (`open:cbor:held-value-operations`)|
-|Prepare checking or serving schema from syntax|Schema owner's agreement and binding result|Q3, after required Q1/Q2; owned above syntax.|
+|Prepare checking or serving schema from syntax|Schema owner's agreement and binding result|Q3, after required Q1/Q2, where the SDL's Q1 for this purpose also covers Schema's carrier interpretation (`dec:graphql:schema-carrier-selection-handoff`); owned above syntax.|
 |Shared lexical/component work inside request parsing|Enclosing parser's result|Included in enclosing Q1/Q11, not token-by-token admissions.|
 |Deliver complete printed text through (`dec:adapters:delivery-service`)|Delivery evidence|Q23 with Q13 supplied-code composition.|
 
