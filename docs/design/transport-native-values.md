@@ -78,7 +78,7 @@
 
 ## Examples and qualification · `sec:cbor:native-values-qualification`
 
-**Table (Independent spelling examples)** · `tab:cbor:native-values-vectors`
+**Table (Independent spelling examples)** · `tab:cbor:native-values-vectors` (`dec:transport:strict-form`), (`inv:representation:reproducible-spelling-preserves-the-admitted-typed-value`), (`inv:representation:a-reader-checks-bytes-and-never-rewrites-them`).
 
 |Subject and selection|Expected spelling or finding|
 |---------------------|----------------------------|
