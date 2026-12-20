@@ -103,7 +103,7 @@ blake-id = "io.github.siedelweber.pntransport.blake332"
 det-id = "io.github.siedelweber.pntransport.det"
 ```
 
-**Decision (Carrier publication)** · `dec:graphql:retrieval-carrier-publication` Construct the deterministic CDDL document for each exact source, name that whole document using the fixed library reproducible reference, and construct its namespace/version query under (`def:documents:wire-cddl-query-form`). The URL carries that complete query according to (`def:graphql:wire-contract-carrier-forms`). Publish actual linked source/model/document/query/URL fixtures; a placeholder digest or unresolved URL is not a contract carrier. Explicit source/model agreement follows (`rule:practice:compiled-definitions`). The common tail and SDL are hand-specified; generated digest fixtures require the independent checking below.
+**Decision (Carrier publication)** · `dec:graphql:retrieval-carrier-publication` Construct the deterministic CDDL document for each exact source, name that whole document using the fixed library reproducible reference, and construct its namespace/version query under (`def:documents:wire-cddl-query-form`). The URL carries that complete query according to (`def:graphql:wire-contract-carrier-forms`). Publish actual linked source/model/document/query/URL fixtures; a placeholder digest or unresolved URL is not a contract carrier. Require explicit agreement between each exact source and its model; generated digest fixtures require independent checking under (`verif:graphql:retrieval-controls`).
 
 ## Requests and carried results · `sec:graphql:retrieval-meaning`
 
