@@ -82,7 +82,7 @@
 
 ## Scalar contract carrier · `sec:transport:transport-graphql-scalar-contract-carrier`
 
-**Rule (Scalar contract carrier)** · `rule:graphql:scalar-contract-carrier` Carry each SDL-defined scalar's CDDL query document in a syntactically valid `data:application/cbor;base64,…` `@specifiedBy` URL, documenting this machine-readable carrier as the sole declared departure from GraphQL October 2021 §3.5's human-readable-specification-link requirement without changing operation semantics (`inv:graphql:representation-does-not-change-operation-meaning`), (`inv:graphql:every-sdl-defined-type-has-its-pinned-meaning-contract`), (`inv:documents:reading-declarations-remain-attached-to-their-object`).
+**Rule (Scalar contract carrier)** · `rule:graphql:scalar-contract-carrier` Carry each SDL-defined scalar's CDDL query document in a syntactically valid `data:application/cbor;base64,…` `@specifiedBy` URL, documenting this machine-readable carrier as the declared carrier departure under (`dec:transport:specifiedby-departure`) from GraphQL October 2021 §3.5's human-readable-specification-link requirement without changing operation semantics (`inv:graphql:representation-does-not-change-operation-meaning`), (`inv:graphql:every-sdl-defined-type-has-its-pinned-meaning-contract`), (`inv:documents:reading-declarations-remain-attached-to-their-object`).
 
 **Verification (Scalar contract carrier conformance)** · `verif:graphql:scalar-contract-carrier-conformance` Decode the URL to the query document and compare its pinned metadata and name; inspect the specification of the departure and test ordinary scalar operation semantics independently of carrier parsing (`rule:graphql:scalar-contract-carrier`).
 
