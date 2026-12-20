@@ -22,15 +22,15 @@
 
 ## Pre-stable coordination · `sec:transport:transport-interface-pre-stable-coordination`
 
-**Rule (Pre-stable coordination)** · `rule:compatibility:pre-stable-coordination` Before stable, keep library-assigned editions at zero and use main commit pins, with no release branches, backports or backward-compatibility promise beyond the pinned revision (`dec:transport:stable-identities`). No notice of a change is promised before stable (`dec:transport:separate-reuse`), (`inv:compatibility:interface-compatibility-claims-match-the-public-contract`).
+**Rule (Pre-stable coordination)** · `rule:compatibility:pre-stable-coordination` Before stable, library-assigned editions stay at zero and a consumer holds exactly the revision it pins, with no backward-compatibility promise beyond that revision (`dec:transport:stable-identities`). No notice of a change is promised before stable (`dec:transport:separate-reuse`), (`inv:compatibility:interface-compatibility-claims-match-the-public-contract`).
 
-**Verification (Pre-stable coordination conformance)** · `verif:compatibility:pre-stable-coordination-conformance` Inspect the pre-stable form descriptions for library-assigned editions at zero, and the distribution practice for pins on main and absence of release-branch, backport, change-notice or backward-compatibility promises beyond the pinned revision; this is a release-practice check, not a requirement on each encoded document (`rule:compatibility:pre-stable-coordination`).
+**Verification (Pre-stable coordination conformance)** · `verif:compatibility:pre-stable-coordination-conformance` Inspect the pre-stable form descriptions for library-assigned editions at zero, and the public compatibility claims for absence of change-notice or backward-compatibility promises beyond the pinned revision; this is a public-contract check, not a requirement on each encoded document (`rule:compatibility:pre-stable-coordination`).
 
 ## Publishable forks · `sec:transport:transport-interface-publishable-forks`
 
 **Rule (Publishable forks)** · `rule:compatibility:publishable-forks` By stable, publish the library's own engine and every retained forked dependency through registry-usable packages without exposing execution internals to make publication possible; publication names are specified in design (`open:compatibility:public-fork-packages`). (`inv:execution:the-consumer-contract-is-independent-of-the-engine`), (`inv:compatibility:interface-compatibility-claims-match-the-public-contract`).
 
-**Verification (Publishable forks conformance)** · `verif:compatibility:publishable-forks-conformance` Inspect stable-release dependency publication and public interfaces for registry-usable owned packages and retained forks, rather than relying on Git dependencies or consumer-invisible patch overrides; this deadline does not require publication throughout development. (`rule:compatibility:publishable-forks`).
+**Verification (Publishable forks conformance)** · `verif:compatibility:publishable-forks-conformance` Inspect stable-release dependency publication and public interfaces for registry-usable owned packages and retained forks, rather than relying on direct source dependencies or dependency substitutions invisible to consumers; this deadline does not require publication throughout development. (`rule:compatibility:publishable-forks`).
 
 ## Directional, separately useful facilities · `sec:transport:transport-interface-directional-separately-useful-facilities`
 
