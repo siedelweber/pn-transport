@@ -223,3 +223,192 @@ allowances = []
 allowances = []
 [GRAPHQLCBOR."profile.tests-conform"]
 allowances = []
+
+[CONCEPT."labels.citations-import-form"]
+allowances = []
+
+[CONCEPT."labels.citations-imported-resolve"]
+allowances = []
+
+[CONCEPT."labels.citations-layer-conform"]
+allowances = []
+
+[CONCEPT."labels.citations-local-resolve"]
+allowances = []
+
+[CONCEPT."labels.generated-regions-conform"]
+allowances = []
+
+[CONCEPT."labels.heads-conform"]
+allowances = []
+
+[CONCEPT."labels.mints-kind-conform"]
+allowances = []
+
+[CONCEPT."labels.mints-unique"]
+allowances = []
+
+[CONCEPT."labels.mints-well-formed"]
+allowances = []
+
+[CONCEPT."labels.outlines-conform"]
+allowances = []
+
+[DESIGN."labels.citations-import-form"]
+allowances = []
+
+[DESIGN."labels.citations-imported-resolve"]
+allowances = []
+
+[DESIGN."labels.citations-layer-conform"]
+allowances = []
+
+[DESIGN."labels.citations-local-resolve"]
+allowances = []
+
+[DESIGN."labels.generated-regions-conform"]
+allowances = []
+
+[DESIGN."labels.heads-conform"]
+allowances = []
+
+[DESIGN."labels.mints-kind-conform"]
+allowances = []
+
+[DESIGN."labels.mints-unique"]
+allowances = []
+
+[DESIGN."labels.mints-well-formed"]
+allowances = []
+
+[DESIGN."labels.outlines-conform"]
+allowances = []
+
+[PLAN."labels.citations-import-form"]
+allowances = []
+
+[PLAN."labels.citations-imported-resolve"]
+allowances = []
+
+[PLAN."labels.citations-layer-conform"]
+allowances = []
+
+[PLAN."labels.citations-local-resolve"]
+allowances = []
+
+[PLAN."labels.generated-regions-conform"]
+allowances = []
+
+[PLAN."labels.heads-conform"]
+allowances = []
+
+[PLAN."labels.mints-kind-conform"]
+allowances = []
+
+[PLAN."labels.mints-unique"]
+allowances = []
+
+[PLAN."labels.mints-well-formed"]
+allowances = []
+
+[PLAN."labels.outlines-conform"]
+allowances = []
+
+[RECORDS."labels.citations-import-form"]
+allowances = []
+
+[RECORDS."labels.citations-imported-resolve"]
+allowances = []
+
+[RECORDS."labels.citations-layer-conform"]
+allowances = []
+
+[RECORDS."labels.citations-local-resolve"]
+allowances = []
+
+[RECORDS."labels.generated-regions-conform"]
+allowances = []
+
+[RECORDS."labels.heads-conform"]
+allowances = []
+
+[RECORDS."labels.mints-kind-conform"]
+allowances = []
+
+[RECORDS."labels.mints-unique"]
+allowances = []
+
+[RECORDS."labels.mints-well-formed"]
+allowances = []
+
+[RECORDS."labels.outlines-conform"]
+allowances = []
+
+[PRACTICE."labels.citations-import-form"]
+allowances = []
+
+[PRACTICE."labels.citations-imported-resolve"]
+allowances = []
+
+[PRACTICE."labels.citations-layer-conform"]
+allowances = []
+
+[PRACTICE."labels.citations-local-resolve"]
+allowances = []
+
+[PRACTICE."labels.generated-regions-conform"]
+allowances = []
+
+[PRACTICE."labels.heads-conform"]
+allowances = []
+
+[PRACTICE."labels.mints-kind-conform"]
+allowances = []
+
+[PRACTICE."labels.mints-unique"]
+allowances = []
+
+[PRACTICE."labels.mints-well-formed"]
+allowances = []
+
+[PRACTICE."labels.outlines-conform"]
+allowances = []
+
+[CBORSERDE."owners.reach-conform"]
+allowances = []
+
+[CDDLSERDE."owners.reach-conform"]
+allowances = []
+
+[DOCMODEL."owners.reach-conform"]
+allowances = []
+
+[DOCDERIVE."owners.reach-conform"]
+allowances = []
+
+[ENVELOPE."owners.reach-conform"]
+allowances = []
+
+[INTERCHANGE."owners.reach-conform"]
+allowances = []
+
+[HASH."owners.reach-conform"]
+allowances = []
+
+[GRAPHQLCBOR."owners.reach-conform"]
+allowances = []
+
+[CONCEPT."owners.reach-conform"]
+allowances = []
+
+[DESIGN."owners.reach-conform"]
+allowances = []
+
+[PLAN."owners.reach-conform"]
+allowances = []
+
+[RECORDS."owners.reach-conform"]
+allowances = []
+
+[PRACTICE."owners.reach-conform"]
+allowances = []

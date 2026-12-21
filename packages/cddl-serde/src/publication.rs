@@ -165,7 +165,7 @@ fn write_schema_inner(
     #[cfg(debug_assertions)]
     {
         let matches = schema_publication_matches(schema, &text)?;
-        // (´[PNTRANSPORT-inv:xchg:schema-publication]´) A checked publication reads as its held value.
+        // (´[PLAN-inv:xchg:schema-publication]´) A checked publication reads as its held value.
         assert!(
             matches,
             "inv:xchg:schema-publication: published rules or ordered comments differ"

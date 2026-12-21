@@ -288,7 +288,7 @@ fn declared_header_inner<'a>(
 #[doc(hidden)]
 #[must_use]
 pub fn advance_declared(current: Stage, next: Stage) -> Stage {
-    // (´[PNTRANSPORT-inv:xchg:document-stage]´) The generated reader advances only after the preceding stage.
+    // (´[PLAN-inv:xchg:document-stage]´) The generated reader advances only after the preceding stage.
     debug_assert!(stage_allows(current, next), "inv:xchg:document-stage: ordered transition");
     next
 }
@@ -446,7 +446,7 @@ pub const fn exact_stamp(received: Version, held: Version) -> bool {
 #[cfg(debug_assertions)]
 #[doc(hidden)]
 pub fn assert_declared_pair(major: u64, stamp: Version, relation: StampRelation) {
-    // (´[PNTRANSPORT-inv:xchg:declared-envelope-pair]´) The sealed instance's complete stamp belongs to its nominal pair.
+    // (´[PLAN-inv:xchg:declared-envelope-pair]´) The sealed instance's complete stamp belongs to its nominal pair.
     debug_assert!(
         declared_pair_accepts(major, stamp, relation),
         "inv:xchg:declared-envelope-pair: sealed pair"
@@ -457,7 +457,7 @@ pub fn assert_declared_pair(major: u64, stamp: Version, relation: StampRelation)
 #[cfg(debug_assertions)]
 #[doc(hidden)]
 pub fn assert_exact_stamp(received: Version, held: Version) {
-    // (´[PNTRANSPORT-inv:xchg:exact-document-version]´) The retained complete stamp is the selected case's stamp.
+    // (´[PLAN-inv:xchg:exact-document-version]´) The retained complete stamp is the selected case's stamp.
     debug_assert!(exact_stamp(received, held), "inv:xchg:exact-document-version: sealed stamp");
 }
 

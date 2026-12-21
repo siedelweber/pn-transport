@@ -5,7 +5,7 @@
 //!
 //! The signed exception that admits a regex engine at all is scoped to
 //! this operator, not to the crate, so every other recognizer here is a
-//! hand-written scanner (´[PNTRANSPORT-dec:xchg:regexp-seam]´). The seam is
+//! hand-written scanner (´[PLAN-dec:xchg:regexp-seam]´). The seam is
 //! three methods wide — compile, match, and the pattern as given — and it
 //! stays one file, so replacing the engine behind it is a one-file change.
 //!
@@ -13,7 +13,7 @@
 //! implement the XSD flavor itself, so this crate holds a wrapper and never
 //! a translator; and that compiling a pattern not execute it, so a pattern
 //! this crate cannot use is refused at preparation rather than at match
-//! time. The engine is `regexml` (´[PNTRANSPORT-dec:xchg:regexp-engine]´), entered
+//! time. The engine is `regexml` (´[PLAN-dec:xchg:regexp-engine]´), entered
 //! through `Regex::xsd` and never through `Regex::xpath`, whose `XPath`
 //! `fn:matches` semantics are a substring search that would accept subjects
 //! `.regexp` rejects.
@@ -23,7 +23,7 @@
 //! RFC 8610 §3.8.3 defines `.regexp` against the XSD flavor, which differs
 //! from the Perl-descended dialect every mainstream engine implements in
 //! ways that are not stylistic. The design records the divergences
-//! (´[PNTRANSPORT-rep:xchg:xsd-divergences]´); each is asserted against this engine's
+//! (´[PLAN-rep:xchg:xsd-divergences]´); each is asserted against this engine's
 //! actual behavior in the tests below, so the list is checked rather than
 //! recited.
 //!
@@ -34,7 +34,7 @@
 //!   engine returns the first alternative that matches at the leftmost
 //!   position — `a|ab` against `ab` yields a match of span 0 to 1, and a
 //!   span check would reject a subject XSD accepts
-//!   (´[PNTRANSPORT-conv:xchg:regexp-anchoring]´).
+//!   (´[PLAN-conv:xchg:regexp-anchoring]´).
 //! - **`^` and `$` are ordinary characters**, matching themselves. Because
 //!   anchoring is implicit, XSD makes them metacharacters nowhere.
 //! - **Character-class subtraction** `[a-z-[aeiou]]` exists.
@@ -54,7 +54,7 @@
 //! `Regex::is_full_match_bounded`, exposed by the pinned fork this crate
 //! depends on (the anchored exposure is filed upstream as
 //! Paligo/regexml#15; the pinned source also retains the nullable-counted
-//! repetition correction (´[PNTRANSPORT-amend:xchg:nullable-counted-repetition]´)).
+//! repetition correction (´[PLAN-amend:xchg:nullable-counted-repetition]´)).
 //! [`XsdPattern::is_match`] goes through it and through nothing else, so a
 //! pattern matches exactly when it accounts for the whole subject, within
 //! [`OPS_BUDGET`] operations.
@@ -73,7 +73,7 @@
 //!
 //! A Saxon-derived engine backtracks, so no linear-time bound in the
 //! length of the subject is available by construction, and the guard duty
-//! (´[PNTRANSPORT-rule:execution:counted-library-work]´), (´[PNTRANSPORT-inv:execution:exhaustion-cannot-masquerade-as-completion]´), (´[PNTRANSPORT-rule:execution:distinct-exhaustion-error]´) is not discharged by measurement: the fixed `OPS_BUDGET` and its corpus bound only this seam, not whole-library account conformance. Under the
+//! (´[DESIGN-rule:execution:counted-library-work]´), (´[CONCEPT-inv:execution:exhaustion-cannot-masquerade-as-completion]´), (´[DESIGN-rule:execution:distinct-exhaustion-error]´) is not discharged by measurement: the fixed `OPS_BUDGET` and its corpus bound only this seam, not whole-library account conformance. Under the
 //! correct anchored matching the classic exponential shapes are real —
 //! `(a+)+b` against thirty characters measured **761 seconds** unbounded
 //! (2026-08-21), where the unanchored search's early-exit optimizations
@@ -190,7 +190,7 @@ mod tests {
     /// Whole-string matching, the anchored discipline the seam requires: a
     /// pattern matches only when it accounts for the whole subject, so a
     /// match against a strict superstring or a substring fails. The engine's
-    /// own anchored matcher delivers this (´[PNTRANSPORT-dec:xchg:regexp-engine]´).
+    /// own anchored matcher delivers this (´[PLAN-dec:xchg:regexp-engine]´).
     ///
     /// The alternation case is the counterexample that rules out ever
     /// recovering anchoring from a span check: a leftmost-first engine
@@ -450,7 +450,7 @@ mod tests {
         assert!(!p.is_match("com..example").expect("within budget"));
     }
 
-    /// Restricted-seam evidence toward the target duties (´[PNTRANSPORT-rule:execution:counted-library-work]´), (´[PNTRANSPORT-inv:execution:exhaustion-cannot-masquerade-as-completion]´), (´[PNTRANSPORT-rule:execution:distinct-exhaustion-error]´), not whole-library question-account conformance: a backtracking engine
+    /// Restricted-seam evidence toward the target duties (´[DESIGN-rule:execution:counted-library-work]´), (´[CONCEPT-inv:execution:exhaustion-cannot-masquerade-as-completion]´), (´[DESIGN-rule:execution:distinct-exhaustion-error]´), not whole-library question-account conformance: a backtracking engine
     /// offers no linear-time bound, so the budget bounds the walk instead,
     /// and this checks the deterministic refusal rather than elapsed time.
     /// A refusal must never be disguised as "no match", since callers need

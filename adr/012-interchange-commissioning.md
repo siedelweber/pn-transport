@@ -32,7 +32,7 @@
 
 **Listing (Open commissioning decisions)** · `listing:xchg:commissioning-open-against-the-crate-owner-decisions-non-blocking-context-1-display-1` The list preserves the commissioning questions and their later dispositions under (`expl:xchg:commissioning-open-against-the-crate-owner-decisions-non-blocking-context-1`).
 
-- **decoder memory amplification** — the ~48× memory amplification inherent to the no-nesting-bound policy: documented-as-is or capped, a change to the restricted implementation's resource contract, which the allowance and exhaustion duties govern (`rule:execution:caller-allowance-and-fallback`), (`rule:execution:counted-library-work`), (`rule:execution:no-calls-after-exhaustion`), (`rule:execution:distinct-exhaustion-error`).
+- **decoder memory amplification** — the ~48× memory amplification inherent to the no-nesting-bound policy: documented-as-is or capped, a change to the restricted implementation's resource contract, which the allowance and exhaustion duties govern (`[DESIGN-rule:execution:caller-allowance-and-fallback]`), (`[DESIGN-rule:execution:counted-library-work]`), (`[DESIGN-rule:execution:no-calls-after-exhaustion]`), (`[DESIGN-rule:execution:distinct-exhaustion-error]`).
 - **exponential parser backtracking** — the exponential-backtracking parser DoS: a reviewed parser refactor (lookahead instead of rewind-and-reparse).
 - The **open-companion cut** change is implemented: a required-member cut remains a property of the member, not of the wildcard closure.
 
