@@ -16,6 +16,18 @@
 
 **Procedure (Commissioning checks)** · `alg:xchg:commissioning-checks` The crate is a pn-transport workspace member at the selected revision, so its producer entry covers its formatting, Clippy under producer workspace lints, build and retained tests; the peer-network-rs verification entry (`[PEERNETWORK-gate:foundation:verification]`) covers its consumers; the historical suite contained 668 tests. Fuzzing is outside the gate because it requires cargo-fuzz and has open-ended runtime: from the selected producer checkout at `packages/interchange/fuzz`, run `bash seed.sh`, then `cargo +nightly fuzz run decode_canonical -- -max_total_time=60`, repeating for `cddl_parse` and `accept_document`. Run it at audit boundaries and before releases (`sec:xchg:commissioning-checks`).
 
+**Procedure (Campaign commissioning)** · `alg:practice:campaign-commissioning` Keep commissioned campaigns outside the recurring minimal suite. Apply (`tab:practice:campaign-commissioning`) while retaining required compilation, correctness and conformance checks. Preserve corpus seed mapping when changing preparation mechanisms. Record broader benchmark scenarios through risk-backed deferral rather than silently dropping their risks or making broad expansion a first-build prerequisite. Separate campaign commissioning from ordinary test selection so retained evidence is neither lost nor replaced by an unbounded campaign requirement (`[PRACTICE-rule:practice:completion-record]`).
+
+**Table (Campaign commissioning)** · `tab:practice:campaign-commissioning` These duties govern preparation, commissioning and retained evidence without fixing a target-name inventory.
+
+|Activity|Duty|
+|--------|----|
+|Corpus preparation|Prepare the seed corpus through the entry's corpus step, preserving the seed mapping.|
+|Commissioned fuzz campaigns|At the audit/release commissioning boundary, run each fuzz target of the detached fuzz package for 60 seconds, measured independently.|
+|Campaign tooling|Admit cargo-fuzz for commissioned execution rather than treating it as a built-in Cargo subcommand or an ordinary unit-test installation prerequisite.|
+|Benchmark workloads|Retain shared workload correctness mirrors with compilation and correctness checks. Record broad benchmark expansion in the risk-backed backlog. Do not adopt foreign performance thresholds from reference examples.|
+|Mutation commissioning|Do not commission a whole mutation campaign as a prerequisite to the first build-out. Preserve required invariant controls and independent expected outputs.|
+
 ## Budget · `sec:xchg:commissioning-budget`
 
 **Report (Commissioning budget)** · `rep:xchg:commissioning-budget` Measured 2026-08-21 in the original development environment (debug build): the full interchange test suite ran in **~5 s warm** (~15 s cold, the difference being doc-test compilation), of which the property tests took under a second. This historical figure remains comparison data. Measured 2026-10-22 by the peer-network-rs gate on its compute node: all 671 interchange tests, including doc tests, passed in **12.571484 s** in the recorded entry’s test command using its dedicated Cargo target (debug build; the initial gate includes test compilation). A regression in recurring test cost — a property case-count raised without notice, a new expensive test — is a finding, not a cost to absorb. The fuzz invocation’s budget is its `-max_total_time` (60 s per target as run in the audit), set by the invoker (`sec:xchg:commissioning-budget`).
