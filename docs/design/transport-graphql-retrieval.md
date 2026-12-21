@@ -109,6 +109,67 @@ det-id = "io.github.siedelweber.pntransport.det"
 
 **Decision (Native input)** · `dec:graphql:retrieval-input` PNName and PNVersion accept their native CBOR categories through variables, with no non-null literal or default. The version is three unsigned integers, not three GraphQL Int values. Input objects and enums retain ordinary GraphQL coercion; the coerced request satisfies the selected CDDL branch. Omitted or null contract means no agreement request. A non-null expectation requires CBOR material and the fixed reproducible CDDL name; SDL and OPERATION require blob names. Resolve support before width checks and candidate acquisition. A known wrong width or incompatible branch is invalid input; unknown required naming support produces PNUnsupported with null flag (`rule:composition:unsupported-identifiers`), (`rule:graphql:input-coercion`).
 
+**Definition (Contract retrieval operands)** · `def:graphql:contract-retrieval-operands` Given an admitted query body [N,V,R] under (`def:documents:wire-cddl-query-form`), construct the native variables map with the single text key request. Its value is an input object with name, material and contract: name is the complete PNName [procedure, name-kind, digest] reconstructed from R's declared reference type and exact digest bytes; material is the enum spelling CBOR carried as native text; contract is the non-null input object with namespace N and version V. For the fixed library CDDL reference, procedure is io.github.siedelweber.pntransport.blake332 and name-kind is [1, io.github.siedelweber.pntransport.det], with those identifiers as text and the digest as its original 32-octet byte string. These fields follow (`def:documents:wire-cddl-query-form`) and (`listing:graphql:retrieval-cddl`), not an inferred algorithm or a new digest computation. V is the complete native array of three unsigned integers, not three GraphQL Int literals or a version string; N retains its exact text. The variables are native CBOR values, not JSON encodings or GraphQL scalar literals. No default, omitted expectation or null expectation substitutes for this binding. Coercion and support disposition follow (`dec:graphql:retrieval-input`). The named subject is the complete CDDL document, never the query document, the bare contract text or a latest-version search. No SDL type name is added: the retained SDL attachment supplies that association under (`rule:documents:cddl-query-contents`), (`[CONCEPT-inv:documents:reading-declarations-remain-attached-to-their-object]`).
+
+**Definition (Canonical contract operation source)** · `def:graphql:contract-retrieval-source` The helper's source is exactly the UTF-8 content of (`listing:graphql:contract-retrieval-operation`), with LF after every displayed line including the last, two spaces per indentation level, no BOM, no trailing spaces and no surrounding blank lines. Its operation-name input is PNRetrieveContract. Source and variables remain separate request operands; the helper does not interpolate the name, namespace or version into source. The fragments are part of that same complete source. At each abstract position they select unconditional __typename and every possible arm, including arms inconsistent with a particular request so that response contradictions remain observable under (`dec:graphql:retrieval-received-checks`). occurrenceStatus and missingStatus each bind the respective concrete finding's status field; their distinct response names avoid merging different enum types. All other response names are their schema field names. These fixed bindings use (`dec:graphql:retrieval-agreement`) without settling general alias interpretation.
+
+**Listing (Canonical contract retrieval operation)** · `listing:graphql:contract-retrieval-operation` The complete helper source follows (`def:graphql:contract-retrieval-source`) and the operation choice of (`dec:graphql:contract-retrieval-operation`).
+
+```graphql
+query PNRetrieveContract($request: PNByNameRequest!) {
+  pnByName(request: $request) {
+    __typename
+    ... on PNUnique {
+      claimsUniqueness
+      complete
+      scope
+      candidate { ...PNContractCandidate }
+      findings { ...PNContractFinding }
+    }
+    ... on PNMatches {
+      claimsUniqueness
+      complete
+      scope
+      members { ...PNContractCandidate }
+      findings { ...PNContractFinding }
+    }
+    ... on PNUnsupported {
+      claimsUniqueness
+      status
+    }
+  }
+}
+fragment PNContractCandidate on PNCandidate {
+  __typename
+  ... on PNCborCandidate {
+    occurrence
+    document
+    contract {
+      kind
+      edition
+      form
+      headSyntax
+      namespace
+      version
+    }
+  }
+  ... on PNTextCandidate {
+    occurrence
+    text
+  }
+}
+fragment PNContractFinding on PNReferenceFinding {
+  __typename
+  ... on PNOccurrenceFinding {
+    occurrence
+    occurrenceStatus: status
+  }
+  ... on PNMissingFinding {
+    missingStatus: status
+  }
+}
+```
+
 **Decision (Encoded result leaf)** · `dec:graphql:retrieval-value` PNRetrievedValue carries exactly one unchanged encoded CBOR item as named insertion under (`rule:composition:wire-leaf-carriage-and-position-checks`). Its library blob reference names those complete bytes and is distinct from the caller's requested reading. It admits neither unnamed insertion nor reference-only output. Name checks and encountered identity assertions apply to both associations. A matching carrier identity does not establish the requested reading, child's form or target membership. Interoperable discriminator numbers remain unspecified under (`open:composition:wire-leaf-registration`).
 
 **Decision (Raw source result)** · `dec:graphql:retrieval-text` SDL and OPERATION return PNTextCandidate. Apply (`rule:evidence:wire-source-retention-and-retrieval`) to the source name and carry the source contents as CBOR text. Invalid UTF-8 is never carried with replacement characters; it receives the unrepresentable-candidate disposition of (`dec:graphql:retrieval-result-meaning`). A match does not establish source syntax or historical validity. Native CBOR text validity belongs to framing under (`def:execution:question-raw-measures`); raw source bytes remain the separate blob subject of (`dec:composition:naming-exact-subject`).
@@ -123,7 +184,7 @@ det-id = "io.github.siedelweber.pntransport.det"
 
 ## Complete uses and bootstrap · `sec:graphql:retrieval-entries`
 
-**Decision (Client and service uses)** · `dec:graphql:retrieval-entries` A client prepares the standard request with `schema.request(reference)` or elects `reference.follow(schema.via(wire))`, using (`tab:operation:entries`) and (`dec:operation:remote-follow`). The request helper selects the complete result and candidate/finding arms described above. A service binds its chosen source to this route and delegates the acquisition to Composition within the enclosing operation. A recipient can instead examine supplied request/reply evidence through (`dec:evidence:records-examination-entry`), without acquiring anything or executing the remote service. The service binding is the `by_name` binding of (`listing:operation:service-path`) under the "Bind a service" entry of (`tab:operation:entries`). The direct-declaration grammar and inclusion remain unspecified under (`open:execution:question-schema-declarations`) and (`open:graphql:schema-declaration-family`); the exact-SDL route retains its specified entry.
+**Decision (Client and service uses)** · `dec:graphql:retrieval-entries` A client prepares the standard request with `schema.request(reference)` or elects `reference.follow(schema.via(wire))`, using (`tab:operation:entries`) and (`dec:operation:remote-follow`). The request helper selects the complete result and candidate/finding arms described above. A service binds its chosen source to this route and delegates the acquisition to Composition within the enclosing operation. A recipient can instead examine supplied request/reply evidence through (`dec:evidence:records-examination-entry`), without acquiring anything or executing the remote service. The service binding is the `by_name` binding of (`listing:operation:service-path`) under the "Bind a service" entry of (`tab:operation:entries`). The direct-declaration grammar and inclusion remain unspecified under (`open:execution:question-schema-declarations`) and (`open:graphql:schema-declaration-family`); the exact-SDL route retains its specified entry. For an admitted CDDL query, the standard request helper uses (`dec:graphql:contract-retrieval-operation`) and (`def:graphql:contract-retrieval-operands`); constructing those request operands does not itself acquire material.
 
 **Decision (Received result checking)** · `dec:graphql:retrieval-received-checks` Associate the reply with the exact retained request, expected name, material and contract expectation. Check returned flag/arm consistency, candidate payload names and direct-byte cohort consistency; duplicate set members and incompatible branches are contradictions, not repaired output. Remote VERIFIED, complete and scope values remain claims alongside local findings. The interpretation of remote claims follows (`def:composition:mechanisms-source-scope`). Missing selected material limits the local result rather than proving absence.
 
@@ -145,4 +206,4 @@ det-id = "io.github.siedelweber.pntransport.det"
 
 ## Qualification · `sec:graphql:retrieval-qualification`
 
-**Verification (Route controls)** · `verif:graphql:retrieval-controls` Generate and independently decode every contract and query with real digest-linked carriers under (`[CONCEPT-cav:testing:independent-oracle]`). Check unknown naming support, malformed widths, material/expectation mismatches and invalid UTF-8 before candidate handoff. Exercise unique absence, late conflicts in both profiles, false-flag empty/singleton sets, repeated identical bytes, mismatches and incomplete enumeration through Composition. Check full selections, optional omission, missing required core, aliases, unavailable runtime evidence and contradictory branch flags without adding fields to a received answer. Use hostile pins: same namespace with different named bytes, wrong version, altered carrier meaning and missing conversion; none qualifies by its spelling alone. Test narrow contract admission beside an incompletely checkable reply, retained remote claims without local End, exact byte/source handoff and acquisition-free supplied examination. Common operation controls remain (`tab:operation:witnesses`). A fixture chain of the standard route counts toward the carrier controls wherever it contains the carrier under test; a carrier the route does not exercise needs a vector of its own (`verif:transport:wire-form-controls`).
+**Verification (Route controls)** · `verif:graphql:retrieval-controls` Generate and independently decode every contract and query with real digest-linked carriers under (`[CONCEPT-cav:testing:independent-oracle]`). Check unknown naming support, malformed widths, material/expectation mismatches and invalid UTF-8 before candidate handoff. Exercise unique absence, late conflicts in both profiles, false-flag empty/singleton sets, repeated identical bytes, mismatches and incomplete enumeration through Composition. Check full selections, optional omission, missing required core, aliases, unavailable runtime evidence and contradictory branch flags without adding fields to a received answer. Use hostile pins: same namespace with different named bytes, wrong version, altered carrier meaning and missing conversion; none qualifies by its spelling alone. Test narrow contract admission beside an incompletely checkable reply, retained remote claims without local End, exact byte/source handoff and acquisition-free supplied examination. Common operation controls remain (`tab:operation:witnesses`). A fixture chain of the standard route counts toward the carrier controls wherever it contains the carrier under test; a carrier the route does not exercise needs a vector of its own (`verif:transport:wire-form-controls`). Verify (`listing:graphql:contract-retrieval-operation`) against the published route SDL, including both fragment definitions, every abstract arm, exact alias bindings and all six contract checks. Check the helper source octets independently of its printer and reconstruct the native request from an independently specified query body and digest. Exercise version components above the GraphQL Int range but inside uint, and reject missing/null operands, stringified versions, literal PNName/PNVersion substitutions, wrong reference kinds and invalid widths under the selected support. Hold two query fields fixed while varying the third and verify its distinct request operand and agreement evidence. Preserve mismatching-name findings beside matching metadata, matching-name findings beside wrong kind or metadata, unavailable checks, scoped absence, unsupported naming and field-error outcomes. A returned text candidate or false uniqueness arm for the fixed CDDL request remains a contradiction despite the source selecting its fields.
