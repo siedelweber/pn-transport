@@ -38,7 +38,7 @@
 
 **Caveat (Schedule evidence prerequisite)** · `cav:testing:schedule-fixtures` Exact-bound fixtures require the selected published schedule edition and independent expected operands. Coefficients and defaults require the schedule decision of (`open:execution:question-publication`); this design invents none. Structural and semantic cases alone do not establish numerical qualification against the selected schedule (`[CONCEPT-cav:testing:coverage-scope]`), and a mock tariff cannot discharge it (`[CONCEPT-cav:testing:mock-evidence]`).
 
-**Caveat (Held-value evidence)** · `cav:testing:held-value-evidence` An operation offered as plain is evidenced by (`[CONCEPT-verif:execution:plain-held-value-operations]`) against its published whole-operation bound, with receivers that fail, block, panic or re-enter; an operation left accounted is evidenced through its catalogue question like any other. Which offering applies follows (`open:compatibility:public-held-value-qualification`), never possession of bytes.
+**Caveat (Held-value evidence)** · `cav:testing:held-value-evidence` An operation offered as plain is evidenced by (`[CONCEPT-verif:execution:plain-held-value-operations]`) against its published whole-operation bound, with receivers that fail, block, panic or re-enter; an operation left accounted is evidenced through its catalogue question like any other. Which offering applies follows (`verif:compatibility:public-held-value-contracts`), never possession of bytes.
 
 ## Facility evidence handoff · `sec:testing:facility-handoff`
 
@@ -58,7 +58,7 @@
 |Names|Independent preimages/digests, foreign carriers, controlled real uniqueness assertions in both profiles and false-flag sets for (`verif:composition:naming-vectors`), (`verif:composition:naming-carrier-controls`), (`verif:composition:naming-reading-controls`), (`verif:composition:naming-qualification`).|
 |Sealed access|Actual retained backing, immutable views, publication/restoration parity and later refusal for (`verif:composition:sealed-access-owned-control`), (`verif:composition:sealed-access-parity-control`), (`verif:composition:sealed-access-boundary-controls`).|
 |Schema|Authored graph/default expectations, view coordinates and historical material gaps for (`verif:graphql:schema-core-controls`), (`verif:graphql:schema-boundary-controls`).|
-|GraphQL CBOR parser|Parser and re-export consumer controls for (`verif:graphql:focused-controls`), (`verif:graphql:reexport-consumer`).|
+|GraphQL source reader|Owned source interpretation, exact coordinates and reachable typed failures under (`rule:graphql:rules-syntax-binding`); admission scope under (`cav:graphql:rules-admission-scope`).|
 |Rules|Independent presence/groups, static-invalid neighbours and execution-independent checking for (`verif:graphql:rules-controls`), (`verif:graphql:rules-entry-controls`).|
 |Scalars|Exact conversion/rounding and native distinctions, digest-linked contracts and view evidence for (`verif:graphql:scalar-forms-controls`), (`verif:graphql:scalar-forms-numeric-controls`), (`verif:graphql:scalar-forms-publication-controls`), (`verif:graphql:scalar-forms-view-controls`).|
 |Composition|Exact children, cohorts/End, late conflicts and contradictory inventories for (`verif:composition:mechanisms-controls`).|

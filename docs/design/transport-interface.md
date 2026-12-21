@@ -1,6 +1,6 @@
 # Transport interface · `spec:transport:transport-interface-record`
 
-**Document (Scope and grounds)** · `guide:transport:transport-interface-scope` This record distinguishes stable library interface promises, identifier meaning and consumer support policy. Its checks are conformance obligations, not reports of passing tests; current source forks and disabled publication are release work.
+**Document (Scope and grounds)** · `guide:transport:transport-interface-scope` This record distinguishes public-interface compatibility, identifier meaning and consumer support policy.
 
 ## Engine-independent public vocabulary · `sec:transport:transport-interface-engine-independent-public-vocabulary`
 
@@ -8,29 +8,17 @@
 
 **Verification (Engine-independent public vocabulary conformance)** · `verif:compatibility:engine-independent-public-vocabulary-conformance` Inspect public signatures and derive expansion requirements, then compare representative consumer declarations against alternative implementations of the boundary without requiring identical resolver side effects (`rule:compatibility:engine-independent-public-vocabulary`).
 
-## Stable interface versioning · `sec:transport:transport-interface-stable-interface-versioning`
+## Public interface compatibility claims · `sec:transport:transport-interface-public-interface-claims`
 
-**Rule (Stable interface versioning)** · `rule:compatibility:stable-interface-versioning` Apply semantic versioning to the public interface from the stable release and make each release's compatibility claim match its exposed signatures and promised behavior (`[CONCEPT-inv:compatibility:interface-compatibility-claims-match-the-public-contract]`).
+**Rule (Public interface claims)** · `rule:compatibility:public-interface-claims` Each public-interface compatibility claim agrees with the exposed signatures and promised behavior (`[CONCEPT-inv:compatibility:interface-compatibility-claims-match-the-public-contract]`).
 
-**Verification (Stable interface versioning conformance)** · `verif:compatibility:stable-interface-versioning-conformance` Compare a release's public contract with the version against which it claims compatibility, including removals and changed behavior, separately from document-format identities and host policy (`rule:compatibility:stable-interface-versioning`).
+**Verification (Public interface claims conformance)** · `verif:compatibility:public-interface-claims-conformance` Compare a release's public contract with the version against which it claims compatibility, including removals and changed behavior, separately from document-format identities and host policy (`rule:compatibility:public-interface-claims`).
 
 ## One meaning per identifier · `sec:transport:transport-interface-one-meaning-per-identifier`
 
-**Rule (One meaning per identifier)** · `rule:compatibility:one-meaning-per-identifier` From the stable release (`[CONCEPT-dec:transport:stable-identities]`), give any changed meaning a new identifier or edition, whether disclosed or silent, for the name format, faithful record, schema and response bindings, CDDL document, CDDL query document, required contract directive, built-in profile, library algorithm identifiers and fixed forms for built-in scalars and introspection types. From that release, preserve each existing identifier's interpretation; do not silently reuse an existing wire identifier for changed semantics. (`[CONCEPT-inv:graphql:every-sdl-defined-type-has-its-pinned-meaning-contract]`), (`[CONCEPT-inv:documents:declaration-roles-do-not-collapse-into-one-another]`), (`[CONCEPT-inv:architecture:hashing-is-a-minimal-deterministic-byte-contract]`), (`[CONCEPT-inv:compatibility:each-library-identifier-keeps-one-meaning]`).
+**Rule (One meaning per identifier)** · `rule:compatibility:one-meaning-per-identifier` Under (`[CONCEPT-dec:transport:identifier-meaning]`), give any changed meaning a new identifier or edition, whether disclosed or silent, for the name format, faithful record, schema and response bindings, CDDL document, CDDL query document, required contract directive, built-in profile, library algorithm identifiers and fixed forms for built-in scalars and introspection types. Preserve each existing identifier's interpretation; do not silently reuse an existing wire identifier for changed semantics. (`[CONCEPT-inv:graphql:every-sdl-defined-type-has-its-pinned-meaning-contract]`), (`[CONCEPT-inv:documents:declaration-roles-do-not-collapse-into-one-another]`), (`[CONCEPT-inv:architecture:hashing-is-a-minimal-deterministic-byte-contract]`), (`[CONCEPT-inv:compatibility:each-library-identifier-keeps-one-meaning]`).
 
-**Verification (One meaning per identifier conformance)** · `verif:compatibility:one-meaning-per-identifier-conformance` From the stable release, compare published form descriptions and example vectors across releases and require a new identifier or edition wherever interpretation changes; disclosure alone cannot justify reusing an existing meaning identifier (`rule:compatibility:one-meaning-per-identifier`).
-
-## Pre-stable coordination · `sec:transport:transport-interface-pre-stable-coordination`
-
-**Rule (Pre-stable coordination)** · `rule:compatibility:pre-stable-coordination` Before stable, library-assigned editions stay at zero and a consumer holds exactly the revision it pins, with no backward-compatibility promise beyond that revision (`[CONCEPT-dec:transport:stable-identities]`). No notice of a change is promised before stable (`[CONCEPT-dec:transport:separate-reuse]`), (`[CONCEPT-inv:compatibility:interface-compatibility-claims-match-the-public-contract]`).
-
-**Verification (Pre-stable coordination conformance)** · `verif:compatibility:pre-stable-coordination-conformance` Inspect the pre-stable form descriptions for library-assigned editions at zero, and the public compatibility claims for absence of change-notice or backward-compatibility promises beyond the pinned revision; this is a public-contract check, not a requirement on each encoded document (`rule:compatibility:pre-stable-coordination`).
-
-## Publishable forks · `sec:transport:transport-interface-publishable-forks`
-
-**Rule (Publishable forks)** · `rule:compatibility:publishable-forks` By stable, publish the library's own engine and every retained forked dependency through registry-usable packages without exposing execution internals to make publication possible; publication names are specified in design (`open:compatibility:public-fork-packages`). (`[CONCEPT-inv:execution:the-consumer-contract-is-independent-of-the-engine]`), (`[CONCEPT-inv:compatibility:interface-compatibility-claims-match-the-public-contract]`).
-
-**Verification (Publishable forks conformance)** · `verif:compatibility:publishable-forks-conformance` Inspect stable-release dependency publication and public interfaces for registry-usable owned packages and retained forks, rather than relying on direct source dependencies or dependency substitutions invisible to consumers; this deadline does not require publication throughout development. (`rule:compatibility:publishable-forks`).
+**Verification (One meaning per identifier conformance)** · `verif:compatibility:one-meaning-per-identifier-conformance` Compare form descriptions and example vectors across implementations and require a new identifier or edition wherever interpretation changes; disclosure alone cannot justify reusing an existing meaning identifier (`rule:compatibility:one-meaning-per-identifier`).
 
 ## Directional, separately useful facilities · `sec:transport:transport-interface-directional-separately-useful-facilities`
 

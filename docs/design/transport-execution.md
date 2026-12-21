@@ -52,9 +52,9 @@
 
 ## Mutation execution order · `sec:transport:transport-execution-mutation-execution-order`
 
-**Rule (Mutation execution order)** · `rule:execution:mutation-execution-order` Execute mutation root fields in collected order as GraphQL execution semantics, not as a response byte-naming rule (`[CONCEPT-dec:transport:initial-operations]`), (`[CONCEPT-inv:graphql:representation-does-not-change-operation-meaning]`).
+**Rule (Mutation execution order)** · `rule:execution:mutation-execution-order` Execute mutation root fields in collected order as GraphQL execution semantics, not as a response byte-naming rule (`[CONCEPT-dec:transport:supported-operations]`), (`[CONCEPT-inv:graphql:representation-does-not-change-operation-meaning]`).
 
-**Verification (Mutation execution order conformance)** · `verif:execution:mutation-execution-order-conformance` Use mutation root resolvers that record invocation sequence and compare it with field collection, including aliases and merged selections, with mutations included in the initial operation set (`rule:execution:mutation-execution-order`).
+**Verification (Mutation execution order conformance)** · `verif:execution:mutation-execution-order-conformance` Use mutation root resolvers that record invocation sequence and compare it with field collection, including aliases and merged selections, for supported mutation operations (`rule:execution:mutation-execution-order`).
 
 ## One view from the middleware chain throughout a request · `sec:transport:transport-execution-one-view-from-the-middleware-chain-throughout-a-request`
 
