@@ -10,16 +10,28 @@
 
 **Definition (Draft and admitted instance)** · `def:documents:admission-sealed-instance` A draft supplies candidate fields and an explicit edition. It carries no validity claim. An admitted instance has private immutable value fields and runtime-issued evidence binding them to the definition, edition and selected form. No mutable field borrow, interior-mutable payload or retained alias can change its value. Editing creates a separate draft and requires a new admission. Operational metadata and caches are not value fields (`rule:documents:typed-stable-documents`).
 
-**Table (Admission purposes)** · `tab:documents:admission-entries` These semantic request shapes use the common artifact entrance of (`dec:operation:artifact`). A definition may be supplied directly or as an explicitly prepared operand; support follows (`dec:operation:support`).
+**Table (Admission purposes)** · `tab:documents:admission-entries` These semantic request shapes use the common artifact entrance of (`dec:operation:artifact`). A definition may be supplied directly or as an explicitly prepared operand; support follows (`dec:operation:support`). Each row cites its complete Definition alongside the full comparison values.
 
-|Purpose|Inputs|Established result|
-|-------|------|------------------|
-|Prepare definition|Explicit model/source, root, edition descriptors, field binding, custom support|Reusable prepared definition or located definition disposition|
-|Construct|Definition, draft, selected edition and explicitly required association evidence|Admitted immutable instance|
-|Read|Definition, complete original bytes and explicitly required evidence|Typed instance and original-byte evidence, or located semantic disposition|
-|Read borrowed|The same selection with explicitly borrowed backing|Checked typed view tied to its actual input and contract lifetimes|
-|Request encoding|Admitted instance and selected supported form|Complete encoding with origin evidence|
-|Request name/check name|Admitted or received subject and declared name type, with expected name when checking|Separate declared-reading finding|
+|Purpose|Inputs|Established result|Definition|
+|-------|------|------------------|----------|
+|Prepare definition|Explicit model/source, root, edition descriptors, field binding, custom support|Reusable prepared definition or located definition disposition|(`def:documents:admission-entries-prepare-definition`)|
+|Construct|Definition, draft, selected edition and explicitly required association evidence|Admitted immutable instance|(`def:documents:admission-entries-construct`)|
+|Read|Definition, complete original bytes and explicitly required evidence|Typed instance and original-byte evidence, or located semantic disposition|(`def:documents:admission-entries-read`)|
+|Read borrowed|The selection of (`def:documents:admission-entries-read`) with explicitly borrowed backing|Checked typed view tied to its actual input and contract lifetimes|(`def:documents:admission-entries-read-borrowed`)|
+|Request encoding|Admitted instance and selected supported form|Complete encoding with origin evidence|(`def:documents:admission-entries-request-encoding`)|
+|Request name/check name|Admitted or received subject and declared name type, with expected name when checking|Separate declared-reading finding|(`def:documents:admission-entries-request-name-check-name`)|
+
+**Definition (Admission entries: Prepare definition)** · `def:documents:admission-entries-prepare-definition` Purpose: Prepare definition. Inputs: Explicit model/source, root, edition descriptors, field binding, custom support. Established result: Reusable prepared definition or located definition disposition. Grounding and scope follow (`tab:documents:admission-entries`).
+
+**Definition (Admission entries: Construct)** · `def:documents:admission-entries-construct` Purpose: Construct. Inputs: Definition, draft, selected edition and explicitly required association evidence. Established result: Admitted immutable instance. Grounding and scope follow (`tab:documents:admission-entries`).
+
+**Definition (Admission entries: Read)** · `def:documents:admission-entries-read` Purpose: Read. Inputs: Definition, complete original bytes and explicitly required evidence. Established result: Typed instance and original-byte evidence, or located semantic disposition. Grounding and scope follow (`tab:documents:admission-entries`).
+
+**Definition (Admission entries: Read borrowed)** · `def:documents:admission-entries-read-borrowed` Purpose: Read borrowed. Inputs: The selection of (`def:documents:admission-entries-read`) with explicitly borrowed backing. Established result: Checked typed view tied to its actual input and contract lifetimes. Grounding and scope follow (`tab:documents:admission-entries`).
+
+**Definition (Admission entries: Request encoding)** · `def:documents:admission-entries-request-encoding` Purpose: Request encoding. Inputs: Admitted instance and selected supported form. Established result: Complete encoding with origin evidence. Grounding and scope follow (`tab:documents:admission-entries`).
+
+**Definition (Admission entries: Request name/check name)** · `def:documents:admission-entries-request-name-check-name` Purpose: Request name/check name. Inputs: Admitted or received subject and declared name type, with expected name when checking. Established result: Separate declared-reading finding. Grounding and scope follow (`tab:documents:admission-entries`).
 
 **Definition (Typed admission input domains)** · `def:documents:admission-entry-inputs` Definition preparation has ordered root roles: kind and namespace declaration, contract selection, edition declarations, field/enum binding declarations, reference-position declarations, and optional independent source for model/source agreement. Contract selection embeds (`dec:cbor:foundation-contract-entry`), including its ordered custom support. Edition, binding and reference declarations are each one ordered collection input; members retain declaration order, while field/variant routes use the explicit role positions of (`def:documents:admission-binding-roles`). A prepared definition retains these origins without pretending to be newly supplied raw declarations. Construction has ordered root roles: definition, complete draft, selected edition, and required association evidence; reading instead has definition, complete original bytes, and required association evidence, with edition selected from received declarations. Association evidence is one supplied roster under (`def:cbor:association-roster-binding`), absent where not required and explicitly empty where supplied empty. Draft and byte roots identify their actual input; represented-document occurrences are related to draft model routes without equating their paths. Optional output requests retain caller order: encoding supplies its selected form locally, naming its name type and support locally, and name checking its expected complete name and support locally. Omission creates no output request. Each output refers to the same complete artifact, without copying its input beneath the selection. Borrowed reading has the same domain and actual backing lifetimes. These assignments use (`def:operation:question-scope`) and (`dec:operation:artifact`); they add no source acquisition to resident reading.
 
@@ -85,17 +97,31 @@
 
 **Caveat (External publication dependency)** · `cav:documents:admission-external-publication` An admitted typed value can enter an external-backed publication only through an external strong-access capability, which is unoffered under (`open:composition:sealed-access-external-capability`). Ordinary typed admission does not depend on that capability.
 
-**Table (Accounted purposes)** · `tab:documents:admission-accounted-purposes` These selections use (`tab:execution:question-catalogue`) and its combination rules in (`tab:execution:question-inclusion`), without assigning admissions to private proof steps.
+**Table (Accounted purposes)** · `tab:documents:admission-accounted-purposes` These selections use (`tab:execution:question-catalogue`) and its combination rules in (`tab:execution:question-inclusion`), without assigning admissions to private proof steps. Each row cites its complete Decision; the table indexes those statements by Purpose.
 
-|Purpose|Catalogue questions|
-|-------|-------------------|
-|Prepare definition|Framing (`def:execution:question-framing`) then contract preparation (`def:execution:question-contract-preparation`) from source; native measurement (`def:execution:question-native-measurement`) then framing (`def:execution:question-framing`) from model metadata then contract preparation (`def:execution:question-contract-preparation`) from an authored model|
-|Construct|Native measurement (`def:execution:question-native-measurement`) draft entrance and typed document construction (`def:execution:question-document-construction`), with required preparation|
-|Read original bytes|Framing (`def:execution:question-framing`) then typed reading (`def:execution:question-typed-reading`), with required preparation|
-|Requested encoding|Resident encoding (`def:execution:question-resident-encoding`) on the admitted result|
-|Requested name/check|Name judgment (`def:execution:question-name-judgment`) for the selected subject and reading|
-|New checked reference binding|Reference binding (`def:execution:question-reference-binding`) where not inherent in the parent request|
-|Prescribed custom conversions/predicates|Supplied-code invocation (`def:execution:question-supplied-invocation`) through the inclusion rules|
+|Purpose|Decision|
+|-------|--------|
+|Prepare definition|(`dec:documents:admission-accounted-purposes-prepare-definition`)|
+|Construct|(`dec:documents:admission-accounted-purposes-construct`)|
+|Read original bytes|(`dec:documents:admission-accounted-purposes-read-original-bytes`)|
+|Requested encoding|(`dec:documents:admission-accounted-purposes-requested-encoding`)|
+|Requested name/check|(`dec:documents:admission-accounted-purposes-requested-name-check`)|
+|New checked reference binding|(`dec:documents:admission-accounted-purposes-new-checked-reference-binding`)|
+|Prescribed custom conversions/predicates|(`dec:documents:admission-accounted-purposes-prescribed-custom-conversions-predicates`)|
+
+**Decision (Admission accounted purposes: Prepare definition)** · `dec:documents:admission-accounted-purposes-prepare-definition` Purpose: Prepare definition. Catalogue questions: Framing (`def:execution:question-framing`) then contract preparation (`def:execution:question-contract-preparation`) from source; native measurement (`def:execution:question-native-measurement`) then framing (`def:execution:question-framing`) from model metadata then contract preparation (`def:execution:question-contract-preparation`) from an authored model. Grounding and scope follow (`tab:documents:admission-accounted-purposes`).
+
+**Decision (Admission accounted purposes: Construct)** · `dec:documents:admission-accounted-purposes-construct` Purpose: Construct. Catalogue questions: Native measurement (`def:execution:question-native-measurement`) draft entrance and typed document construction (`def:execution:question-document-construction`), with required preparation. Grounding and scope follow (`tab:documents:admission-accounted-purposes`).
+
+**Decision (Admission accounted purposes: Read original bytes)** · `dec:documents:admission-accounted-purposes-read-original-bytes` Purpose: Read original bytes. Catalogue questions: Framing (`def:execution:question-framing`) then typed reading (`def:execution:question-typed-reading`), with required preparation. Grounding and scope follow (`tab:documents:admission-accounted-purposes`).
+
+**Decision (Admission accounted purposes: Requested encoding)** · `dec:documents:admission-accounted-purposes-requested-encoding` Purpose: Requested encoding. Catalogue questions: Resident encoding (`def:execution:question-resident-encoding`) on the admitted result. Grounding and scope follow (`tab:documents:admission-accounted-purposes`).
+
+**Decision (Admission accounted purposes: Requested name/check)** · `dec:documents:admission-accounted-purposes-requested-name-check` Purpose: Requested name/check. Catalogue questions: Name judgment (`def:execution:question-name-judgment`) for the selected subject and reading. Grounding and scope follow (`tab:documents:admission-accounted-purposes`).
+
+**Decision (Admission accounted purposes: New checked reference binding)** · `dec:documents:admission-accounted-purposes-new-checked-reference-binding` Purpose: New checked reference binding. Catalogue questions: Reference binding (`def:execution:question-reference-binding`) where not inherent in the parent request. Grounding and scope follow (`tab:documents:admission-accounted-purposes`).
+
+**Decision (Admission accounted purposes: Prescribed custom conversions/predicates)** · `dec:documents:admission-accounted-purposes-prescribed-custom-conversions-predicates` Purpose: Prescribed custom conversions/predicates. Catalogue questions: Supplied-code invocation (`def:execution:question-supplied-invocation`) through the inclusion rules. Grounding and scope follow (`tab:documents:admission-accounted-purposes`).
 
 **Open Question (Standalone query inclusion)** · `open:documents:admission-query-inclusion` Complete standalone query agreement needs its actual operand/inclusion mapping before advertising a distinct account. Classification, bounds and signatures for held-field observation, binding comparison and copying follow (`dec:cbor:plain-held-evidence`) within its domain and otherwise remain with (`open:cbor:foundation-held-value-qualification`); stronger publication uses (`dec:composition:sealed-access-inclusion`). Document Admission proposes that mapping and the account's owner adopts it; until then no separate account for standalone query agreement is advertised.
 
