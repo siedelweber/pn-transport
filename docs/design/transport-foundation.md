@@ -12,17 +12,31 @@
 
 **Decision (Foundation entry coverage)** · `dec:cbor:foundation-entry-coverage` Contract preparation selects one reusable prepared-selection result. Its prerequisites are source/model establishment, root and argument resolution, reachable-declaration discovery and support compatibility for each discovered required use under (`dec:cbor:foundation-preparation-scope`). Each discovered declaration or use retains its source/model occurrence and the consumers requiring it; guarded uses remain required. An unfinished discovery retains unexpanded coverage at the contract input, not a fictional list of unseen declarations. Membership selects one complete-root membership result; interpretation selects one complete-root interpretation result under (`def:cbor:foundation-membership-and-selection`). Both require applicable preparation, subject establishment and the structural and constraint judgments prescribed at discovered subject occurrences; interpretation additionally requires all competing possibilities to be resolved before uniqueness is established. Candidate-local refusals and unresolved possibilities keep the distinctions of (`dec:cbor:foundation-candidate-controls`). Result roles are preparation then the requested root judgment; discovery expands prerequisite roles in retained declaration order and subject structural order, with candidate arms in written order. These are semantic prerequisites and consumer links under (`def:operation:observations`), not evaluator events or extra emitted findings. Failed preparation blocks only its dependent judgment; independently established source, subject and branch evidence survives. An unestablished subject has no fabricated decoded children. Accounting inclusion and reuse remain (`dec:execution:question-inclusion`) and (`dec:execution:question-reuse`).
 
-**Table (Foundation requests)** · `tab:cbor:foundation-requests` These semantic signatures specify operands and useful results; their common running and returning contract is (`def:operation:entry`). They are facility roles, not a required Rust spelling.
+**Table (Foundation requests)** · `tab:cbor:foundation-requests` These semantic signatures specify operands and useful results; their common running and returning contract is (`def:operation:entry`). They are facility roles, not a required Rust spelling. Each row cites its complete Signature alongside the full comparison values.
 
-|Request|Caller supplies|Useful result|
-|-------|---------------|-------------|
-|Prepare|Source/model, selected root, arguments, custom support|Prepared selected contract and source bindings, or preparation disposition|
-|Check|Description or prepared contract, complete value, explicitly required subjects|Membership finding with structural and obligation locations|
-|Interpret|The same operands with a requested branch-dependent interpretation|Unique selected structure, no match, ambiguity, or unresolved interpretation|
-|Check accepted bytes|Declared byte position and complete bytes, with its selected support|Accepted-set finding bound to that position and exact subject|
-|Construct correspondence|Declared mapping and complete external bytes|Checked complete document candidate and correspondence evidence|
-|Reconstruct correspondence|Declared mapping and complete admitted document|Complete external candidate checked against the selected accepted set|
-|Associate supplied subjects|Referring subject, declared requirements and supplied complete subjects|Role/relationship findings and applicable complete-instance bindings; availability is limited by (`open:composition:foundation-relation-entrance`)|
+|Request|Caller supplies|Useful result|Signature|
+|-------|---------------|-------------|---------|
+|Prepare|Source/model, selected root, arguments, custom support|Prepared selected contract and source bindings, or preparation disposition|(`sig:cbor:foundation-requests-prepare`)|
+|Check|Description or prepared contract, complete value, explicitly required subjects|Membership finding with structural and obligation locations|(`sig:cbor:foundation-requests-check`)|
+|Interpret|The operands of (`sig:cbor:foundation-requests-check`) with a requested branch-dependent interpretation|Unique selected structure, no match, ambiguity, or unresolved interpretation|(`sig:cbor:foundation-requests-interpret`)|
+|Check accepted bytes|Declared byte position and complete bytes, with its selected support|Accepted-set finding bound to that position and exact subject|(`sig:cbor:foundation-requests-check-accepted-bytes`)|
+|Construct correspondence|Declared mapping and complete external bytes|Checked complete document candidate and correspondence evidence|(`sig:cbor:foundation-requests-construct-correspondence`)|
+|Reconstruct correspondence|Declared mapping and complete admitted document|Complete external candidate checked against the selected accepted set|(`sig:cbor:foundation-requests-reconstruct-correspondence`)|
+|Associate supplied subjects|Referring subject, declared requirements and supplied complete subjects|Role/relationship findings and applicable complete-instance bindings; availability is limited by (`open:composition:foundation-relation-entrance`)|(`sig:cbor:foundation-requests-associate-supplied-subjects`)|
+
+**Signature (Foundation requests: Prepare)** · `sig:cbor:foundation-requests-prepare` Request: Prepare. Caller supplies: Source/model, selected root, arguments, custom support. Useful result: Prepared selected contract and source bindings, or preparation disposition. Grounding and scope follow (`tab:cbor:foundation-requests`).
+
+**Signature (Foundation requests: Check)** · `sig:cbor:foundation-requests-check` Request: Check. Caller supplies: Description or prepared contract, complete value, explicitly required subjects. Useful result: Membership finding with structural and obligation locations. Grounding and scope follow (`tab:cbor:foundation-requests`).
+
+**Signature (Foundation requests: Interpret)** · `sig:cbor:foundation-requests-interpret` Request: Interpret. Caller supplies: The operands of (`sig:cbor:foundation-requests-check`) with a requested branch-dependent interpretation. Useful result: Unique selected structure, no match, ambiguity, or unresolved interpretation. Grounding and scope follow (`tab:cbor:foundation-requests`).
+
+**Signature (Foundation requests: Check accepted bytes)** · `sig:cbor:foundation-requests-check-accepted-bytes` Request: Check accepted bytes. Caller supplies: Declared byte position and complete bytes, with its selected support. Useful result: Accepted-set finding bound to that position and exact subject. Grounding and scope follow (`tab:cbor:foundation-requests`).
+
+**Signature (Foundation requests: Construct correspondence)** · `sig:cbor:foundation-requests-construct-correspondence` Request: Construct correspondence. Caller supplies: Declared mapping and complete external bytes. Useful result: Checked complete document candidate and correspondence evidence. Grounding and scope follow (`tab:cbor:foundation-requests`).
+
+**Signature (Foundation requests: Reconstruct correspondence)** · `sig:cbor:foundation-requests-reconstruct-correspondence` Request: Reconstruct correspondence. Caller supplies: Declared mapping and complete admitted document. Useful result: Complete external candidate checked against the selected accepted set. Grounding and scope follow (`tab:cbor:foundation-requests`).
+
+**Signature (Foundation requests: Associate supplied subjects)** · `sig:cbor:foundation-requests-associate-supplied-subjects` Request: Associate supplied subjects. Caller supplies: Referring subject, declared requirements and supplied complete subjects. Useful result: Role/relationship findings and applicable complete-instance bindings; availability is limited by (`open:composition:foundation-relation-entrance`). Grounding and scope follow (`tab:cbor:foundation-requests`).
 
 **Example (Prepare once, check original inputs)** · `ex:cbor:foundation-prepare-read` An application declares an Evidence contract and prepares its selected root. It supplies two received Evidence values to two checks using that prepared result. Each finding identifies its own received input and contract position. Preparing once does not make the second value conform, and equal contract text does not transfer a finding from the first value. The application can request interpretation when its field bindings depend on an enum branch (`rule:cbor:borrowed-checked-traversal`), (`rule:cbor:unambiguous-structural-alternatives`).
 
@@ -46,16 +60,28 @@
 
 **Definition (Structural domain)** · `def:cbor:foundation-structural-domain` The selected evaluator domain includes literal and primitive values, with floating literals limited by (`dec:cbor:exact-floating-target-conversion`), byte-string literals and widths, array tuples and repetitions, map products and collections with declared key and presence constraints, tags, references, alternatives and the qualified recursive/generic applications of (`dec:execution:question-recursive-domain`). The admitted roots and constraints must include the families required by (`rule:cbor:selected-root-evaluation`), (`rule:cbor:unambiguous-structural-alternatives`) and (`rule:cbor:bound-constraint-extensions`). Byte payloads retain significant zeros and arbitrary admitted magnitudes rather than becoming machine integers. Controls, ranges and declaration resolution follow (`tab:cbor:foundation-controls`) and (`dec:cbor:foundation-resolution-judgments`); a construct named in neither is unsupported at preparation.
 
-**Table (Controls and other constructs)** · `tab:cbor:foundation-controls` Each construct's disposition in a selected contract. A supported control is part of the structural judgment at its position and is checked on construction and reading alike (`rule:cbor:selected-root-evaluation`).
+**Table (Controls and other constructs)** · `tab:cbor:foundation-controls` Each construct's disposition in a selected contract. A supported control is part of the structural judgment at its position and is checked on construction and reading alike (`rule:cbor:selected-root-evaluation`). Each row cites its complete Rule; the table indexes those statements by Construct.
 
-|Construct|Disposition|
-|---------|-----------|
-|Integer ranges `..` and `...`, group unwrapping `~`, generic application|Supported, within (`dec:execution:question-recursive-domain`)|
-|`.size`, `.bits`, `.lt`, `.le`, `.gt`, `.ge`, `.eq`, `.ne`|Supported with their RFC 8610 meanings|
-|`.regexp`|Supported as membership of the whole text subject in the pattern's language, under (`dec:adapters:xsd-membership`) and (`verif:adapters:pattern-qualification`); an invalid pattern is an invalid contract, and a valid pattern outside the qualified language is unsupported|
-|`.cbor`|Supported as a check that the byte string holds exactly one complete CBOR data item conforming to the controlled type|
-|`.pn`|The library obligation control of (`dec:constraints:descriptor-cddl-carriage`)|
-|`.within`, `.and`, `.cborseq`, `.default`, float ranges and every other control|Unsupported at preparation|
+|Construct|Rule|
+|---------|----|
+|Integer ranges `..` and `...`, group unwrapping `~`, generic application|(`rule:cbor:foundation-controls-integer-ranges-group-unwrapping-generic-application`)|
+|`.size`, `.bits`, `.lt`, `.le`, `.gt`, `.ge`, `.eq`, `.ne`|(`rule:cbor:foundation-controls-size-bits-and-comparison-controls`)|
+|`.regexp`|(`rule:cbor:foundation-controls-regexp`)|
+|`.cbor`|(`rule:cbor:foundation-controls-cbor`)|
+|`.pn`|(`rule:cbor:foundation-controls-pn`)|
+|`.within`, `.and`, `.cborseq`, `.default`, float ranges and every other control|(`rule:cbor:foundation-controls-unsupported-controls`)|
+
+**Rule (Controls and other constructs: Integer ranges .. and ..., group unwrapping ~, generic application)** · `rule:cbor:foundation-controls-integer-ranges-group-unwrapping-generic-application` Construct: Integer ranges `..` and `...`, group unwrapping `~`, generic application. Disposition: Supported, within (`dec:execution:question-recursive-domain`). Grounding and scope follow (`tab:cbor:foundation-controls`).
+
+**Rule (Controls and other constructs: .size, .bits, .lt, .le, .gt, .ge, .eq, .ne)** · `rule:cbor:foundation-controls-size-bits-and-comparison-controls` Construct: `.size`, `.bits`, `.lt`, `.le`, `.gt`, `.ge`, `.eq`, `.ne`. Disposition: Supported with their RFC 8610 meanings. Grounding and scope follow (`tab:cbor:foundation-controls`).
+
+**Rule (Controls and other constructs: .regexp)** · `rule:cbor:foundation-controls-regexp` Construct: `.regexp`. Disposition: Supported as membership of the whole text subject in the pattern's language, under (`dec:adapters:xsd-membership`) and (`verif:adapters:pattern-qualification`); an invalid pattern is an invalid contract, and a valid pattern outside the qualified language is unsupported. Grounding and scope follow (`tab:cbor:foundation-controls`).
+
+**Rule (Controls and other constructs: .cbor)** · `rule:cbor:foundation-controls-cbor` Construct: `.cbor`. Disposition: Supported as a check that the byte string holds exactly one complete CBOR data item conforming to the controlled type. Grounding and scope follow (`tab:cbor:foundation-controls`).
+
+**Rule (Controls and other constructs: .pn)** · `rule:cbor:foundation-controls-pn` Construct: `.pn`. Disposition: The library obligation control of (`dec:constraints:descriptor-cddl-carriage`). Grounding and scope follow (`tab:cbor:foundation-controls`).
+
+**Rule (Controls and other constructs: .within, .and, .cborseq, .default, float ranges and every other control)** · `rule:cbor:foundation-controls-unsupported-controls` Construct: `.within`, `.and`, `.cborseq`, `.default`, float ranges and every other control. Disposition: Unsupported at preparation. Grounding and scope follow (`tab:cbor:foundation-controls`).
 
 **Decision (Resolution judgments)** · `dec:cbor:foundation-resolution-judgments` Preparation resolves the selected written closure, retaining declaration and reference coordinates; syntax acceptance is not semantic support (`dec:cddl:resolution-judgments`), (`[CONCEPT-inv:architecture:each-principal-use-has-a-complete-entry]`). RFC 8610 Appendix C makes repeated ordinary definitions with different expressions erroneous: identical expression models, ignoring comments and source coordinates, resolve to one binding, and any other repeated ordinary definition of the name is invalid as a different expression, even where both expressions might denote the same values; this structural comparison alone decides the judgment, and no CDDL equivalence is evaluated. Each written declaration still contributes to the measure (`dec:execution:question-contract-measure`). Under Appendix C, `/=` adds type choices and `//=` adds group choices in written order, including when no ordinary definition precedes them; incompatible type/group uses are invalid. Resolution retains alternatives rather than choosing a winning interpretation; interpretation follows (`def:cbor:foundation-membership-and-selection`). RFC 8610 section 3.9 makes an unfilled `$name` or `$$name` an empty choice, not an undefined reference or a successful empty group; correctly typed plugs resolve that choice, and a wrong augmentation category is invalid. Non-augmentation socket definitions are unsupported, since they depart from that section's plug convention. Prelude names retain the fixed Appendix D meaning unless the supplied contract introduces a local binding; local shadowing and augmentation of an implicit prelude binding are both unsupported in this domain, rather than silently replacing or extending standard meaning. These are explicit domain restrictions, not claims that the grammar forbids either spelling. Generic arguments bind positionally under section 3.10 and Appendix C: a missing, excess or mismatched argument count is invalid, including zero arguments to a parameterized root; duplicate formal names are invalid because they do not establish unique bindings. Matching arity resolves only within (`dec:execution:question-recursive-domain`); inconsistent formal lists across contributions and unresolved type/group categories are unsupported. Term-growing applications, nonconsuming recursion and unqualified evaluation remain unsupported under (`arg:execution:question-recursive-finite`). These judgments are determined by the supplied closure, not lookup order or cache contents (`[CONCEPT-inv:execution:the-settled-result-is-deterministic-for-equal-questions]`).
 
@@ -103,17 +129,31 @@
 
 ## Accounted purposes and joins · `sec:transport:foundation-accounted-purposes`
 
-**Table (Catalogue selection)** · `tab:cbor:foundation-accounted-purposes` The rows select questions from (`tab:execution:question-catalogue`) under (`tab:execution:question-inclusion`). They introduce no additional admission for a private intermediate.
+**Table (Catalogue selection)** · `tab:cbor:foundation-accounted-purposes` The rows select questions from (`tab:execution:question-catalogue`) under (`tab:execution:question-inclusion`). They introduce no additional admission for a private intermediate. Each row cites its complete Decision; the table indexes those statements by Purpose.
 
-|Purpose|Catalogue selection|
-|-------|-------------------|
-|Prepare from source|Framing (`def:execution:question-framing`) then contract preparation (`def:execution:question-contract-preparation`)|
-|Prepare from explicit model|Native measurement (`def:execution:question-native-measurement`) then framing (`def:execution:question-framing`) from model metadata, then contract preparation (`def:execution:question-contract-preparation`)|
-|Check or interpret a supplied value|Framing (`def:execution:question-framing`) or native measurement (`def:execution:question-native-measurement`) entrance as applicable, then typed reading (`def:execution:question-typed-reading`); inherent constraints remain included|
-|Independently requested accepted-set or relational judgment|Constraint judgment (`def:execution:question-predicate-judgment`) where its operand domain is specified|
-|Custom mapping or predicate invocation|Supplied-code invocation (`def:execution:question-supplied-invocation`) under the selected supplied contract and inclusion rules|
-|Requested complete encoded result|Resident encoding (`def:execution:question-resident-encoding`) for the requested output|
-|Position name binding|Reference binding (`def:execution:question-reference-binding`) through the naming facility|
+|Purpose|Decision|
+|-------|--------|
+|Prepare from source|(`dec:cbor:foundation-accounted-purposes-prepare-from-source`)|
+|Prepare from explicit model|(`dec:cbor:foundation-accounted-purposes-prepare-from-explicit-model`)|
+|Check or interpret a supplied value|(`dec:cbor:foundation-accounted-purposes-check-or-interpret-a-supplied-value`)|
+|Independently requested accepted-set or relational judgment|(`dec:cbor:foundation-accounted-purposes-independently-requested-accepted-set-or-relational-judgment`)|
+|Custom mapping or predicate invocation|(`dec:cbor:foundation-accounted-purposes-custom-mapping-or-predicate-invocation`)|
+|Requested complete encoded result|(`dec:cbor:foundation-accounted-purposes-requested-complete-encoded-result`)|
+|Position name binding|(`dec:cbor:foundation-accounted-purposes-position-name-binding`)|
+
+**Decision (Foundation catalogue selection: Prepare from source)** · `dec:cbor:foundation-accounted-purposes-prepare-from-source` Purpose: Prepare from source. Catalogue selection: Framing (`def:execution:question-framing`) then contract preparation (`def:execution:question-contract-preparation`). Grounding and scope follow (`tab:cbor:foundation-accounted-purposes`).
+
+**Decision (Foundation catalogue selection: Prepare from explicit model)** · `dec:cbor:foundation-accounted-purposes-prepare-from-explicit-model` Purpose: Prepare from explicit model. Catalogue selection: Native measurement (`def:execution:question-native-measurement`) then framing (`def:execution:question-framing`) from model metadata, then contract preparation (`def:execution:question-contract-preparation`). Grounding and scope follow (`tab:cbor:foundation-accounted-purposes`).
+
+**Decision (Foundation catalogue selection: Check or interpret a supplied value)** · `dec:cbor:foundation-accounted-purposes-check-or-interpret-a-supplied-value` Purpose: Check or interpret a supplied value. Catalogue selection: Framing (`def:execution:question-framing`) or native measurement (`def:execution:question-native-measurement`) entrance as applicable, then typed reading (`def:execution:question-typed-reading`); inherent constraints remain included. Grounding and scope follow (`tab:cbor:foundation-accounted-purposes`).
+
+**Decision (Foundation catalogue selection: Independently requested accepted-set or relational judgment)** · `dec:cbor:foundation-accounted-purposes-independently-requested-accepted-set-or-relational-judgment` Purpose: Independently requested accepted-set or relational judgment. Catalogue selection: Constraint judgment (`def:execution:question-predicate-judgment`) where its operand domain is specified. Grounding and scope follow (`tab:cbor:foundation-accounted-purposes`).
+
+**Decision (Foundation catalogue selection: Custom mapping or predicate invocation)** · `dec:cbor:foundation-accounted-purposes-custom-mapping-or-predicate-invocation` Purpose: Custom mapping or predicate invocation. Catalogue selection: Supplied-code invocation (`def:execution:question-supplied-invocation`) under the selected supplied contract and inclusion rules. Grounding and scope follow (`tab:cbor:foundation-accounted-purposes`).
+
+**Decision (Foundation catalogue selection: Requested complete encoded result)** · `dec:cbor:foundation-accounted-purposes-requested-complete-encoded-result` Purpose: Requested complete encoded result. Catalogue selection: Resident encoding (`def:execution:question-resident-encoding`) for the requested output. Grounding and scope follow (`tab:cbor:foundation-accounted-purposes`).
+
+**Decision (Foundation catalogue selection: Position name binding)** · `dec:cbor:foundation-accounted-purposes-position-name-binding` Purpose: Position name binding. Catalogue selection: Reference binding (`def:execution:question-reference-binding`) through the naming facility. Grounding and scope follow (`tab:cbor:foundation-accounted-purposes`).
 
 **Open Question (Remaining held-evidence interfaces)** · `open:cbor:foundation-held-value-qualification` The plain surface of (`dec:cbor:plain-held-evidence`) covers established fields, complete name keys and fixed held evidence copying. The prepared-contract inspection interface and bounds are specified by (`dec:cbor:foundation-prepared-inspection`), (`sig:cbor:prepared-structure-views`) and (`dec:cbor:prepared-inspection-bounds`); the plain selection still supplies no operation comparing arbitrary prepared contracts for equivalence. General binding equivalence and independently rendering unspecified evidence forms remain unoffered pending their owners' explicit value contracts. New interpretation, association and publication guarantees retain their accounted contracts. Native owns its separate held-value surface (`dec:cbor:plain-native-operations`). Foundation decides the remaining held-evidence forms with each evidence facility for its own forms and Accounting for plain-operation qualification.
 

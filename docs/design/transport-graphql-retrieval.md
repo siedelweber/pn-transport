@@ -6,7 +6,7 @@
 
 ## Surface contracts · `sec:graphql:retrieval-contracts`
 
-**Definition (SDL construction)** · `def:graphql:retrieval-sdl-assembly` The following layout fixes the route types and wrappers, without defaults or descriptions. Published SDL includes each scalar query URL as its specifiedBy carrier and each other named type query as the library contract directive, using (`rule:graphql:wire-directive-carrier-checking`). Built-in String and Boolean keep their fixed meanings. The schema declaration applies to the standalone root; a service installs pnByName with these arguments and result meaning in its selected query root. This layout without actual carriers is not a complete served SDL (`rule:graphql:required-type-contracts`). A service's served SDL repeats the route's named types and their carriers exactly as published; its own query-root contract describes the pnByName member with the `.byname-result` contract's entry type.
+**Definition (SDL construction)** · `def:graphql:retrieval-sdl-assembly` The layout of (`listing:graphql:retrieval-sdl`) fixes the route types and wrappers, without defaults or descriptions. Published SDL includes each scalar query URL as its specifiedBy carrier and each other named type query as the library contract directive, using (`rule:graphql:wire-directive-carrier-checking`). Built-in String and Boolean keep their fixed meanings. The schema declaration applies to the standalone root; a service installs pnByName with these arguments and result meaning in its selected query root. This layout without actual carriers is not a complete served SDL (`rule:graphql:required-type-contracts`). A service's served SDL repeats the route's named types and their carriers exactly as published; its own query-root contract describes the pnByName member with the `.byname-result` contract's entry type.
 
 **Listing (Route SDL layout)** · `listing:graphql:retrieval-sdl` The explicit model follows (`def:graphql:retrieval-sdl-assembly`).
 
@@ -37,36 +37,80 @@ type PNRetrievalQuery { pnByName(request: PNByNameRequest!): PNByNameResult! }
 directive @io_github_siedelweber_pntransport_contract(query: String!) on OBJECT | INTERFACE | UNION | ENUM | INPUT_OBJECT
 ```
 
-**Definition (Exact contract sources)** · `def:graphql:retrieval-source` For each table row, concatenate three LF-terminated head lines: `; @pn-envelope 0`, `; @pn-namespace` followed by one space and the quoted full namespace, and `; @pn-version 0 0 0`. Append `entry = `, the entry production and LF, then the complete common tail below with one LF after every line. There is no BOM, blank separator or trailing space. The full namespace is `io.github.siedelweber.pntransport` plus the suffix. The displayed sources use zero in every version component. Their declared namespace and version identify the contract; their exact bytes determine the document name under (`[CONCEPT-dec:transport:faithful-text-printing]`). Identifier meaning follows (`rule:compatibility:one-meaning-per-identifier`).
+**Definition (Exact contract sources)** · `def:graphql:retrieval-source` For each row of (`tab:graphql:retrieval-identifiers`), concatenate three LF-terminated head lines: `; @pn-envelope 0`, `; @pn-namespace` followed by one space and the quoted full namespace, and `; @pn-version 0 0 0`. Append `entry = `, the entry production and LF, then the complete common tail of (`listing:graphql:retrieval-cddl`) with one LF after every line. There is no BOM, blank separator or trailing space. The full namespace is `io.github.siedelweber.pntransport` plus the suffix. The displayed sources use zero in every version component. Their declared namespace and version identify the contract; their exact bytes determine the document name under (`[CONCEPT-dec:transport:faithful-text-printing]`). Identifier meaning follows (`rule:compatibility:one-meaning-per-identifier`).
 
-**Table (Route contract identities)** · `tab:graphql:retrieval-identifiers` Each pairing uses an identifier allocated by (`tab:transport:wire-identifier-suffix-table`) and supplies one source under (`def:graphql:retrieval-source`); this table allocates no identifiers.
+**Table (Route contract identities)** · `tab:graphql:retrieval-identifiers` Each pairing uses an identifier allocated by (`tab:transport:wire-identifier-suffix-table`) and supplies one source under (`def:graphql:retrieval-source`); this table allocates no identifiers. Each row cites its complete Definition alongside the full comparison values.
 
-|SDL type|Suffix|Version|Entry production|Allocation|
-|--------|------|-------|----------------|----------|
-|PNName|`.byname-name`|`[0,0,0]`|`name`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNVersion|`.byname-version`|`[0,0,0]`|`version`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNRetrievedValue|`.byname-value`|`[0,0,0]`|`retrieved-value`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNMaterial|`.byname-material`|`[0,0,0]`|`material`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNContractExpectation|`.byname-contract`|`[0,0,0]`|`expectation`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNByNameRequest|`.byname-request`|`[0,0,0]`|`request`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNOccurrenceStatus|`.byname-occurrence-status`|`[0,0,0]`|`occurrence-status`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNMissingStatus|`.byname-missing-status`|`[0,0,0]`|`missing-status`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNUnsupportedStatus|`.byname-unsupported-status`|`[0,0,0]`|`unsupported-status`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNOccurrenceFinding|`.byname-occurrence-finding`|`[0,0,0]`|`occurrence-finding`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNMissingFinding|`.byname-missing-finding`|`[0,0,0]`|`missing-finding`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNReferenceFinding|`.byname-reference-finding`|`[0,0,0]`|`reference-finding`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNCheckStatus|`.byname-check-status`|`[0,0,0]`|`check-status`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNContractChecks|`.byname-contract-checks`|`[0,0,0]`|`contract-checks`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNCborCandidate|`.byname-cbor`|`[0,0,0]`|`cbor-candidate`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNTextCandidate|`.byname-text`|`[0,0,0]`|`text-candidate`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNCandidate|`.byname-candidate`|`[0,0,0]`|`candidate`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNUnique|`.byname-unique`|`[0,0,0]`|`unique-result`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNMatches|`.byname-matches`|`[0,0,0]`|`matches-result`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNUnsupported|`.byname-unsupported`|`[0,0,0]`|`unsupported-result`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNByNameResult|`.byname-result`|`[0,0,0]`|`result`|(`tab:transport:wire-identifier-suffix-table`)|
-|PNRetrievalQuery|`.byname-query`|`[0,0,0]`|`query-root`|(`tab:transport:wire-identifier-suffix-table`)|
+|SDL type|Suffix|Version|Entry production|Allocation|Definition|
+|--------|------|-------|----------------|----------|----------|
+|PNName|`.byname-name`|`[0,0,0]`|`name`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pnname`)|
+|PNVersion|`.byname-version`|`[0,0,0]`|`version`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pnversion`)|
+|PNRetrievedValue|`.byname-value`|`[0,0,0]`|`retrieved-value`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pnretrievedvalue`)|
+|PNMaterial|`.byname-material`|`[0,0,0]`|`material`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pnmaterial`)|
+|PNContractExpectation|`.byname-contract`|`[0,0,0]`|`expectation`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pncontractexpectation`)|
+|PNByNameRequest|`.byname-request`|`[0,0,0]`|`request`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pnbynamerequest`)|
+|PNOccurrenceStatus|`.byname-occurrence-status`|`[0,0,0]`|`occurrence-status`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pnoccurrencestatus`)|
+|PNMissingStatus|`.byname-missing-status`|`[0,0,0]`|`missing-status`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pnmissingstatus`)|
+|PNUnsupportedStatus|`.byname-unsupported-status`|`[0,0,0]`|`unsupported-status`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pnunsupportedstatus`)|
+|PNOccurrenceFinding|`.byname-occurrence-finding`|`[0,0,0]`|`occurrence-finding`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pnoccurrencefinding`)|
+|PNMissingFinding|`.byname-missing-finding`|`[0,0,0]`|`missing-finding`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pnmissingfinding`)|
+|PNReferenceFinding|`.byname-reference-finding`|`[0,0,0]`|`reference-finding`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pnreferencefinding`)|
+|PNCheckStatus|`.byname-check-status`|`[0,0,0]`|`check-status`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pncheckstatus`)|
+|PNContractChecks|`.byname-contract-checks`|`[0,0,0]`|`contract-checks`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pncontractchecks`)|
+|PNCborCandidate|`.byname-cbor`|`[0,0,0]`|`cbor-candidate`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pncborcandidate`)|
+|PNTextCandidate|`.byname-text`|`[0,0,0]`|`text-candidate`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pntextcandidate`)|
+|PNCandidate|`.byname-candidate`|`[0,0,0]`|`candidate`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pncandidate`)|
+|PNUnique|`.byname-unique`|`[0,0,0]`|`unique-result`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pnunique`)|
+|PNMatches|`.byname-matches`|`[0,0,0]`|`matches-result`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pnmatches`)|
+|PNUnsupported|`.byname-unsupported`|`[0,0,0]`|`unsupported-result`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pnunsupported`)|
+|PNByNameResult|`.byname-result`|`[0,0,0]`|`result`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pnbynameresult`)|
+|PNRetrievalQuery|`.byname-query`|`[0,0,0]`|`query-root`|(`tab:transport:wire-identifier-suffix-table`)|(`def:graphql:retrieval-identifiers-pnretrievalquery`)|
 
-**Listing (Common contract tail)** · `listing:graphql:retrieval-cddl` The entry production is prepended as specified above. The displayed insertion tag is the example value of (`def:composition:wire-insertion-and-reference-form`); the interoperable number is unspecified under (`open:composition:wire-leaf-registration`). The closed maps apply under (`dec:graphql:schema-output-domain`): an alias identifies an occurrence of its schema field, and a fixed meta-field keeps its fixed meaning, not a consumer-map member. Broader omission and alias occurrence semantics remain (`open:operation:output-occurrences`).
+**Definition (Route contract identities: PNName)** · `def:graphql:retrieval-identifiers-pnname` SDL type: PNName. Suffix: `.byname-name`. Version: `[0,0,0]`. Entry production: `name`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNVersion)** · `def:graphql:retrieval-identifiers-pnversion` SDL type: PNVersion. Suffix: `.byname-version`. Version: `[0,0,0]`. Entry production: `version`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNRetrievedValue)** · `def:graphql:retrieval-identifiers-pnretrievedvalue` SDL type: PNRetrievedValue. Suffix: `.byname-value`. Version: `[0,0,0]`. Entry production: `retrieved-value`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNMaterial)** · `def:graphql:retrieval-identifiers-pnmaterial` SDL type: PNMaterial. Suffix: `.byname-material`. Version: `[0,0,0]`. Entry production: `material`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNContractExpectation)** · `def:graphql:retrieval-identifiers-pncontractexpectation` SDL type: PNContractExpectation. Suffix: `.byname-contract`. Version: `[0,0,0]`. Entry production: `expectation`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNByNameRequest)** · `def:graphql:retrieval-identifiers-pnbynamerequest` SDL type: PNByNameRequest. Suffix: `.byname-request`. Version: `[0,0,0]`. Entry production: `request`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNOccurrenceStatus)** · `def:graphql:retrieval-identifiers-pnoccurrencestatus` SDL type: PNOccurrenceStatus. Suffix: `.byname-occurrence-status`. Version: `[0,0,0]`. Entry production: `occurrence-status`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNMissingStatus)** · `def:graphql:retrieval-identifiers-pnmissingstatus` SDL type: PNMissingStatus. Suffix: `.byname-missing-status`. Version: `[0,0,0]`. Entry production: `missing-status`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNUnsupportedStatus)** · `def:graphql:retrieval-identifiers-pnunsupportedstatus` SDL type: PNUnsupportedStatus. Suffix: `.byname-unsupported-status`. Version: `[0,0,0]`. Entry production: `unsupported-status`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNOccurrenceFinding)** · `def:graphql:retrieval-identifiers-pnoccurrencefinding` SDL type: PNOccurrenceFinding. Suffix: `.byname-occurrence-finding`. Version: `[0,0,0]`. Entry production: `occurrence-finding`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNMissingFinding)** · `def:graphql:retrieval-identifiers-pnmissingfinding` SDL type: PNMissingFinding. Suffix: `.byname-missing-finding`. Version: `[0,0,0]`. Entry production: `missing-finding`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNReferenceFinding)** · `def:graphql:retrieval-identifiers-pnreferencefinding` SDL type: PNReferenceFinding. Suffix: `.byname-reference-finding`. Version: `[0,0,0]`. Entry production: `reference-finding`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNCheckStatus)** · `def:graphql:retrieval-identifiers-pncheckstatus` SDL type: PNCheckStatus. Suffix: `.byname-check-status`. Version: `[0,0,0]`. Entry production: `check-status`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNContractChecks)** · `def:graphql:retrieval-identifiers-pncontractchecks` SDL type: PNContractChecks. Suffix: `.byname-contract-checks`. Version: `[0,0,0]`. Entry production: `contract-checks`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNCborCandidate)** · `def:graphql:retrieval-identifiers-pncborcandidate` SDL type: PNCborCandidate. Suffix: `.byname-cbor`. Version: `[0,0,0]`. Entry production: `cbor-candidate`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNTextCandidate)** · `def:graphql:retrieval-identifiers-pntextcandidate` SDL type: PNTextCandidate. Suffix: `.byname-text`. Version: `[0,0,0]`. Entry production: `text-candidate`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNCandidate)** · `def:graphql:retrieval-identifiers-pncandidate` SDL type: PNCandidate. Suffix: `.byname-candidate`. Version: `[0,0,0]`. Entry production: `candidate`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNUnique)** · `def:graphql:retrieval-identifiers-pnunique` SDL type: PNUnique. Suffix: `.byname-unique`. Version: `[0,0,0]`. Entry production: `unique-result`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNMatches)** · `def:graphql:retrieval-identifiers-pnmatches` SDL type: PNMatches. Suffix: `.byname-matches`. Version: `[0,0,0]`. Entry production: `matches-result`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNUnsupported)** · `def:graphql:retrieval-identifiers-pnunsupported` SDL type: PNUnsupported. Suffix: `.byname-unsupported`. Version: `[0,0,0]`. Entry production: `unsupported-result`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNByNameResult)** · `def:graphql:retrieval-identifiers-pnbynameresult` SDL type: PNByNameResult. Suffix: `.byname-result`. Version: `[0,0,0]`. Entry production: `result`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Definition (Route contract identities: PNRetrievalQuery)** · `def:graphql:retrieval-identifiers-pnretrievalquery` SDL type: PNRetrievalQuery. Suffix: `.byname-query`. Version: `[0,0,0]`. Entry production: `query-root`. Allocation: (`tab:transport:wire-identifier-suffix-table`). Grounding and scope follow (`tab:graphql:retrieval-identifiers`).
+
+**Listing (Common contract tail)** · `listing:graphql:retrieval-cddl` The entry production is prepended as specified in (`def:graphql:retrieval-source`). The displayed insertion tag is the example value of (`def:composition:wire-insertion-and-reference-form`); the interoperable number is unspecified under (`open:composition:wire-leaf-registration`). The closed maps apply under (`dec:graphql:schema-output-domain`): an alias identifies an occurrence of its schema field, and a fixed meta-field keeps its fixed meaning, not a consumer-map member. Broader omission and alias occurrence semantics remain (`open:operation:output-occurrences`).
 
 ```cddl
 query-root = {? "pnByName": result}
@@ -186,7 +230,7 @@ fragment PNContractFinding on PNReferenceFinding {
 
 ## Complete uses and bootstrap · `sec:graphql:retrieval-entries`
 
-**Decision (Client and service uses)** · `dec:graphql:retrieval-entries` A client prepares the standard request with `schema.request(reference)` or elects `reference.follow(schema.via(wire))`, using (`tab:operation:entries`) and (`dec:operation:remote-follow`). The request helper selects the complete result and candidate/finding arms described above. A service binds its chosen source to this route and delegates the acquisition to Composition within the enclosing operation. A recipient can instead examine supplied request/reply evidence through (`dec:evidence:records-examination-entry`), without acquiring anything or executing the remote service. The service binding is the `by_name` binding of (`listing:operation:service-path`) under the "Bind a service" entry of (`tab:operation:entries`). The direct-declaration grammar and inclusion remain unspecified under (`open:execution:question-schema-declarations`) and (`open:graphql:schema-declaration-family`); the exact-SDL route retains its specified entry. For an admitted CDDL query, the standard request helper uses (`dec:graphql:contract-retrieval-operation`) and (`def:graphql:contract-retrieval-operands`); constructing those request operands does not itself acquire material.
+**Decision (Client and service uses)** · `dec:graphql:retrieval-entries` A client prepares the standard request with `schema.request(reference)` or elects `reference.follow(schema.via(wire))`, using (`tab:operation:entries`) and (`dec:operation:remote-follow`). The request helper selects the complete result and candidate/finding arms of (`dec:graphql:retrieval-result-meaning`), (`dec:graphql:retrieval-agreement`) and (`dec:graphql:retrieval-optional-payloads`). A service binds its chosen source to this route and delegates the acquisition to Composition within the enclosing operation. A recipient can instead examine supplied request/reply evidence through (`dec:evidence:records-examination-entry`), without acquiring anything or executing the remote service. The service binding is the `by_name` binding of (`listing:operation:service-path`) under the "Bind a service" entry of (`tab:operation:entries`). The direct-declaration grammar and inclusion remain unspecified under (`open:execution:question-schema-declarations`) and (`open:graphql:schema-declaration-family`); the exact-SDL route retains its specified entry. For an admitted CDDL query, the standard request helper uses (`dec:graphql:contract-retrieval-operation`) and (`def:graphql:contract-retrieval-operands`); constructing those request operands does not itself acquire material.
 
 **Decision (Received result checking)** · `dec:graphql:retrieval-received-checks` Associate the reply with the exact retained request, expected name, material and contract expectation. Check returned flag/arm consistency, candidate payload names and direct-byte cohort consistency; duplicate set members and incompatible branches are contradictions, not repaired output. Remote VERIFIED, complete and scope values remain claims alongside local findings. The interpretation of remote claims follows (`def:composition:mechanisms-source-scope`). Missing selected material limits the local result rather than proving absence.
 
@@ -196,15 +240,25 @@ fragment PNContractFinding on PNReferenceFinding {
 
 **Definition (Evidence handoff)** · `def:graphql:retrieval-evidence-handoff` Downstream checking and execution receive exact retained bytes, their original source, the requested complete name, selected scope, every relevant occurrence finding and actual local completion evidence separately from remote claims. Typed follow preserves the reference's position contract and any separately selected local definition. Fixed response content and operation observations use the shared boundary; this route adds no progress driver or custody protocol (`dec:operation:remote-follow`), (`dec:operation:scoped-completion`). See (`dec:composition:foundation-reference-type-provider`), (`cav:documents:admission-target-dependency`).
 
-**Table (Catalogue coverage)** · `tab:graphql:retrieval-questions` These are selections from (`tab:execution:question-catalogue`) and (`tab:execution:question-inclusion`). These purpose selections describe accounted questions. Independently requested held-value operations require facility classification, complete bounds and fitting signatures under (`[CONCEPT-def:execution:plain-held-value-operations]`), (`rule:execution:plain-value-extent`) and (`open:cbor:held-value-operations`); possession does not exempt interpretation, naming, following or delivery. See (`open:cbor:foundation-held-value-qualification`).
+**Table (Catalogue coverage)** · `tab:graphql:retrieval-questions` These are selections from (`tab:execution:question-catalogue`) and (`tab:execution:question-inclusion`). These purpose selections describe accounted questions. Independently requested held-value operations require facility classification, complete bounds and fitting signatures under (`[CONCEPT-def:execution:plain-held-value-operations]`), (`rule:execution:plain-value-extent`) and (`open:cbor:held-value-operations`); possession does not exempt interpretation, naming, following or delivery. See (`open:cbor:foundation-held-value-qualification`). Each row cites its complete Decision; the table indexes those statements by Purpose.
 
-|Purpose|Questions admitted|
-|-------|------------------|
-|Prepare standard request|The Request preparation row of (`tab:execution:question-inclusion`). Checked schema preparation is its own purpose.|
-|Serve by-name selection|The Execute and Live follow and typed read row of (`tab:execution:question-inclusion`).|
-|Examine received reply|The Resident examination row of (`tab:execution:question-inclusion`).|
-|Remote typed follow|The Ask/check or remote typed follow row of (`tab:execution:question-inclusion`).|
-|Acquire selected contracts|The Acquiring checking preparation row of (`tab:execution:question-inclusion`).|
+|Purpose|Decision|
+|-------|--------|
+|Prepare standard request|(`dec:graphql:retrieval-questions-prepare-standard-request`)|
+|Serve by-name selection|(`dec:graphql:retrieval-questions-serve-by-name-selection`)|
+|Examine received reply|(`dec:graphql:retrieval-questions-examine-received-reply`)|
+|Remote typed follow|(`dec:graphql:retrieval-questions-remote-typed-follow`)|
+|Acquire selected contracts|(`dec:graphql:retrieval-questions-acquire-selected-contracts`)|
+
+**Decision (Retrieval catalogue coverage: Prepare standard request)** · `dec:graphql:retrieval-questions-prepare-standard-request` Purpose: Prepare standard request. Questions admitted: The Request preparation row of (`tab:execution:question-inclusion`). Checked schema preparation is its own purpose. Grounding and scope follow (`tab:graphql:retrieval-questions`).
+
+**Decision (Retrieval catalogue coverage: Serve by-name selection)** · `dec:graphql:retrieval-questions-serve-by-name-selection` Purpose: Serve by-name selection. Questions admitted: The Execute and Live follow and typed read row of (`tab:execution:question-inclusion`). Grounding and scope follow (`tab:graphql:retrieval-questions`).
+
+**Decision (Retrieval catalogue coverage: Examine received reply)** · `dec:graphql:retrieval-questions-examine-received-reply` Purpose: Examine received reply. Questions admitted: The Resident examination row of (`tab:execution:question-inclusion`). Grounding and scope follow (`tab:graphql:retrieval-questions`).
+
+**Decision (Retrieval catalogue coverage: Remote typed follow)** · `dec:graphql:retrieval-questions-remote-typed-follow` Purpose: Remote typed follow. Questions admitted: The Ask/check or remote typed follow row of (`tab:execution:question-inclusion`). Grounding and scope follow (`tab:graphql:retrieval-questions`).
+
+**Decision (Retrieval catalogue coverage: Acquire selected contracts)** · `dec:graphql:retrieval-questions-acquire-selected-contracts` Purpose: Acquire selected contracts. Questions admitted: The Acquiring checking preparation row of (`tab:execution:question-inclusion`). Grounding and scope follow (`tab:graphql:retrieval-questions`).
 
 ## Qualification · `sec:graphql:retrieval-qualification`
 

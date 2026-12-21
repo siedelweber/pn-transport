@@ -4,15 +4,25 @@
 
 ## Caller purposes · `sec:composition:sealed-access-purposes`
 
-**Table (Publication requests)** · `tab:composition:sealed-access-requests` The caller selects the subject definition, form, explicit association operands and optional naming reading. Standard support follows (`dec:operation:support`). These purposes use the common operation protocol and the accounted purposes below; independently inspecting a retained publication follows (`dec:cbor:plain-held-evidence`) within its domain and otherwise follows (`dec:composition:sealed-access-byte-access`).
+**Table (Publication requests)** · `tab:composition:sealed-access-requests` The caller selects the subject definition, form, explicit association operands and optional naming reading. Standard support follows (`dec:operation:support`). These purposes use the common operation protocol and the accounted purposes of (`tab:composition:sealed-access-accounted-purposes`); independently inspecting a retained publication follows (`dec:cbor:plain-held-evidence`) within its domain and otherwise follows (`dec:composition:sealed-access-byte-access`). Each row cites its complete Definition alongside the full comparison values.
 
-|Purpose|Inputs|Requested result|
-|-------|------|----------------|
-|Publish constructed content|Draft or admitted complete subject, definition, selected form and optional name type|Resident sealed publication|
-|Restore|Complete original bytes or explicitly selected source, definition, form and any expected name|Publication over those exact bytes with separate checking findings|
-|Inspect retained publication|Publication owner or lifetime-bound view|Established fields, reference bindings, exact length and retained byte sequence|
-|Request another name|Publication and selected declared type/support|Separate naming evidence over the same subject|
-|Deliver|Retained encoded bytes and selected sink|The delivery result specified by Operations|
+|Purpose|Inputs|Requested result|Definition|
+|-------|------|----------------|----------|
+|Publish constructed content|Draft or admitted complete subject, definition, selected form and optional name type|Resident sealed publication|(`def:composition:sealed-access-requests-publish-constructed-content`)|
+|Restore|Complete original bytes or explicitly selected source, definition, form and any expected name|Publication over those exact bytes with separate checking findings|(`def:composition:sealed-access-requests-restore`)|
+|Inspect retained publication|Publication owner or lifetime-bound view|Established fields, reference bindings, exact length and retained byte sequence|(`def:composition:sealed-access-requests-inspect-retained-publication`)|
+|Request another name|Publication and selected declared type/support|Separate naming evidence over the same subject|(`def:composition:sealed-access-requests-request-another-name`)|
+|Deliver|Retained encoded bytes and selected sink|The delivery result specified by Operations|(`def:composition:sealed-access-requests-deliver`)|
+
+**Definition (Publication requests: Publish constructed content)** · `def:composition:sealed-access-requests-publish-constructed-content` Purpose: Publish constructed content. Inputs: Draft or admitted complete subject, definition, selected form and optional name type. Requested result: Resident sealed publication. Grounding and scope follow (`tab:composition:sealed-access-requests`).
+
+**Definition (Publication requests: Restore)** · `def:composition:sealed-access-requests-restore` Purpose: Restore. Inputs: Complete original bytes or explicitly selected source, definition, form and any expected name. Requested result: Publication over those exact bytes with separate checking findings. Grounding and scope follow (`tab:composition:sealed-access-requests`).
+
+**Definition (Publication requests: Inspect retained publication)** · `def:composition:sealed-access-requests-inspect-retained-publication` Purpose: Inspect retained publication. Inputs: Publication owner or lifetime-bound view. Requested result: Established fields, reference bindings, exact length and retained byte sequence. Grounding and scope follow (`tab:composition:sealed-access-requests`).
+
+**Definition (Publication requests: Request another name)** · `def:composition:sealed-access-requests-request-another-name` Purpose: Request another name. Inputs: Publication and selected declared type/support. Requested result: Separate naming evidence over the same subject. Grounding and scope follow (`tab:composition:sealed-access-requests`).
+
+**Definition (Publication requests: Deliver)** · `def:composition:sealed-access-requests-deliver` Purpose: Deliver. Inputs: Retained encoded bytes and selected sink. Requested result: The delivery result specified by Operations. Grounding and scope follow (`tab:composition:sealed-access-requests`).
 
 **Example (Retain before delivery)** · `ex:composition:sealed-access-document-journey` An author constructs Evidence and requests its bytes and selected name. Publication retains the checked Evidence and that complete encoding. Report can use its checked reference binding while the application separately delivers Evidence's bytes. A failed destination does not select another Evidence instance; delivery uses (`dec:operation:delivery`), while naming and reference binding use (`tab:composition:naming-entries`).
 
@@ -46,17 +56,31 @@
 
 **Decision (Delivery boundary)** · `dec:composition:sealed-access-delivery-boundary` Deliver the publication's retained encoding through (`dec:adapters:delivery-service`). Source acquisition and sink completion are not part of the resident byte-access guarantee. Its accepted-prefix, receipt and settlement meanings are those of (`dec:operation:delivery`) and (`dec:operation:accepted-prefix`), which that service applies. The publication remains the same immutable subject independently of a destination's result (`rule:composition:complete-streaming-sealing`).
 
-**Table (Catalogue ingredients)** · `tab:composition:sealed-access-accounted-purposes` Component purposes select (`tab:execution:question-catalogue`) under (`tab:execution:question-inclusion`). This table does not supply a new combined publication tariff.
+**Table (Catalogue ingredients)** · `tab:composition:sealed-access-accounted-purposes` Component purposes select (`tab:execution:question-catalogue`) under (`tab:execution:question-inclusion`). This table does not supply a new combined publication tariff. Each row cites its complete Decision; the table indexes those statements by Requested purpose.
 
-|Requested purpose|Specified catalogue coverage|
-|-----------------|----------------------------|
-|Prepare selected definition|Framing (`def:execution:question-framing`) or native measurement (`def:execution:question-native-measurement`) entrance and contract preparation (`def:execution:question-contract-preparation`) as applicable|
-|Construct typed subject|Native measurement (`def:execution:question-native-measurement`) and typed document construction (`def:execution:question-document-construction`) through construct-artifact inclusion|
-|Read original subject|Framing (`def:execution:question-framing`) and typed reading (`def:execution:question-typed-reading`) through read-artifact inclusion|
-|Request complete resident encoding|Resident encoding (`def:execution:question-resident-encoding`)|
-|Compute/check selected name|Name judgment (`def:execution:question-name-judgment`)|
-|Accept explicitly supplied source content|Supplied-code invocation (`def:execution:question-supplied-invocation`) or batch intake (`def:execution:question-batch-intake`) according to the selected source contract|
-|Deliver retained bytes|Byte delivery (`def:execution:question-byte-delivery`) with the prescribed supplier inclusion|
+|Requested purpose|Decision|
+|-----------------|--------|
+|Prepare selected definition|(`dec:composition:sealed-access-accounted-purposes-prepare-selected-definition`)|
+|Construct typed subject|(`dec:composition:sealed-access-accounted-purposes-construct-typed-subject`)|
+|Read original subject|(`dec:composition:sealed-access-accounted-purposes-read-original-subject`)|
+|Request complete resident encoding|(`dec:composition:sealed-access-accounted-purposes-request-complete-resident-encoding`)|
+|Compute/check selected name|(`dec:composition:sealed-access-accounted-purposes-compute-check-selected-name`)|
+|Accept explicitly supplied source content|(`dec:composition:sealed-access-accounted-purposes-accept-explicitly-supplied-source-content`)|
+|Deliver retained bytes|(`dec:composition:sealed-access-accounted-purposes-deliver-retained-bytes`)|
+
+**Decision (Catalogue ingredients: Prepare selected definition)** · `dec:composition:sealed-access-accounted-purposes-prepare-selected-definition` Requested purpose: Prepare selected definition. Specified catalogue coverage: Framing (`def:execution:question-framing`) or native measurement (`def:execution:question-native-measurement`) entrance and contract preparation (`def:execution:question-contract-preparation`) as applicable. Grounding and scope follow (`tab:composition:sealed-access-accounted-purposes`).
+
+**Decision (Catalogue ingredients: Construct typed subject)** · `dec:composition:sealed-access-accounted-purposes-construct-typed-subject` Requested purpose: Construct typed subject. Specified catalogue coverage: Native measurement (`def:execution:question-native-measurement`) and typed document construction (`def:execution:question-document-construction`) through construct-artifact inclusion. Grounding and scope follow (`tab:composition:sealed-access-accounted-purposes`).
+
+**Decision (Catalogue ingredients: Read original subject)** · `dec:composition:sealed-access-accounted-purposes-read-original-subject` Requested purpose: Read original subject. Specified catalogue coverage: Framing (`def:execution:question-framing`) and typed reading (`def:execution:question-typed-reading`) through read-artifact inclusion. Grounding and scope follow (`tab:composition:sealed-access-accounted-purposes`).
+
+**Decision (Catalogue ingredients: Request complete resident encoding)** · `dec:composition:sealed-access-accounted-purposes-request-complete-resident-encoding` Requested purpose: Request complete resident encoding. Specified catalogue coverage: Resident encoding (`def:execution:question-resident-encoding`). Grounding and scope follow (`tab:composition:sealed-access-accounted-purposes`).
+
+**Decision (Catalogue ingredients: Compute/check selected name)** · `dec:composition:sealed-access-accounted-purposes-compute-check-selected-name` Requested purpose: Compute/check selected name. Specified catalogue coverage: Name judgment (`def:execution:question-name-judgment`). Grounding and scope follow (`tab:composition:sealed-access-accounted-purposes`).
+
+**Decision (Catalogue ingredients: Accept explicitly supplied source content)** · `dec:composition:sealed-access-accounted-purposes-accept-explicitly-supplied-source-content` Requested purpose: Accept explicitly supplied source content. Specified catalogue coverage: Supplied-code invocation (`def:execution:question-supplied-invocation`) or batch intake (`def:execution:question-batch-intake`) according to the selected source contract. Grounding and scope follow (`tab:composition:sealed-access-accounted-purposes`).
+
+**Decision (Catalogue ingredients: Deliver retained bytes)** · `dec:composition:sealed-access-accounted-purposes-deliver-retained-bytes` Requested purpose: Deliver retained bytes. Specified catalogue coverage: Byte delivery (`def:execution:question-byte-delivery`) with the prescribed supplier inclusion. Grounding and scope follow (`tab:composition:sealed-access-accounted-purposes`).
 
 **Decision (Resident publication inclusion)** · `dec:composition:sealed-access-inclusion` Publication selects its complete subject and definition/root, form, explicit association request where required, and optional naming reading; restoration instead selects the original complete encoded subject or an explicitly selected source and any expected name. These are ordered role-bound inputs, not a universal service context. Construction publication follows the Construct artifact inclusion of (`tab:execution:question-inclusion`): required preparation, draft measurement and construction, complete selected encoding, then requested naming. Restoration follows Read artifact: required definition/form/naming preparation before source invocation, source intake if explicitly selected, complete original framing and strict typed reading or the generic root/form judgment, then requested name checking. It retains the original immutable bytes and adds no encoding merely to restore them. An explicitly requested new encoding or materialization uses its existing resident-encoding term. Already admitted or prepared inputs remove only their exact covered terms under (`dec:execution:question-reuse`); content equality or cached output alone removes none. Explicit standalone association, when selected in addition to inherent checks, uses (`dec:execution:association-inclusion`) on the established complete-subject bindings. Its placement is after subject admission and before the dependent seal, with independent encoding and naming results retained; inherent constraints remain absorbed in their original construction/read terms. The seal has no new universal tariff: required backing retention, initialized ranges, parity, exact length and immutable subject/view handoff are obligations of the original producing construction, framing/reading or encoding terms, assigned by (`dec:execution:publication-evidence-inclusion`). No seal is exposed until every required item is established. Source failure, later naming refusal or association failure retains independent completed findings and bytes under (`dec:composition:sealed-access-requested-evidence`). External strong backing remains unoffered under (`open:composition:sealed-access-external-capability`).
 
