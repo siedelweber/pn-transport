@@ -4,8 +4,8 @@
 //!
 //! Governing documents: the concept at `adr/009-interchange-concept.md`
 //! (requirements, traced to the conventions) and
-//! the design at `adr/010-interchange-design.md` (ratified design, including
-//! the implementation gate and slice sequencing). The normative spec
+//! the scoped implementation contracts at `docs/plan/implementation.md`, with
+//! the implementation gate and slice sequencing in `adr/004-interchange-obligations.md`. The normative spec
 //! is the interchange-conventions document adopted with the corpus
 //! disciplines.
 //!

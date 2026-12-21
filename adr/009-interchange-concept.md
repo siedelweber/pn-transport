@@ -56,7 +56,7 @@
 |Phase|Record|Closure in this repository|
 |-----|------|--------------------------|
 |Concept|(`spec:xchg:concept`)|The purpose, requirements, scope and verification obligations satisfy (`gate:xchg:concept-review`).|
-|Design and implementation|(`spec:xchg:design`)|The implementation and tests discharge (`gate:xchg:implementation`), and the repository gate passes.|
+|Design and implementation|Statements identified by (`fact:practice:interchange-implementation-contract-basis`)|The implementation and tests discharge (`gate:xchg:implementation`), and the repository gate passes.|
 |Audit|(`rep:xchg:audit`)|Critical and Major findings have fixes or explicit resource-policy dispositions, with the evidence recorded in (`sec:xchg:audit-gate`).|
 |Commissioning|(`rec:xchg:commissioning`)|Workspace checks, measured recurring cost and remaining caveats are recorded in (`sec:xchg:commissioning-checks`) and (`sec:xchg:commissioning-budget`); readiness does not claim an external consumer.|
 

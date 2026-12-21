@@ -662,7 +662,7 @@ mod tests {
         /// The crate recognizes namespace labels twice by two independent
         /// routes — the ABNF scanner and the base theory's `.regexp` — and
         /// the two agreeing is a checkable fact
-        /// (`adr/010-interchange-design.md`, (´[PNTRANSPORT-verif:xchg:label-pattern-crosscheck]´)). The pattern
+        /// (`docs/plan/implementation.md`, (´[PNTRANSPORT-verif:xchg:label-pattern-crosscheck]´)). The pattern
         /// is read out of the parsed base theory, so the check holds for
         /// whatever pattern the conventions ship.
         ///
