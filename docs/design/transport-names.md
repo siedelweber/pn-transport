@@ -4,15 +4,25 @@
 
 ## Requests and evidence · `sec:composition:naming-requests`
 
-**Table (Naming entries)** · `tab:composition:naming-entries` These are semantic request shapes, not required Rust method spellings. Each is an operation under (`def:operation:entry`). Definitions may be supplied directly or as explicitly prepared evidence; support follows (`dec:operation:support`).
+**Table (Naming entries)** · `tab:composition:naming-entries` These are semantic request shapes, not required Rust method spellings. Each is an operation under (`def:operation:entry`). Definitions may be supplied directly or as explicitly prepared evidence; support follows (`dec:operation:support`). Each row relates a naming purpose to its caller-supplied material and useful result. Each row cites its complete Definition alongside the full comparison values.
 
-|Purpose|Caller supplies|Useful result|
-|-------|---------------|-------------|
-|Compute name|Complete subject, selected name type and any custom reading/hash support|Complete name with its declared reading and subject binding|
-|Check name|Expected complete name, complete candidate and applicable reading definition/support|Match or mismatch for that candidate and reading, or a located unavailable/invalid disposition|
-|Bind reference|Complete name and checked position declaration, whose expected target is retained, not visited|Position-bound reference, or located incompatibility; no target visit|
-|Judge matching cohort|Complete name, supplied matching original-byte occurrences and their name-check evidence|Exact-byte encounter judgment retaining occurrence findings|
-|Add matching cohort|Established accumulated set and incoming matching occurrences with their evidence|Updated encounter judgment over that addition|
+|Purpose|Caller supplies|Useful result|Definition|
+|-------|---------------|-------------|----------|
+|Compute name|Complete subject, selected name type and any custom reading/hash support|Complete name with its declared reading and subject binding|(`def:composition:naming-entries-compute-name`)|
+|Check name|Expected complete name, complete candidate and applicable reading definition/support|Match or mismatch for that candidate and reading, or a located unavailable/invalid disposition|(`def:composition:naming-entries-check`)|
+|Bind reference|Complete name and checked position declaration, whose expected target is retained, not visited|Position-bound reference, or located incompatibility; no target visit|(`def:composition:naming-entries-bind`)|
+|Judge matching cohort|Complete name, supplied matching original-byte occurrences and their name-check evidence|Exact-byte encounter judgment retaining occurrence findings|(`def:composition:naming-entries-judge-cohort`)|
+|Add matching cohort|Established accumulated set and incoming matching occurrences with their evidence|Updated encounter judgment over that addition|(`def:composition:naming-entries-add-cohort`)|
+
+**Definition (Naming entry: Compute name)** · `def:composition:naming-entries-compute-name` Purpose: Compute name. Caller supplies: Complete subject, selected name type and any custom reading/hash support. Useful result: Complete name with its declared reading and subject binding. Grounding and scope follow (`tab:composition:naming-entries`).
+
+**Definition (Naming entry: Check name)** · `def:composition:naming-entries-check` Purpose: Check name. Caller supplies: Expected complete name, complete candidate and applicable reading definition/support. Useful result: Match or mismatch for that candidate and reading, or a located unavailable/invalid disposition. Grounding and scope follow (`tab:composition:naming-entries`).
+
+**Definition (Naming entry: Bind reference)** · `def:composition:naming-entries-bind` Purpose: Bind reference. Caller supplies: Complete name and checked position declaration, whose expected target is retained, not visited. Useful result: Position-bound reference, or located incompatibility; no target visit. Grounding and scope follow (`tab:composition:naming-entries`).
+
+**Definition (Naming entry: Judge matching cohort)** · `def:composition:naming-entries-judge-cohort` Purpose: Judge matching cohort. Caller supplies: Complete name, supplied matching original-byte occurrences and their name-check evidence. Useful result: Exact-byte encounter judgment retaining occurrence findings. Grounding and scope follow (`tab:composition:naming-entries`).
+
+**Definition (Naming entry: Add matching cohort)** · `def:composition:naming-entries-add-cohort` Purpose: Add matching cohort. Caller supplies: Established accumulated set and incoming matching occurrences with their evidence. Useful result: Updated encounter judgment over that addition. Grounding and scope follow (`tab:composition:naming-entries`).
 
 **Example (Evidence to Report)** · `ex:composition:naming-document-journey` An author declares Evidence's name type, constructs Evidence and requests that name through (`dec:operation:artifact`). Report's checked evidence-reference position supplies the declaration against which the name is bound. A receiver can check the name of supplied Evidence bytes and separately request typed admission. The name finding alone neither admits Evidence's fields nor fetches Report's other references (`dec:documents:admission-independent-findings`), (`rule:composition:explicit-following`).
 
@@ -74,15 +84,25 @@
 
 ## Accounted purposes and qualification · `sec:composition:naming-qualification`
 
-**Table (Catalogue selection)** · `tab:composition:naming-accounted-purposes` These selections cite (`tab:execution:question-catalogue`) and combine under (`tab:execution:question-inclusion`). They describe caller purposes, not hash-write, lookup-probe or byte-comparison traces.
+**Table (Catalogue selection)** · `tab:composition:naming-accounted-purposes` These selections cite (`tab:execution:question-catalogue`) and combine under (`tab:execution:question-inclusion`). They describe caller purposes, not hash-write, lookup-probe or byte-comparison traces. Each row assigns catalogue questions to a caller purpose. Each row cites its complete Decision; the table indexes those statements by Purpose.
 
-|Purpose|Catalogue questions|
-|-------|-------------------|
-|Compute or check the selected name|Name judgment (`def:execution:question-name-judgment`); required framing (`def:execution:question-framing`) or native measurement (`def:execution:question-native-measurement`) subject entrance and contract preparation (`def:execution:question-contract-preparation`) for readings that need them|
-|Name requested with construction or reading|Name judgment (`def:execution:question-name-judgment`) through the construct/read artifact inclusion rows, with resident encoding (`def:execution:question-resident-encoding`) when complete encoding is requested|
-|Establish a new checked position binding|Reference binding (`def:execution:question-reference-binding`), with inclusion when inherent in the parent request|
-|Judge a matching cohort or add incoming matches|Cohort resolution (`def:execution:question-cohort-resolution`) in its whole-cohort or incoming-merge form; name judgment (`def:execution:question-name-judgment`) evidence is prerequisite|
-|Use a selected custom reading or hash supplier|Supplied-code invocation (`def:execution:question-supplied-invocation`) through the selected supplier contract and inclusion rules|
+|Purpose|Decision|
+|-------|--------|
+|Compute or check the selected name|(`dec:composition:naming-accounted-purposes-compute-or-check-the-selected-name`)|
+|Name requested with construction or reading|(`dec:composition:naming-accounted-purposes-artifact-name`)|
+|Establish a new checked position binding|(`dec:composition:naming-accounted-purposes-position-binding`)|
+|Judge a matching cohort or add incoming matches|(`dec:composition:naming-accounted-purposes-cohort`)|
+|Use a selected custom reading or hash supplier|(`dec:composition:naming-accounted-purposes-supplier`)|
+
+**Decision (Naming catalogue selection: Compute or check the selected name)** · `dec:composition:naming-accounted-purposes-compute-or-check-the-selected-name` Purpose: Compute or check the selected name. Catalogue questions: Name judgment (`def:execution:question-name-judgment`); required framing (`def:execution:question-framing`) or native measurement (`def:execution:question-native-measurement`) subject entrance and contract preparation (`def:execution:question-contract-preparation`) for readings that need them. Grounding and scope follow (`tab:composition:naming-accounted-purposes`).
+
+**Decision (Naming catalogue selection: Name requested with construction or reading)** · `dec:composition:naming-accounted-purposes-artifact-name` Purpose: Name requested with construction or reading. Catalogue questions: Name judgment (`def:execution:question-name-judgment`) through the construct/read artifact inclusion rows, with resident encoding (`def:execution:question-resident-encoding`) when complete encoding is requested. Grounding and scope follow (`tab:composition:naming-accounted-purposes`).
+
+**Decision (Naming catalogue selection: Establish a new checked position binding)** · `dec:composition:naming-accounted-purposes-position-binding` Purpose: Establish a new checked position binding. Catalogue questions: Reference binding (`def:execution:question-reference-binding`), with inclusion when inherent in the parent request. Grounding and scope follow (`tab:composition:naming-accounted-purposes`).
+
+**Decision (Naming catalogue selection: Judge a matching cohort or add incoming matches)** · `dec:composition:naming-accounted-purposes-cohort` Purpose: Judge a matching cohort or add incoming matches. Catalogue questions: Cohort resolution (`def:execution:question-cohort-resolution`) in its whole-cohort or incoming-merge form; name judgment (`def:execution:question-name-judgment`) evidence is prerequisite. Grounding and scope follow (`tab:composition:naming-accounted-purposes`).
+
+**Decision (Naming catalogue selection: Use a selected custom reading or hash supplier)** · `dec:composition:naming-accounted-purposes-supplier` Purpose: Use a selected custom reading or hash supplier. Catalogue questions: Supplied-code invocation (`def:execution:question-supplied-invocation`) through the selected supplier contract and inclusion rules. Grounding and scope follow (`tab:composition:naming-accounted-purposes`).
 
 **Decision (Finding handoff)** · `dec:composition:naming-independent-findings` Naming supplies the findings of (`dec:documents:admission-independent-findings`) to acquisition and examination. Those facilities own candidate intake, enumeration and terminal scope. A local name check requests none of those purposes. Whole-subject association remains (`def:composition:foundation-association-judgment`). Key lookup over a supplied indexed scope belongs to the facility holding that scope; it uses the complete key and the equality of (`def:composition:naming-type-key`). In an examination, the public expansion of (`tab:evidence:records-selection-propositions`) selects the propositions these results answer. Handover or reuse of a result emits no finding of its own; sharing a selected finding follows (`rule:evidence:records-finding-sharing`) without merging different propositions or erasing their retained evidence.
 

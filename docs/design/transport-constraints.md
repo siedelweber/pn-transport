@@ -95,60 +95,118 @@ identifier = tstr .regexp "[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[
 
 ## Operator meanings · `sec:constraints:constraint-operators`
 
-**Table (Scalar and extent operators)** · `tab:constraints:descriptor-scalar-operators` These meanings preserve mathematical values and exact byte subjects under (`rule:cbor:bound-constraint-extensions`), (`dec:cbor:foundation-extent-evidence`).
+**Table (Scalar and extent operators)** · `tab:constraints:descriptor-scalar-operators` Each operator's Definition preserves mathematical values and exact byte subjects under (`rule:cbor:bound-constraint-extensions`), (`dec:cbor:foundation-extent-evidence`), with prefix grammars from (`tab:constraints:descriptor-prefix-grammars`). Each row cites its complete Definition; the table indexes those statements by Operator.
 
-|Operator|Meaning|
-|--------|-------|
-|uint|Read an ordinary unsigned integer, without stripping tags.|
-|value; literal|Read or supply an unsigned integer, bytes, text, Boolean or null; no implicit serialization of other kinds.|
-|count; bytes-length|Actual collection cardinality or byte payload length.|
-|bytes-uint|Interpret exactly the declared positive width in the declared byte order as a magnitude; retain every original byte.|
-|eq|Mathematical natural equality; exact byte/text equality; Boolean/null equality within kind. Different kinds compare false.|
-|lt; le; gt; ge|Exact natural comparisons without rounding or saturation.|
-|bit|Test the unsigned integer's bit, least significant first; indices above significant width yield false.|
-|bytes-bit|Test an in-width bit of the declared-width byte magnitude in its declared order; bit zero is least significant.|
-|prefix|Decode the entire field under the selected prefix grammar; require consumed length equal to field length.|
-|extent-count; extent-length|Compare an input-carried magnitude claim with actual input content. Greater is malformed unbacked extent; smaller is nonconformance; equal holds. A computed constant compared by eq is ordinary truth, not a declared extent.|
+|Operator|Definition|
+|--------|----------|
+|uint|(`def:constraints:descriptor-scalar-operators-uint`)|
+|value; literal|(`def:constraints:descriptor-scalar-operators-value-literal`)|
+|count; bytes-length|(`def:constraints:descriptor-scalar-operators-count-bytes-length`)|
+|bytes-uint|(`def:constraints:descriptor-scalar-operators-bytes-uint`)|
+|eq|(`def:constraints:descriptor-scalar-operators-eq`)|
+|lt; le; gt; ge|(`def:constraints:descriptor-scalar-operators-natural-comparisons`)|
+|bit|(`def:constraints:descriptor-scalar-operators-bit`)|
+|bytes-bit|(`def:constraints:descriptor-scalar-operators-bytes-bit`)|
+|prefix|(`def:constraints:descriptor-scalar-operators-prefix`)|
+|extent-count; extent-length|(`def:constraints:descriptor-scalar-operators-extent-claims`)|
 
-**Table (Whole-field prefix languages)** · `tab:constraints:descriptor-prefix-grammars` These explicit languages implement the prefix obligations required by (`rule:cbor:bound-constraint-extensions`). They describe accepted bytes, not a decoding algorithm.
+**Definition (Scalar operator: uint)** · `def:constraints:descriptor-scalar-operators-uint` Operator: uint. Meaning: Read an ordinary unsigned integer, without stripping tags. Grounding and scope follow (`tab:constraints:descriptor-scalar-operators`).
 
-|Grammar|Accepted spelling|
-|-------|-----------------|
-|uint-be-min|Nonempty unsigned big-endian magnitude. Zero is one zero octet; other values start nonzero. Empty is truncated; longer leading-zero forms are nonminimal.|
-|u8-tagged-le-min|00–fc is the complete one-octet value. fd, fe and ff require exactly 2, 4 and 8 little-endian octets, with minimum values 253, 65536 and 4294967296 respectively.|
-|extension|An identified admitted grammar and literal configuration determine the complete accepted set and exact magnitude/consumed-length result.|
+**Definition (Scalar operator: value; literal)** · `def:constraints:descriptor-scalar-operators-value-literal` Operator: value; literal. Meaning: Read or supply an unsigned integer, bytes, text, Boolean or null; no implicit serialization of other kinds. Grounding and scope follow (`tab:constraints:descriptor-scalar-operators`).
+
+**Definition (Scalar operator: count; bytes-length)** · `def:constraints:descriptor-scalar-operators-count-bytes-length` Operator: count; bytes-length. Meaning: Actual collection cardinality or byte payload length. Grounding and scope follow (`tab:constraints:descriptor-scalar-operators`).
+
+**Definition (Scalar operator: bytes-uint)** · `def:constraints:descriptor-scalar-operators-bytes-uint` Operator: bytes-uint. Meaning: Interpret exactly the declared positive width in the declared byte order as a magnitude; retain every original byte. Grounding and scope follow (`tab:constraints:descriptor-scalar-operators`).
+
+**Definition (Scalar operator: eq)** · `def:constraints:descriptor-scalar-operators-eq` Operator: eq. Meaning: Mathematical natural equality; exact byte/text equality; Boolean/null equality within kind. Different kinds compare false. Grounding and scope follow (`tab:constraints:descriptor-scalar-operators`).
+
+**Definition (Scalar operator: lt; le; gt; ge)** · `def:constraints:descriptor-scalar-operators-natural-comparisons` Operator: lt; le; gt; ge. Meaning: Exact natural comparisons without rounding or saturation. Grounding and scope follow (`tab:constraints:descriptor-scalar-operators`).
+
+**Definition (Scalar operator: bit)** · `def:constraints:descriptor-scalar-operators-bit` Operator: bit. Meaning: Test the unsigned integer's bit, least significant first; indices above significant width yield false. Grounding and scope follow (`tab:constraints:descriptor-scalar-operators`).
+
+**Definition (Scalar operator: bytes-bit)** · `def:constraints:descriptor-scalar-operators-bytes-bit` Operator: bytes-bit. Meaning: Test an in-width bit of the declared-width byte magnitude in its declared order; bit zero is least significant. Grounding and scope follow (`tab:constraints:descriptor-scalar-operators`).
+
+**Definition (Scalar operator: prefix)** · `def:constraints:descriptor-scalar-operators-prefix` Operator: prefix. Meaning: Decode the entire field under the selected prefix grammar; require consumed length equal to field length. Grounding and scope follow (`tab:constraints:descriptor-scalar-operators`).
+
+**Definition (Scalar operator: extent-count; extent-length)** · `def:constraints:descriptor-scalar-operators-extent-claims` Operator: extent-count; extent-length. Meaning: Compare an input-carried magnitude claim with actual input content. Greater is malformed unbacked extent; smaller is nonconformance; equal holds. A computed constant compared by eq is ordinary truth, not a declared extent. Grounding and scope follow (`tab:constraints:descriptor-scalar-operators`).
+
+**Table (Whole-field prefix languages)** · `tab:constraints:descriptor-prefix-grammars` These explicit languages implement the prefix obligations required by (`rule:cbor:bound-constraint-extensions`). They describe accepted bytes, not a decoding algorithm; findings for spellings outside them follow (`def:constraints:descriptor-prefix-reading`). Each row cites its complete Definition; the table indexes those statements by Grammar.
+
+|Grammar|Definition|
+|-------|----------|
+|uint-be-min|(`def:constraints:descriptor-prefix-grammars-uint-be-min`)|
+|u8-tagged-le-min|(`def:constraints:descriptor-prefix-grammars-u8-tagged-le-min`)|
+|extension|(`def:constraints:descriptor-prefix-grammars-extension`)|
+
+**Definition (Prefix grammar: uint-be-min)** · `def:constraints:descriptor-prefix-grammars-uint-be-min` Grammar: uint-be-min. Accepted spelling: Nonempty unsigned big-endian magnitude. Zero is one zero octet; other values start nonzero. Empty is truncated; longer leading-zero forms are nonminimal. Grounding and scope follow (`tab:constraints:descriptor-prefix-grammars`).
+
+**Definition (Prefix grammar: u8-tagged-le-min)** · `def:constraints:descriptor-prefix-grammars-u8-tagged-le-min` Grammar: u8-tagged-le-min. Accepted spelling: 00–fc is the complete one-octet value. fd, fe and ff require exactly 2, 4 and 8 little-endian octets, with minimum values 253, 65536 and 4294967296 respectively. Grounding and scope follow (`tab:constraints:descriptor-prefix-grammars`).
+
+**Definition (Prefix grammar: extension)** · `def:constraints:descriptor-prefix-grammars-extension` Grammar: extension. Accepted spelling: An identified admitted grammar and literal configuration determine the complete accepted set and exact magnitude/consumed-length result. Grounding and scope follow (`tab:constraints:descriptor-prefix-grammars`).
 
 **Definition (Prefix findings)** · `def:constraints:descriptor-prefix-reading` Missing required bytes are malformed; complete nonminimal or trailing spellings are nonconforming. Unknown grammar support is unsupported. Prefix interpretation does not authorize an allocation from the claimed magnitude; actual backing remains Foundation's extent obligation (`dec:cbor:foundation-extent-evidence`), (`tab:constraints:descriptor-prefix-grammars`).
 
-**Table (Logic and scope)** · `tab:constraints:descriptor-logical-operators` Semantic evaluation selects truth and diagnostics as follows; it does not prescribe an implementation trace (`rule:cbor:bound-constraint-extensions`).
+**Table (Logic and scope)** · `tab:constraints:descriptor-logical-operators` Semantic evaluation selects truth and diagnostics as each operator's Definition states; it does not prescribe an implementation trace (`rule:cbor:bound-constraint-extensions`). Presence, absence and operand failure follow (`def:constraints:descriptor-paths`), member order and type scope (`def:constraints:descriptor-collections`), and branch labels (`def:constraints:descriptor-arm-labels`). Each row cites its complete Definition; the table indexes those statements by Operator.
 
-|Operator|Meaning|
-|--------|-------|
-|check|Attach its obligation ID to the enclosed predicate's findings.|
-|true; false|Completed Boolean constants.|
-|all; or; not|Left-to-right conjunction/disjunction to decisive truth; empty conjunction true, empty disjunction false. Not reverses only completed truth.|
-|when; iff|When evaluates its body only for a true condition; false holds vacuously. Iff evaluates both operands and compares truth; it is not a presence guard.|
-|present|Absence is false; any present value is true. Wrong intermediate kind remains operand failure.|
-|bytes-empty; collection-empty|Test actual length/cardinality of the required kind; absence is not empty.|
-|composite-empty|Conjunction of the explicitly supplied emptiness predicates, without hidden component selection.|
-|each; some|Universal/existential judgment in retained member order, empty true/false respectively.|
-|some-over|Existential judgment over the listed collections in listed order, each body's current value being its member.|
-|for-type|Universal judgment over established occurrences of the selected type; no occurrences holds vacuously.|
-|unique-alternative|Require unique interpretation at the position, including candidate controls.|
-|selected-alternative|Read the established label of its branch binding; never select a branch itself.|
+|Operator|Definition|
+|--------|----------|
+|check|(`def:constraints:descriptor-logical-operators-check`)|
+|true; false|(`def:constraints:descriptor-logical-operators-boolean-constants`)|
+|all; or; not|(`def:constraints:descriptor-logical-operators-all-or-not`)|
+|when; iff|(`def:constraints:descriptor-logical-operators-when-iff`)|
+|present|(`def:constraints:descriptor-logical-operators-present`)|
+|bytes-empty; collection-empty|(`def:constraints:descriptor-logical-operators-bytes-empty-collection-empty`)|
+|composite-empty|(`def:constraints:descriptor-logical-operators-composite-empty`)|
+|each; some|(`def:constraints:descriptor-logical-operators-each-some`)|
+|some-over|(`def:constraints:descriptor-logical-operators-some-over`)|
+|for-type|(`def:constraints:descriptor-logical-operators-for-type`)|
+|unique-alternative|(`def:constraints:descriptor-logical-operators-unique-alternative`)|
+|selected-alternative|(`def:constraints:descriptor-logical-operators-selected-alternative`)|
+
+**Definition (Logical operator: check)** · `def:constraints:descriptor-logical-operators-check` Operator: check. Meaning: Attach its obligation ID to the enclosed predicate's findings. Grounding and scope follow (`tab:constraints:descriptor-logical-operators`).
+
+**Definition (Logical operator: true; false)** · `def:constraints:descriptor-logical-operators-boolean-constants` Operator: true; false. Meaning: Completed Boolean constants. Grounding and scope follow (`tab:constraints:descriptor-logical-operators`).
+
+**Definition (Logical operator: all; or; not)** · `def:constraints:descriptor-logical-operators-all-or-not` Operator: all; or; not. Meaning: Left-to-right conjunction/disjunction to decisive truth; empty conjunction true, empty disjunction false. Not reverses only completed truth. Grounding and scope follow (`tab:constraints:descriptor-logical-operators`).
+
+**Definition (Logical operator: when; iff)** · `def:constraints:descriptor-logical-operators-when-iff` Operator: when; iff. Meaning: When evaluates its body only for a true condition; false holds vacuously. Iff evaluates both operands and compares truth; it is not a presence guard. Grounding and scope follow (`tab:constraints:descriptor-logical-operators`).
+
+**Definition (Logical operator: present)** · `def:constraints:descriptor-logical-operators-present` Operator: present. Meaning: Absence is false; any present value is true. Wrong intermediate kind remains operand failure. Grounding and scope follow (`tab:constraints:descriptor-logical-operators`).
+
+**Definition (Logical operator: bytes-empty; collection-empty)** · `def:constraints:descriptor-logical-operators-bytes-empty-collection-empty` Operator: bytes-empty; collection-empty. Meaning: Test actual length/cardinality of the required kind; absence is not empty. Grounding and scope follow (`tab:constraints:descriptor-logical-operators`).
+
+**Definition (Logical operator: composite-empty)** · `def:constraints:descriptor-logical-operators-composite-empty` Operator: composite-empty. Meaning: Conjunction of the explicitly supplied emptiness predicates, without hidden component selection. Grounding and scope follow (`tab:constraints:descriptor-logical-operators`).
+
+**Definition (Logical operator: each; some)** · `def:constraints:descriptor-logical-operators-each-some` Operator: each; some. Meaning: Universal/existential judgment in retained member order, empty true/false respectively. Grounding and scope follow (`tab:constraints:descriptor-logical-operators`).
+
+**Definition (Logical operator: some-over)** · `def:constraints:descriptor-logical-operators-some-over` Operator: some-over. Meaning: Existential judgment over the listed collections in listed order, each body's current value being its member. Grounding and scope follow (`tab:constraints:descriptor-logical-operators`).
+
+**Definition (Logical operator: for-type)** · `def:constraints:descriptor-logical-operators-for-type` Operator: for-type. Meaning: Universal judgment over established occurrences of the selected type; no occurrences holds vacuously. Grounding and scope follow (`tab:constraints:descriptor-logical-operators`).
+
+**Definition (Logical operator: unique-alternative)** · `def:constraints:descriptor-logical-operators-unique-alternative` Operator: unique-alternative. Meaning: Require unique interpretation at the position, including candidate controls. Grounding and scope follow (`tab:constraints:descriptor-logical-operators`).
+
+**Definition (Logical operator: selected-alternative)** · `def:constraints:descriptor-logical-operators-selected-alternative` Operator: selected-alternative. Meaning: Read the established label of its branch binding; never select a branch itself. Grounding and scope follow (`tab:constraints:descriptor-logical-operators`).
 
 **Decision (Truth and prescribed suppliers)** · `dec:constraints:descriptor-truth-account-separation` The logical tables determine semantic truth and diagnostic relevance. Supplied-operator occurrence selection belongs to (`dec:execution:question-operator-set`); neither a guard's result nor evaluator short-circuiting changes that contract. A supplied placement incompatible with that occurrence rule cannot be advertised as a supported whole judgment. This preserves the distinction between an unneeded semantic finding and the prescribed operation (`tab:constraints:descriptor-logical-operators`). Preparation identifies such a placement — a supplied operator at a position that exists only under an interpretation, union arm or extent that a supplied answer selects — and reports the selection unsupported for the whole-judgment form; placements under guards or quantifiers over structurally established positions are compatible.
 
 **Definition (Comparators)** · `def:constraints:descriptor-comparators` Natural compares exact unsigned magnitudes; bytes-lex and text-utf8 compare unsigned octet sequences lexicographically, with a proper prefix smaller. Fixed-bytes-uint requires the declared width and byte order. Tuple compares components lexicographically using its explicit comparator list and matching tuple arity. Validate every selected operand's comparator sort; an early difference cannot hide an ill-typed later component (`rule:cbor:bound-constraint-extensions`).
 
-**Table (Collection relations)** · `tab:constraints:descriptor-relation-operators` Projection paths are relative to each member and retain original subject locations. No relation sorts or rewrites input (`def:constraints:descriptor-comparators`).
+**Table (Collection relations)** · `tab:constraints:descriptor-relation-operators` Projection paths are relative to each member and retain original subject locations. No relation sorts or rewrites input (`def:constraints:descriptor-comparators`). Each row cites its complete Definition; the table indexes those statements by Operator.
 
-|Operator|Meaning|
-|--------|-------|
-|order|Adjacent projected members increase strictly or nonstrictly as selected; empty and singleton collections hold.|
-|unique|No two projected members compare equal; empty and singleton collections hold.|
-|set subset/disjoint/equal|Compare projected equivalence classes, ignoring repeated membership; subset requires each left class on the right, disjoint forbids overlap, equal requires both inclusions.|
-|zip-equal|Equal cardinalities and comparator equality at each corresponding ordinal; retains multiplicity and order.|
+|Operator|Definition|
+|--------|----------|
+|order|(`def:constraints:descriptor-relation-operators-order`)|
+|unique|(`def:constraints:descriptor-relation-operators-unique`)|
+|set subset/disjoint/equal|(`def:constraints:descriptor-relation-operators-set-relations`)|
+|zip-equal|(`def:constraints:descriptor-relation-operators-zip-equal`)|
+
+**Definition (Collection relation: order)** · `def:constraints:descriptor-relation-operators-order` Operator: order. Meaning: Adjacent projected members increase strictly or nonstrictly as selected; empty and singleton collections hold. Grounding and scope follow (`tab:constraints:descriptor-relation-operators`).
+
+**Definition (Collection relation: unique)** · `def:constraints:descriptor-relation-operators-unique` Operator: unique. Meaning: No two projected members compare equal; empty and singleton collections hold. Grounding and scope follow (`tab:constraints:descriptor-relation-operators`).
+
+**Definition (Collection relation: set subset/disjoint/equal)** · `def:constraints:descriptor-relation-operators-set-relations` Operator: set subset/disjoint/equal. Meaning: Compare projected equivalence classes, ignoring repeated membership; subset requires each left class on the right, disjoint forbids overlap, equal requires both inclusions. Grounding and scope follow (`tab:constraints:descriptor-relation-operators`).
+
+**Definition (Collection relation: zip-equal)** · `def:constraints:descriptor-relation-operators-zip-equal` Operator: zip-equal. Meaning: Equal cardinalities and comparator equality at each corresponding ordinal; retains multiplicity and order. Grounding and scope follow (`tab:constraints:descriptor-relation-operators`).
 
 **Definition (Located results)** · `def:constraints:descriptor-truth-and-locations` Findings retain obligation ID, descriptor use and definition coordinates where distinct, operator and actual value/subject positions. Completed false is distinct from invalid operand, malformed extent, unsupported meaning or unavailable evidence. A reached non-Boolean failure propagates through logic and cannot become false or be inverted into success, except that inside a union arm it is that arm's completed refusal under (`dec:cbor:foundation-candidate-controls`). Diagnostics select the first decisive witness in the semantic order: written operand order for logic, retained member order for quantifiers and relations, and structural coordinate order for `for-type` occurrences. The decisive predicate of a completed false is, for `check`, that of its enclosed predicate; for `all` and `composite-empty`, that of the first false operand; for `when`, that of its body; for `each` and `for-type`, that of the body at the first member or occurrence whose body is false, with that member current; any other false predicate, including `or`, `some`, `some-over`, `not` and `iff`, is its own decisive predicate. A finding retains the IDs of the checks enclosing its decisive predicate, outermost first, and the source interval of that predicate's expression. The witness of `order` is the first adjacent pair that fails; of `unique`, the first member equal to an earlier member, with the earliest such member; of `set` subset, the first left member whose class is absent on the right; of `set` equal, that subset witness, else the first right member whose class is absent on the left; of `set` disjoint, the first left member whose class occurs on the right, with the first such right member; of `zip-equal`, the two cardinalities when they differ, else the first unequal ordinal. A comparator sort failure is reported at the first ill-typed operand in retained order and replaces any truth witness of that relation. For `set` and `zip-equal` that order takes the left collection's members before the right's, and the ill-typed operand is a member's projected value, not a component within it. Several `.pn` uses reached in one value report in the structural coordinate order of their positions, and uses at one position in source order; a skipped body supplies no content finding. Common operation endings and retained evidence use (`def:cbor:foundation-located-judgment`), (`dec:operation:evidence-ownership`). Their report representation is (`rule:evidence:wire-descriptor-witness-operands`). In a selected examination conformance finding, these descriptor results are evidence of that finding, not further examination findings; their dispositions, enclosing check IDs, decisive predicates and witnesses, operand positions and use/source order remain retained. Their merge with structural evidence follows (`rule:evidence:records-conformance-evidence-order`); a check ID, descriptor use or witness supplies no additional emission slot under (`rule:evidence:records-selection-emission`).
 
