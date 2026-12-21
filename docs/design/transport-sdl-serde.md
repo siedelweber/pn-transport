@@ -8,7 +8,7 @@
 
 **Example (Author and inspect)** · `ex:sdlserde:author-inspect` An author supplies an object definition `Query` with field `greeting: String`, builds the model and prints it as faithful text. The schema owner combines that surface with its required contracts and resolver declarations before service binding. An independent reader supplies the actual served SDL to the read entry and inspects the field and carrier strings without invoking those resolvers. Neither successful printing nor parsing establishes schema agreement.
 
-**Decision (Language selection)** · `dec:sdlserde:language-selection` The declared language target is GraphQL October 2021 type-system syntax, including every definition and extension and subscription root syntax; grammar coverage does not enable subscription execution. Unsupported language selections yield a distinct finding. The admitted string domain follows (`dec:sdlserde:unicode-contract`). Printing takes no edition and follows (`dec:sdlserde:printing-contract`).
+**Decision (Language selection)** · `dec:sdlserde:language-selection` The declared language target is GraphQL October 2021 type-system syntax, including every definition and extension and subscription root syntax; subscription execution is unoffered under (`open:graphql:subscription-facility`), independently of this grammar coverage. Unsupported language selections yield a distinct finding. The admitted string domain follows (`dec:sdlserde:unicode-contract`). Printing takes no edition and follows (`dec:sdlserde:printing-contract`).
 
 ## Ordered model · `sec:sdlserde:model`
 
