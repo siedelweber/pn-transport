@@ -18,15 +18,25 @@
 
 ## Built-in values · `sec:graphql:scalar-forms-builtins`
 
-**Table (Built-in non-null categories)** · `tab:graphql:scalar-forms-builtins` These categories implement the fixed built-in meanings, with separate input coercion and received-result checking. Native kinds and source categories not listed here are refused at these positions (`rule:graphql:built-in-and-introspection-meaning`), (`dec:graphql:scalar-forms-directions`). See (`rule:cbor:faithful-default`).
+**Table (Built-in non-null categories)** · `tab:graphql:scalar-forms-builtins` These categories implement the fixed built-in meanings, with separate input coercion and received-result checking. Native kinds and source categories not listed here are refused at these positions (`rule:graphql:built-in-and-introspection-meaning`), (`dec:graphql:scalar-forms-directions`). See (`rule:cbor:faithful-default`). Each row cites its complete Definition alongside the full comparison values.
 
-|Type|Literal input|Native variable input|Completed result|
-|----|-------------|---------------------|----------------|
-|Int|Int token whose value is between −2147483648 and 2147483647|Ordinary CBOR integer in that range|Ordinary CBOR integer in that range; the range does not mandate its head width|
-|Float|Int or Float token converted to a finite binary64 value|Finite CBOR float, or ordinary CBOR integer converted to binary64|Finite CBOR float; faithful admission does not require the shortest width|
-|String|Decoded quoted or block string|CBOR text|CBOR text|
-|Boolean|Boolean literal|CBOR false or true|CBOR false or true|
-|ID|String literal or Int token converted to decimal text|CBOR text or ordinary CBOR integer converted to decimal text|CBOR text|
+|Type|Literal input|Native variable input|Completed result|Definition|
+|----|-------------|---------------------|----------------|----------|
+|Int|Int token whose value is between −2147483648 and 2147483647|Ordinary CBOR integer in that range|Ordinary CBOR integer in that range; the range does not mandate its head width|(`def:graphql:scalar-forms-builtins-int`)|
+|Float|Int or Float token converted to a finite binary64 value|Finite CBOR float, or ordinary CBOR integer converted to binary64|Finite CBOR float; faithful admission does not require the shortest width|(`def:graphql:scalar-forms-builtins-float`)|
+|String|Decoded quoted or block string|CBOR text|CBOR text|(`def:graphql:scalar-forms-builtins-string`)|
+|Boolean|Boolean literal|CBOR false or true|CBOR false or true|(`def:graphql:scalar-forms-builtins-boolean`)|
+|ID|String literal or Int token converted to decimal text|CBOR text or ordinary CBOR integer converted to decimal text|CBOR text|(`def:graphql:scalar-forms-builtins-id`)|
+
+**Definition (Built-in non-null categories: Int)** · `def:graphql:scalar-forms-builtins-int` Type: Int. Literal input: Int token whose value is between −2147483648 and 2147483647. Native variable input: Ordinary CBOR integer in that range. Completed result: Ordinary CBOR integer in that range; the range does not mandate its head width. Grounding and scope follow (`tab:graphql:scalar-forms-builtins`).
+
+**Definition (Built-in non-null categories: Float)** · `def:graphql:scalar-forms-builtins-float` Type: Float. Literal input: Int or Float token converted to a finite binary64 value. Native variable input: Finite CBOR float, or ordinary CBOR integer converted to binary64. Completed result: Finite CBOR float; faithful admission does not require the shortest width. Grounding and scope follow (`tab:graphql:scalar-forms-builtins`).
+
+**Definition (Built-in non-null categories: String)** · `def:graphql:scalar-forms-builtins-string` Type: String. Literal input: Decoded quoted or block string. Native variable input: CBOR text. Completed result: CBOR text. Grounding and scope follow (`tab:graphql:scalar-forms-builtins`).
+
+**Definition (Built-in non-null categories: Boolean)** · `def:graphql:scalar-forms-builtins-boolean` Type: Boolean. Literal input: Boolean literal. Native variable input: CBOR false or true. Completed result: CBOR false or true. Grounding and scope follow (`tab:graphql:scalar-forms-builtins`).
+
+**Definition (Built-in non-null categories: ID)** · `def:graphql:scalar-forms-builtins-id` Type: ID. Literal input: String literal or Int token converted to decimal text. Native variable input: CBOR text or ordinary CBOR integer converted to decimal text. Completed result: CBOR text. Grounding and scope follow (`tab:graphql:scalar-forms-builtins`).
 
 **Decision (Numeric conversion)** · `dec:graphql:scalar-forms-numbers` Textual and integer-to-Float conversion produces correctly rounded binary64, nearest with ties to even, and refuses an infinite result. Preserve floating negative zero, including a negative Float token that rounds to zero. A finite native float retains its supplied value and, when borrowed, its width/bits; no float-to-integer conversion is implicit. Integer tokens have integer meaning, so integer negative zero is zero. Tagged bignums are not built-in ordinary integers (`rule:graphql:input-coercion`), (`rule:cbor:negative-zero`), (`rule:graphql:declared-tag-boundaries`).
 
@@ -64,16 +74,28 @@
 
 **Decision (Introspection language)** · `dec:graphql:scalar-forms-introspection-edition` Use the GraphQL October 2021 introspection vocabulary corresponding to the Rules language selection. The inventory is an independently usable description for validation and answer interpretation; later input-deprecation fields and isOneOf are not silently added. The fixed-form exception applies to these descriptors and built-ins, not to opt-in library scalars (`dec:graphql:rules-language`), (`rule:graphql:built-in-and-introspection-meaning`).
 
-**Table (Object descriptor inventory)** · `tab:graphql:scalar-forms-introspection-fields` A colon denotes result type and omitted argument lists are empty. This fixes descriptor content, not response-object order or a new CDDL carrier (`dec:graphql:scalar-forms-introspection-edition`).
+**Table (Object descriptor inventory)** · `tab:graphql:scalar-forms-introspection-fields` A colon denotes result type and omitted argument lists are empty. This fixes descriptor content, not response-object order or a new CDDL carrier (`dec:graphql:scalar-forms-introspection-edition`). Each row cites its complete Definition alongside the full comparison values.
 
-|Type|Fields in descriptor order|
-|----|--------------------------|
-|__Schema|description: String; types: [__Type!]!; queryType: __Type!; mutationType: __Type; subscriptionType: __Type; directives: [__Directive!]!|
-|__Type|kind: __TypeKind!; name: String; description: String; fields(includeDeprecated: Boolean = false): [__Field!]; interfaces: [__Type!]; possibleTypes: [__Type!]; enumValues(includeDeprecated: Boolean = false): [__EnumValue!]; inputFields: [__InputValue!]; ofType: __Type; specifiedByURL: String|
-|__Field|name: String!; description: String; args: [__InputValue!]!; type: __Type!; isDeprecated: Boolean!; deprecationReason: String|
-|__InputValue|name: String!; description: String; type: __Type!; defaultValue: String|
-|__EnumValue|name: String!; description: String; isDeprecated: Boolean!; deprecationReason: String|
-|__Directive|name: String!; description: String; locations: [__DirectiveLocation!]!; args: [__InputValue!]!; isRepeatable: Boolean!|
+|Type|Fields in descriptor order|Definition|
+|----|--------------------------|----------|
+|__Schema|description: String; types: [__Type!]!; queryType: __Type!; mutationType: __Type; subscriptionType: __Type; directives: [__Directive!]!|(`def:graphql:scalar-forms-introspection-fields-schema`)|
+|__Type|kind: __TypeKind!; name: String; description: String; fields(includeDeprecated: Boolean = false): [__Field!]; interfaces: [__Type!]; possibleTypes: [__Type!]; enumValues(includeDeprecated: Boolean = false): [__EnumValue!]; inputFields: [__InputValue!]; ofType: __Type; specifiedByURL: String|(`def:graphql:scalar-forms-introspection-fields-type`)|
+|__Field|name: String!; description: String; args: [__InputValue!]!; type: __Type!; isDeprecated: Boolean!; deprecationReason: String|(`def:graphql:scalar-forms-introspection-fields-field`)|
+|__InputValue|name: String!; description: String; type: __Type!; defaultValue: String|(`def:graphql:scalar-forms-introspection-fields-inputvalue`)|
+|__EnumValue|name: String!; description: String; isDeprecated: Boolean!; deprecationReason: String|(`def:graphql:scalar-forms-introspection-fields-enumvalue`)|
+|__Directive|name: String!; description: String; locations: [__DirectiveLocation!]!; args: [__InputValue!]!; isRepeatable: Boolean!|(`def:graphql:scalar-forms-introspection-fields-directive`)|
+
+**Definition (Object descriptor inventory: __Schema)** · `def:graphql:scalar-forms-introspection-fields-schema` Type: __Schema. Fields in descriptor order: description: String; types: [__Type!]!; queryType: __Type!; mutationType: __Type; subscriptionType: __Type; directives: [__Directive!]!. Grounding and scope follow (`tab:graphql:scalar-forms-introspection-fields`).
+
+**Definition (Object descriptor inventory: __Type)** · `def:graphql:scalar-forms-introspection-fields-type` Type: __Type. Fields in descriptor order: kind: __TypeKind!; name: String; description: String; fields(includeDeprecated: Boolean = false): [__Field!]; interfaces: [__Type!]; possibleTypes: [__Type!]; enumValues(includeDeprecated: Boolean = false): [__EnumValue!]; inputFields: [__InputValue!]; ofType: __Type; specifiedByURL: String. Grounding and scope follow (`tab:graphql:scalar-forms-introspection-fields`).
+
+**Definition (Object descriptor inventory: __Field)** · `def:graphql:scalar-forms-introspection-fields-field` Type: __Field. Fields in descriptor order: name: String!; description: String; args: [__InputValue!]!; type: __Type!; isDeprecated: Boolean!; deprecationReason: String. Grounding and scope follow (`tab:graphql:scalar-forms-introspection-fields`).
+
+**Definition (Object descriptor inventory: __InputValue)** · `def:graphql:scalar-forms-introspection-fields-inputvalue` Type: __InputValue. Fields in descriptor order: name: String!; description: String; type: __Type!; defaultValue: String. Grounding and scope follow (`tab:graphql:scalar-forms-introspection-fields`).
+
+**Definition (Object descriptor inventory: __EnumValue)** · `def:graphql:scalar-forms-introspection-fields-enumvalue` Type: __EnumValue. Fields in descriptor order: name: String!; description: String; isDeprecated: Boolean!; deprecationReason: String. Grounding and scope follow (`tab:graphql:scalar-forms-introspection-fields`).
+
+**Definition (Object descriptor inventory: __Directive)** · `def:graphql:scalar-forms-introspection-fields-directive` Type: __Directive. Fields in descriptor order: name: String!; description: String; locations: [__DirectiveLocation!]!; args: [__InputValue!]!; isRepeatable: Boolean!. Grounding and scope follow (`tab:graphql:scalar-forms-introspection-fields`).
 
 **Definition (Fixed enumeration members)** · `def:graphql:scalar-forms-introspection-enums` Type-kind members are SCALAR, OBJECT, INTERFACE, UNION, ENUM, INPUT_OBJECT, LIST and NON_NULL. Directive-location members are QUERY, MUTATION, SUBSCRIPTION, FIELD, FRAGMENT_DEFINITION, FRAGMENT_SPREAD, INLINE_FRAGMENT, VARIABLE_DEFINITION, SCHEMA, SCALAR, OBJECT, FIELD_DEFINITION, ARGUMENT_DEFINITION, INTERFACE, UNION, ENUM, ENUM_VALUE, INPUT_OBJECT and INPUT_FIELD_DEFINITION, in those orders. Native values are their text names, not ordinals. The SUBSCRIPTION location names the subscription operation definition, whose facility is unoffered (`open:graphql:subscription-facility`), (`dec:graphql:scalar-forms-introspection-edition`), (`rule:graphql:text-authoring-scope`).
 
@@ -91,16 +113,28 @@
 
 **Decision (Operation integration)** · `dec:graphql:scalar-forms-operation-purposes` A scalar role is selected within a complete preparation, input interpretation, returned-value completion or received-answer judgment. Each request identifies descriptor meaning, subject/source origin, required graph/contract support and requested result scope. Results use (`def:operation:attempt`), (`dec:operation:scoped-completion`) and (`dec:operation:evidence-ownership`); the directional helper roles alone do not introduce four independent public entries (`def:execution:question-combination`), (`dec:execution:question-inclusion`).
 
-**Table (Accounted scalar purposes)** · `tab:graphql:scalar-forms-question-map` Catalogue rows identify the admitted purposes, with all combination/inclusion and measurement rules left at their owner (`tab:execution:question-catalogue`), (`dec:execution:question-inclusion`). These rows cover accounted preparation, interpretation, construction and naming, including their internal rendering. Independently requested rendering or comparison of established held values follows the representation, complete-bound and signature controls of (`verif:graphql:rules-held-value-contracts`).
+**Table (Accounted scalar purposes)** · `tab:graphql:scalar-forms-question-map` Catalogue rows identify the admitted purposes, with all combination/inclusion and measurement rules left at their owner (`tab:execution:question-catalogue`), (`dec:execution:question-inclusion`). These rows cover accounted preparation, interpretation, construction and naming, including their internal rendering. Independently requested rendering or comparison of established held values follows the representation, complete-bound and signature controls of (`verif:graphql:rules-held-value-contracts`). Each row cites its complete Decision; the table indexes those statements by Purpose.
 
-|Purpose|Inputs and result|Catalogue application|
-|-------|-----------------|---------------------|
-|Prepare descriptor in schema|Selected descriptor/contracts and support; checked association and defaults|Framing (`def:execution:question-framing`) and contract preparation (`def:execution:question-contract-preparation`) where raw definitions require them, with binding/default coverage under (`def:execution:question-schema-judgment`)|
-|Interpret scalar input|Operation or schema constant, original native input and declared type; coerced value and contract disposition|Executable preparation (`def:execution:question-executable-preparation`), or schema judgment for defaults (`def:execution:question-schema-judgment`); native inputs use (`def:execution:question-native-measurement`) as prescribed|
-|Adapt/check returned scalar or introspection value|Measured returned subject and declared type/occurrence; completed result judgment|Returned-field completion (`def:execution:question-field-completion`) after framing (`def:execution:question-framing`) or native measurement (`def:execution:question-native-measurement`), according to carrier|
-|Judge received scalar/introspection|Recorded context, actual received subject, descriptor and required evidence; scoped consistency|Answer consistency (`def:execution:question-answer-consistency`) with its preparation prerequisites; separately requested context association uses (`def:execution:question-historical-association`)|
-|Produce contract/query artifacts|Selected exact definition and requested output form/name; complete artifacts|Typed document construction (`def:execution:question-document-construction`) with prescribed preparation and requested encoding (`def:execution:question-resident-encoding`) and naming (`def:execution:question-name-judgment`)|
-|Invoke supplied conversion or checking support|Selected supported computation and its actual operands|Supplied-code invocation (`def:execution:question-supplied-invocation`) as prescribed by the account, with no implicit callback interior exempted from its contract|
+|Purpose|Decision|
+|-------|--------|
+|Prepare descriptor in schema|(`dec:graphql:scalar-forms-question-map-prepare-descriptor-in-schema`)|
+|Interpret scalar input|(`dec:graphql:scalar-forms-question-map-interpret-scalar-input`)|
+|Adapt/check returned scalar or introspection value|(`dec:graphql:scalar-forms-question-map-adapt-check-returned-scalar-or-introspection-value`)|
+|Judge received scalar/introspection|(`dec:graphql:scalar-forms-question-map-judge-received-scalar-introspection`)|
+|Produce contract/query artifacts|(`dec:graphql:scalar-forms-question-map-produce-contract-query-artifacts`)|
+|Invoke supplied conversion or checking support|(`dec:graphql:scalar-forms-question-map-invoke-supplied-conversion-or-checking-support`)|
+
+**Decision (Accounted scalar purposes: Prepare descriptor in schema)** · `dec:graphql:scalar-forms-question-map-prepare-descriptor-in-schema` Purpose: Prepare descriptor in schema. Inputs and result: Selected descriptor/contracts and support; checked association and defaults. Catalogue application: Framing (`def:execution:question-framing`) and contract preparation (`def:execution:question-contract-preparation`) where raw definitions require them, with binding/default coverage under (`def:execution:question-schema-judgment`). Grounding and scope follow (`tab:graphql:scalar-forms-question-map`).
+
+**Decision (Accounted scalar purposes: Interpret scalar input)** · `dec:graphql:scalar-forms-question-map-interpret-scalar-input` Purpose: Interpret scalar input. Inputs and result: Operation or schema constant, original native input and declared type; coerced value and contract disposition. Catalogue application: Executable preparation (`def:execution:question-executable-preparation`), or schema judgment for defaults (`def:execution:question-schema-judgment`); native inputs use (`def:execution:question-native-measurement`) as prescribed. Grounding and scope follow (`tab:graphql:scalar-forms-question-map`).
+
+**Decision (Accounted scalar purposes: Adapt/check returned scalar or introspection value)** · `dec:graphql:scalar-forms-question-map-adapt-check-returned-scalar-or-introspection-value` Purpose: Adapt/check returned scalar or introspection value. Inputs and result: Measured returned subject and declared type/occurrence; completed result judgment. Catalogue application: Returned-field completion (`def:execution:question-field-completion`) after framing (`def:execution:question-framing`) or native measurement (`def:execution:question-native-measurement`), according to carrier. Grounding and scope follow (`tab:graphql:scalar-forms-question-map`).
+
+**Decision (Accounted scalar purposes: Judge received scalar/introspection)** · `dec:graphql:scalar-forms-question-map-judge-received-scalar-introspection` Purpose: Judge received scalar/introspection. Inputs and result: Recorded context, actual received subject, descriptor and required evidence; scoped consistency. Catalogue application: Answer consistency (`def:execution:question-answer-consistency`) with its preparation prerequisites; separately requested context association uses (`def:execution:question-historical-association`). Grounding and scope follow (`tab:graphql:scalar-forms-question-map`).
+
+**Decision (Accounted scalar purposes: Produce contract/query artifacts)** · `dec:graphql:scalar-forms-question-map-produce-contract-query-artifacts` Purpose: Produce contract/query artifacts. Inputs and result: Selected exact definition and requested output form/name; complete artifacts. Catalogue application: Typed document construction (`def:execution:question-document-construction`) with prescribed preparation and requested encoding (`def:execution:question-resident-encoding`) and naming (`def:execution:question-name-judgment`). Grounding and scope follow (`tab:graphql:scalar-forms-question-map`).
+
+**Decision (Accounted scalar purposes: Invoke supplied conversion or checking support)** · `dec:graphql:scalar-forms-question-map-invoke-supplied-conversion-or-checking-support` Purpose: Invoke supplied conversion or checking support. Inputs and result: Selected supported computation and its actual operands. Catalogue application: Supplied-code invocation (`def:execution:question-supplied-invocation`) as prescribed by the account, with no implicit callback interior exempted from its contract. Grounding and scope follow (`tab:graphql:scalar-forms-question-map`).
 
 **Caveat (Evidence scope)** · `cav:graphql:scalar-forms-call-boundary` Scalar checks invoke no consumer resolver. A successful shape or name judgment proves only that claim, not domain truth, authenticity, availability or the result of an unperformed computation. Original response, SDL, operation and supplied variables remain the checking context; converted values do not replace them. Historical custom conversion association and runtime evidence follow (`dec:evidence:records-conformance-subject`) and (`dec:evidence:records-runtime`) (`rule:graphql:limited-evidence-claims`), (`rule:graphql:engine-independent-answer-checking`).
 
