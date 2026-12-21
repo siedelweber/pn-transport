@@ -35,7 +35,7 @@
 //! refusal the seam can raise — a `.regexp` match that exhausts the
 //! operation budget — is rendered as an [`EvaluationMismatch`] of its own kind,
 //! naming the budget and the pattern: never a panic, and never a silent
-//! `false` (´[PLAN-dec:xchg:regexp-engine]´).
+//! `false` (´[PLAN-dec:xchg:counted-xsd-engine]´).
 //!
 //! An exhausted budget under a content key makes that key a mismatch
 //! whether or not some later alternative matched. PEG locks in the first
@@ -101,7 +101,7 @@ pub enum MismatchKind {
     /// the pattern would have answered is unknown.
     ///
     /// The budget counts matching operations and never time, so this
-    /// outcome is the same on every machine (´[PLAN-dec:xchg:regexp-engine]´).
+    /// outcome is the same on every machine (´[PLAN-dec:xchg:counted-xsd-engine]´).
     BudgetExhausted {
         /// The budget that was in force.
         budget: usize,

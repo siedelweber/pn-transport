@@ -1,11 +1,11 @@
 //! Ownership transfer and explicit disposal for caller-reserved public values.
-//! (´amend:interchange:canonical-budget´)
+//! (´cav:cborserde:reservation-accounting-gaps´)
 
 use super::{Array, Bytes, Map, Text, Value};
 use std::mem;
 
 /// A transfer refuses without moving, shrinking or copying its input buffer.
-/// (´amend:interchange:canonical-budget´)
+/// (´cav:cborserde:reservation-accounting-gaps´)
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TransferError {
     /// Exact payload storage requires length equal to capacity.
@@ -13,7 +13,7 @@ pub enum TransferError {
     /// Text must already be valid UTF-8.
     InvalidUtf8 {
         /// Byte offset at which valid UTF-8 ends.
-        /// (´amend:interchange:canonical-budget´)
+        /// (´cav:cborserde:reservation-accounting-gaps´)
         offset: usize,
     },
     /// Only the position projection's empty map is admitted by this constructor.
@@ -25,7 +25,7 @@ impl Bytes {
     /// The documented equal-length/capacity vector-to-box guarantee excludes shrinking.
     /// Release the constructed value through `Value::dispose`, including on later refusal.
     /// Spare capacity after reservation is a refusal, never permission to shrink.
-    /// (´amend:interchange:canonical-budget´)
+    /// (´cav:cborserde:reservation-accounting-gaps´)
     /// # Errors
     /// `SpareCapacity` leaves the original buffer untouched.
     pub fn take_reserved(buffer: &mut Vec<u8>) -> Result<Self, TransferError> {
@@ -50,7 +50,7 @@ impl Text {
     /// Transfer a fully occupied valid UTF-8 buffer without copying or shrinking.
     /// Release the constructed value through `Value::dispose`, including on later refusal.
     /// Spare capacity after reservation is a refusal, never permission to shrink.
-    /// (´amend:interchange:canonical-budget´)
+    /// (´cav:cborserde:reservation-accounting-gaps´)
     /// # Errors
     /// Spare capacity or invalid UTF-8 leaves the buffer, address and capacity untouched.
     pub fn take_reserved(buffer: &mut Vec<u8>) -> Result<Self, TransferError> {
@@ -97,7 +97,7 @@ impl Array {
     /// Release with `Value::Array(array).dispose()` on success and every refusal path.
     /// This transfer followed by disposal also releases partial children in a caller vector;
     /// ordinary vector destruction can allocate through the children's destructors.
-    /// (´amend:interchange:canonical-budget´)
+    /// (´cav:cborserde:reservation-accounting-gaps´)
     #[must_use]
     pub fn take_reserved(buffer: &mut Vec<Value>) -> Self {
         let scope = crate::observe::scope(
@@ -119,7 +119,7 @@ impl Map {
     /// Release the resulting value with `Value::dispose`, including on later refusal.
     /// Refused nonempty input remains the caller's responsibility: drain its entries and
     /// dispose each key and value, rather than invoking ordinary container destruction.
-    /// (´amend:interchange:canonical-budget´)
+    /// (´cav:cborserde:reservation-accounting-gaps´)
     /// # Errors
     /// Nonempty input refuses unchanged; general map construction is outside this route.
     pub fn take_empty_reserved(buffer: &mut Vec<(Value, Value)>) -> Result<Self, TransferError> {
@@ -143,7 +143,7 @@ impl Value {
     /// Consume a public value without allocating traversal storage or recursing.
     /// Vacated child slots temporarily hold parent links; ordinary `Drop` is unchanged.
     /// Observation is outside this guarantee. No callback is invoked during disposal.
-    /// (´amend:interchange:canonical-budget´)
+    /// (´cav:cborserde:reservation-accounting-gaps´)
     pub fn dispose(self) {
         let scope = crate::observe::scope("CBORSERDE", "rule:observe:spans", "value::budget::Value::dispose", &self);
         dismantle(self);

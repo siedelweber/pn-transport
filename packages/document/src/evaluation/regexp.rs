@@ -13,7 +13,7 @@
 //! implement the XSD flavor itself, so this crate holds a wrapper and never
 //! a translator; and that compiling a pattern not execute it, so a pattern
 //! this crate cannot use is refused at preparation rather than at match
-//! time. The engine is `regexml` (´[PLAN-dec:xchg:regexp-engine]´), entered
+//! time. The engine is `regexml` (´[PLAN-dec:xchg:counted-xsd-engine]´), entered
 //! through `Regex::xsd` and never through `Regex::xpath`, whose `XPath`
 //! `fn:matches` semantics are a substring search that would accept subjects
 //! `.regexp` rejects.
@@ -54,7 +54,7 @@
 //! `Regex::is_full_match_bounded`, exposed by the pinned fork this crate
 //! depends on (the anchored exposure is filed upstream as
 //! Paligo/regexml#15; the pinned source also retains the nullable-counted
-//! repetition correction (´[PLAN-amend:xchg:nullable-counted-repetition]´)).
+//! repetition correction (´[PLAN-dec:xchg:counted-xsd-engine]´)).
 //! [`XsdPattern::is_match`] goes through it and through nothing else, so a
 //! pattern matches exactly when it accounts for the whole subject, within
 //! [`OPS_BUDGET`] operations.
@@ -190,7 +190,7 @@ mod tests {
     /// Whole-string matching, the anchored discipline the seam requires: a
     /// pattern matches only when it accounts for the whole subject, so a
     /// match against a strict superstring or a substring fails. The engine's
-    /// own anchored matcher delivers this (´[PLAN-dec:xchg:regexp-engine]´).
+    /// own anchored matcher delivers this (´[PLAN-dec:xchg:counted-xsd-engine]´).
     ///
     /// The alternation case is the counterexample that rules out ever
     /// recovering anchoring from a span check: a leftmost-first engine

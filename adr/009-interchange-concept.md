@@ -12,7 +12,7 @@
 
 **Formulation (Purpose)** · `formul:xchg:purpose` The extracted interchange implementation provides a restricted canonical codec, assigned-envelope convention and structural checking helpers. These support the CBOR-native GraphQL library where their contracts fit; they are not its complete purpose or a universal requirement that every exchange be canonical (`[CONCEPT-sec:transport:transport-vision-1-the-vision]`).
 
-**Signature (Consumers)** · `sig:xchg:consumers` Consumers may use independently importable facilities without adopting a universal assigned-registry policy. Namespace and domain identity choices remain consumer-owned; the library's own forms and initially supplied algorithms have the transport contract. Publishability is required by stable, not inferred from present workspace-only packaging (`rule:practice:registry-publication`), (`[DESIGN-rule:compatibility:directional-separately-useful-facilities]`).
+**Signature (Consumers)** · `sig:xchg:consumers` Consumers may use independently importable facilities without adopting a universal assigned-registry policy. Namespace and domain identity choices remain consumer-owned; the library's own forms and initially supplied algorithms have the transport contract. Publishability is required by stable, not inferred from present workspace-only packaging (`rule:practice:registry-publication`), (`[DESIGN-rule:compatibility:directional-separately-useful-facilities]`). Consumers include execwrap's observation comparison example through its pn-interchange development dependency (`[PLAN-rep:xchg:itemized-concept-review]`).
 
 ## Requirements · `sec:xchg:requirements`
 
@@ -28,8 +28,8 @@
 |R6|Parse CDDL and check membership in the assignable fragment: envelope pinned, content keys literal uints greater than 1, closed|(`gram:interchange:assignable-fragment`)|
 |R7|Check the minor-inclusion regime key by key: shared keys identical in type and requiredness, new keys optional|(`inv:interchange:minor-inclusion`)|
 |R8|Derive the open companion of any assigned theory — freed minor, wildcard closure, nothing else moved|(`def:interchange:open-companion`)|
-|R9|Model the registry: partial map from (label, major, minor) to immutable theory objects, minors assigned in order, downward-closed holding|(`sig:interchange:theory-assignment`), (`inv:interchange:permanence`)|
-|R10|Implement acceptance: strict verdict at held stamps, rejection for checkably false stamps, tolerant verdict above the ceiling, rejection whole for unheld majors — decidable from the bounded envelope prefix|(`def:interchange:acceptance`), (`metathm:interchange:bounded-determination`)|
+|R9|Model the registry: partial map from (label, major, minor) to immutable theory objects, minors assigned in order, downward-closed holding|(`sig:interchange:theory-assignment`), (`inv:interchange:permanence`), (`inv:interchange:patch-identity`)|
+|R10|Implement acceptance: strict verdict at held stamps, rejection for checkably false stamps, tolerant verdict above the ceiling, rejection whole for unheld majors — decidable from the bounded envelope prefix|(`def:interchange:acceptance`), (`metathm:interchange:bounded-determination`), (`inv:interchange:patch-identity`)|
 |R11|Implement the `.regexp` control operator with the chosen regex library, with the XSD-flavor verification duty discharged and documented|RFC 8610 requires XSD regular-expression semantics for `.regexp`; an XSD-native engine avoids a bespoke implementation of patterns supplied by theory authors.|
 |R12|Enforce restraint: floats, tags, and non-trivial simple values admitted only by explicit theory provision|(`inv:interchange:restraint`)|
 
@@ -56,13 +56,13 @@
 |Phase|Record|Closure in this repository|
 |-----|------|--------------------------|
 |Concept|(`spec:xchg:concept`)|The purpose, requirements, scope and verification obligations satisfy (`gate:xchg:concept-review`).|
-|Design and implementation|Statements identified by (`[PLAN-fact:practice:interchange-implementation-contract-basis]`)|The implementation and tests discharge (`gate:xchg:implementation`), and the repository gate passes.|
+|Design and implementation|Statements identified by (`[PLAN-fact:practice:interchange-implementation-contract-basis]`)|The implementation and tests discharge (`gate:xchg:artifact-entry`), and the repository gate passes.|
 |Audit|(`rep:xchg:audit`)|Critical and Major findings have fixes or explicit resource-policy dispositions, with the evidence recorded in (`sec:xchg:audit-gate`).|
 |Commissioning|(`rec:xchg:commissioning`)|Workspace checks, measured recurring cost and remaining caveats are recorded in (`sec:xchg:commissioning-checks`) and (`sec:xchg:commissioning-budget`); readiness does not claim an external consumer.|
 
 ## Concept gate · `sec:xchg:gate`
 
-**Gate (Concept review)** · `gate:xchg:concept-review` The design and implementation phase is blocked until all of the following hold:
+**Gate (Concept review)** · `gate:xchg:concept-review` The design and implementation phase requires independent confirmation of the following questions. The Interchange contract reviewer recorded admission through the itemized review of records 008, 009 and 010 and the examined code (`[PLAN-rep:xchg:itemized-concept-review]`). Purpose, consumers, completeness, scope and verification frame are confirmed within that report's limits; this is review evidence, not a new implementation or fabricated test execution.
 
 **Listing (Concept Review Display 1)** · `listing:xchg:concept-review-display-1` The list names the concept review questions under (`gate:xchg:concept-review`).
 
@@ -71,6 +71,4 @@
 - the scope boundary (`conv:xchg:out-of-scope`) is confirmed;
 - the verification approach (`conv:xchg:metatheorems-as-tests`) is confirmed as the test plan's frame.
 
-**Amendment (Release support)** · `amend:xchg:pre-one-009` The implementation surface of (`spec:xchg:concept`) follows (`[PEERNETWORK-rule:compatibility:pre-one]`). The within-major compatibility metatheorems tested here remain laws of an assigned theory, not a promise to retain old library interfaces or old-major readers across project releases.
-
-**Amendment (Concept review entry admission)** · `amend:xchg:concept-entry-admission` The Interchange contract reviewer admitted (`gate:xchg:concept-review`) in independent review. The evidence kind is independent itemized concept review against records 008, 009 and 010 and the current code, recorded in (`[PLAN-amend:xchg:concept-review-submission]`). Its two corrections are recorded there: execwrap's development-dependency observation comparison is a consumer, and the R9 and R10 traces include (`inv:interchange:patch-identity`), realized structurally by Coordinate having no patch and acceptance never consulting it. This amends those trace cells without claiming a new implementation. The purpose, consumers, completeness, scope and verification frame are confirmed under their recorded limits; the admission has a review basis, not fabricated test evidence.
+**Caveat (Release support)** · `cav:xchg:release-compatibility-scope` The implementation surface of (`spec:xchg:concept`) follows (`[PEERNETWORK-rule:compatibility:pre-one]`). The within-major compatibility metatheorems tested here remain laws of an assigned theory, not a promise to retain old library interfaces or old-major readers across project releases.

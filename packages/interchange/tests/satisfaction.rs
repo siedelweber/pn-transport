@@ -846,7 +846,7 @@ fn regexp_reaches_its_pattern_through_a_rule_reference() {
 /// The one runtime refusal: a pattern that exhausts the seam's operation
 /// budget is a mismatch of its own kind, naming the budget and the pattern
 /// — never a panic, and never a silent `false`
-/// (´[PLAN-dec:xchg:regexp-engine]´).
+/// (´[PLAN-dec:xchg:counted-xsd-engine]´).
 ///
 /// Claim: A pattern exhausting the seam's budget is a located mismatch naming the budget and the pattern, never a panic.
 /// ´claim:satisfaction:an-exhausted-pattern-budget-is-a-mismatch´

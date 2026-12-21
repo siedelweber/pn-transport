@@ -668,7 +668,7 @@ mod tests {
         ///
         /// The full biconditional: the scanner accepts a near miss exactly
         /// when the pattern matches it. Anchored matching
-        /// (´[PLAN-dec:xchg:regexp-engine]´) is what lets it hold in both
+        /// (´[PLAN-dec:xchg:counted-xsd-engine]´) is what lets it hold in both
         /// directions — an unanchored matcher would answer true for every
         /// near miss that merely *contains* a label, and only the forward
         /// half would survive.

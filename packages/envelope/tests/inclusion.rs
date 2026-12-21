@@ -3,7 +3,7 @@
 //! The rows the design sizes: legal additions, illegal widening, relaxed
 //! and tightened requiredness, a changed type, a dropped key, a required
 //! new key, and the rule-rename case that the ruled literal reading of type
-//! identity makes a major boundary (´[PLAN-tab:xchg:test-sizing]´).
+//! identity makes a major boundary (´[PLAN-tab:xchg:corpus-coverage-and-test-sizing]´).
 
 use pn_envelope::{Inclusion, InclusionBreach, Theory, TheoryError, check_inclusion};
 

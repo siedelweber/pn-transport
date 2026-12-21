@@ -217,7 +217,7 @@ fn write_nodes(root: Node<'_>, out: &mut Vec<u8>) {
 
 /// Requested storage for caller-budgeted canonical encoding, retained on refusal.
 /// Observation and caller callback allocations are outside these counters.
-/// (´amend:interchange:canonical-budget´)
+/// (´cav:cborserde:reservation-accounting-gaps´)
 #[derive(Debug, Default)]
 pub struct EncodingUsage {
     /// Number of admitted reservation requests.
@@ -227,7 +227,7 @@ pub struct EncodingUsage {
 }
 
 /// Resource refusal of canonical encoding; no input or partial output is returned.
-/// (´amend:interchange:canonical-budget´)
+/// (´cav:cborserde:reservation-accounting-gaps´)
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EncodingError {
     /// Checked length arithmetic overflowed or the measured length exceeded the ceiling.
@@ -249,7 +249,7 @@ impl EncodingUsage {
     /// Release constructed values with `Value::dispose` on success and every refusal path.
     /// For partial `Vec<Value>` children, use `Value::Array(Array::take_reserved(&mut children)).dispose()`;
     /// ordinary destruction may allocate traversal storage outside this meter.
-    /// (´amend:interchange:canonical-budget´)
+    /// (´cav:cborserde:reservation-accounting-gaps´)
     /// # Errors
     /// Returns `Limit` for checked arithmetic or ceiling refusal, `Reservation` for
     /// callback refusal, or `Allocation` for a failed admitted request; `Length` cannot arise.
@@ -508,7 +508,7 @@ fn public_walk<'a>(
 impl Value {
     /// Encode the same canonical name with charged workspace and output.
     /// Usage resets at entry and records admitted requests even on refusal.
-    /// (´amend:interchange:canonical-budget´)
+    /// (´cav:cborserde:reservation-accounting-gaps´)
     /// # Errors
     /// `Length` refuses checked length overflow or a measured name above the ceiling;
     /// `Limit` refuses a reservation ceiling or arithmetic overflow; `Reservation`

@@ -4,7 +4,7 @@
 //!
 //! The rows the design sizes: explicit provisions with and without a fixed
 //! canonical form, and implicit reach through `any`, through a major-type
-//! reference, and through a prelude type (´[PLAN-tab:xchg:test-sizing]´).
+//! reference, and through a prelude type (´[PLAN-tab:xchg:corpus-coverage-and-test-sizing]´).
 
 use pn_interchange::{Restrained, RestraintReport, Theory};
 

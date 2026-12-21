@@ -697,7 +697,7 @@ impl AsRef<[u8]> for Bytes {
 /// ```
 /// Owned string storage costs one additional machine word over a boxed slice;
 /// every text has capacity equal to length, and the enclosing Value does not grow.
-/// (´amend:interchange:canonical-budget´)
+/// (´cav:cborserde:reservation-accounting-gaps´)
 #[derive(Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
 pub struct Text(String);
 
@@ -707,7 +707,7 @@ const _: () = assert!(mem::size_of::<Value>() == 4 * mem::size_of::<usize>());
 impl Clone for Text {
     /// Justified: Structural value traits inherit the labelled canonical coding and theory operation that consumes the value; recording them again would duplicate full payloads during hashing, comparison, cloning or teardown.
     /// Exact boxed storage followed by the documented allocation-free ownership move.
-    /// (´amend:interchange:canonical-budget´)
+    /// (´cav:cborserde:reservation-accounting-gaps´)
     fn clone(&self) -> Self {
         Self(Box::<str>::from(self.0.as_str()).into_string())
     }

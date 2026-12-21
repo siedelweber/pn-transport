@@ -72,7 +72,7 @@ const CONTAINER_CAPACITY_BOUND: u64 = 4;
 
 /// Decoder reservations made by strict borrowed validation, including on refusal.
 /// Observation and allocations made by the caller's visitor are outside these counters.
-/// (´amend:interchange:canonical-budget´)
+/// (´cav:cborserde:reservation-accounting-gaps´)
 #[derive(Default, Debug)]
 pub struct CanonicalUsage {
     /// Number of actual reservation requests.
@@ -85,7 +85,7 @@ pub struct CanonicalUsage {
 /// Events are provisional until the entire validation call succeeds.
 /// Major type, argument and payload offset use the CBOR head vocabulary;
 /// the payload includes child encodings for containers and tags.
-/// (´amend:interchange:canonical-budget´)
+/// (´cav:cborserde:reservation-accounting-gaps´)
 #[derive(Clone, Copy, Debug)]
 pub struct CanonicalItem<'a> {
     /// Complete original item bytes, with no repaired or re-encoded spelling.
@@ -424,7 +424,7 @@ impl Value {
     /// Each reservation requires both the ceiling and `reservation` to admit
     /// its exact requested bytes before charging usage and executing the request.
     /// A callback refusal retains usage for previously admitted requests only.
-    /// (´amend:interchange:canonical-budget´)
+    /// (´cav:cborserde:reservation-accounting-gaps´)
     /// # Errors
     /// Retains strict syntax refusal classes; budget refusals are `CanonicalLimit`
     /// for the ceiling, `CanonicalReservation` for the caller's refusal, and
