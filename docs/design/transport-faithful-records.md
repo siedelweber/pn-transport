@@ -30,7 +30,7 @@
 
 |Role|Meaning and binding|
 |----|-------------------|
-|1 Response evidence|Actual retained response under (`dec:evidence:records-direct`), (`dec:evidence:records-names`).|
+|1 Response evidence|One actual retained response under (`dec:evidence:records-direct`), (`dec:evidence:records-names`). Subscription answer-sequence examination is unspecified under (`open:graphql:subscription-facility`).|
 |2 Operation binding|Actual selected operation, exact source identity and supplied source evidence under (`dec:evidence:records-names`), (`dec:evidence:records-surface`).|
 |3 Original variable bindings|One collection of original supplied bindings under (`dec:evidence:records-variable-evidence`) and (`dec:execution:measure-variables-map`); each direct-entrance binding relates to its occurrence in the retained request bytes.|
 |4 Historical SDL evidence|Historical SDL binding and supplied evidence under (`dec:evidence:records-surface`), (`dec:graphql:schema-recorded`).|
