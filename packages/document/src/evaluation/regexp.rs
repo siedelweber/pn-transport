@@ -73,7 +73,7 @@
 //!
 //! A Saxon-derived engine backtracks, so no linear-time bound in the
 //! length of the subject is available by construction, and the guard duty
-//! (´[PNTRANSPORT-req:xchg:regexp-guard]´) is discharged by measurement. Under the
+//! (´[PNTRANSPORT-rule:execution:counted-library-work]´), (´[PNTRANSPORT-inv:execution:exhaustion-cannot-masquerade-as-completion]´), (´[PNTRANSPORT-rule:execution:distinct-exhaustion-error]´) is not discharged by measurement: the fixed `OPS_BUDGET` and its corpus bound only this seam, not whole-library account conformance. Under the
 //! correct anchored matching the classic exponential shapes are real —
 //! `(a+)+b` against thirty characters measured **761 seconds** unbounded
 //! (2026-08-21), where the unanchored search's early-exit optimizations
@@ -450,7 +450,7 @@ mod tests {
         assert!(!p.is_match("com..example").expect("within budget"));
     }
 
-    /// The guard duty (´[PNTRANSPORT-req:xchg:regexp-guard]´): a backtracking engine
+    /// Restricted-seam evidence toward the target duties (´[PNTRANSPORT-rule:execution:counted-library-work]´), (´[PNTRANSPORT-inv:execution:exhaustion-cannot-masquerade-as-completion]´), (´[PNTRANSPORT-rule:execution:distinct-exhaustion-error]´), not whole-library question-account conformance: a backtracking engine
     /// offers no linear-time bound, so the budget bounds the walk instead,
     /// and this checks the deterministic refusal rather than elapsed time.
     /// A refusal must never be disguised as "no match", since callers need
