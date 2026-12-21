@@ -57,7 +57,7 @@
 |Deliver retained encoding|Delivery as mapped in (`tab:adapters:questions`).|
 |Export retained findings|Findings export as mapped in (`tab:evidence:records-questions`); this does not request reexamination.|
 
-**Caveat (Portable operation evidence)** · `cav:graphql:exchange-portable-evidence` The unspecified portable exhaustion and richer examination carrier meanings are those of (`open:execution:question-publication`) and (`open:operation:portable-examination`); they supply no additional response fields to this exchange.
+**Caveat (Portable operation evidence)** · `cav:graphql:exchange-portable-evidence` The unspecified portable exhaustion and richer examination carrier meanings are those of (`open:execution:full-attempt-carrier`) and (`open:operation:portable-examination`); they supply no additional response fields to this exchange.
 
 ## Qualification · `sec:graphql:exchange-qualification`
 
