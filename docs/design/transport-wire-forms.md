@@ -6,14 +6,14 @@
 
 **Definition (Wire identifiers and editions)** · `def:documents:wire-identifiers-and-editions` Append each suffix below to `io.github.siedelweber.pntransport`, the root chosen by (`[CONCEPT-dec:transport:library-namespace-root]`). These are full wire identifiers. The displayed library forms use edition zero and contract-version triples `[0, 0, 0]`; the declared identity determines their interpretation (`[CONCEPT-dec:transport:identifier-meaning]`). Identifier meaning follows (`rule:compatibility:one-meaning-per-identifier`). The `.det` profile means exactly (`rule:cbor:built-in-deterministic-profile`) with its cited numeric rules. See (`dec:graphql:schema-lower`).
 
-**Table (Wire identifiers)** · `tab:transport:wire-identifier-suffix-table` This table allocates identifiers for the forms specified here, the standard route contracts specified by (`def:graphql:retrieval-source`), and the request and request-metadata layouts specified by (`def:graphql:exchange-request-form`) and (`def:admission:metadata-form`), under (`def:documents:wire-identifiers-and-editions`). Identifier occurrence follows (`def:documents:wire-identifier-syntax-and-occurrence`). Each row cites its complete Definition alongside the full comparison values.
+**Table (Wire identifiers)** · `tab:transport:wire-identifier-suffix-table` This table allocates identifiers for the forms specified here, the standard route contracts specified by (`def:graphql:retrieval-source`), and the request and request-metadata layouts specified by (`def:graphql:exchange-request-form`) and (`def:admission:metadata-form`), under (`def:documents:wire-identifiers-and-editions`). The constraint vocabulary and pattern dialect identifiers under the library root are allocated by (`dec:constraints:descriptor-cddl-carriage`) and (`dec:adapters:closed-xsd-dialect`), not by this table. The supplied byte-algorithm identifier is allocated by (`dec:composition:supplied-byte-algorithm-identifier`). Identifier occurrence follows (`def:documents:wire-identifier-syntax-and-occurrence`). Each row cites its complete Definition alongside the full comparison values.
 
 |Suffix|Meaning|Occurrence|Definition|
 |------|-------|----------|----------|
-|`.name`, `.blake332`|Name carrier; exact-byte unkeyed BLAKE3 with 32 output bytes|layout label only: .name; encoded: .blake332|(`def:documents:wire-identifier-suffix-name-blake332`)|
+|`.name`, `.blake332`|Name carrier; exact-byte reading followed by unkeyed BLAKE3 with 32 output bytes|layout label only: .name; encoded: .blake332|(`def:documents:wire-identifier-suffix-name-blake332`)|
 |`.det`|Built-in deterministic profile|encoded|(`def:documents:wire-identifier-suffix-det`)|
 |`.document`, `.cddl`, `.cddlquery`|Standalone frame; exact-text contract; pinned query|layout label only: .document; encoded: .cddl, .cddlquery|(`def:documents:wire-identifier-suffix-document-cddl-cddlquery`)|
-|`.specifiedby`, `.contract`|Scalar and non-scalar SDL contract carriers|layout label only; contract has the specified SDL spelling|(`def:documents:wire-identifier-suffix-specifiedby-contract`)|
+|`.specifiedby`, `.contract`|Scalar and non-scalar SDL contract carriers|layout label only; .contract has the specified SDL spelling|(`def:documents:wire-identifier-suffix-specifiedby-contract`)|
 |`.schema`, `.response`|Schema binding; faithful response form|layout label only|(`def:documents:wire-identifier-suffix-schema-response`)|
 |`.request`|Edition-zero GraphQL request (`def:graphql:exchange-request-form`)|layout label only|(`def:documents:wire-identifier-suffix-request`)|
 |`.requestmetadata`|Request admission metadata component (`def:admission:metadata-form`)|layout label only|(`def:documents:wire-identifier-suffix-requestmetadata`)|
@@ -49,13 +49,13 @@
 |`.byname-result`|Standard route PNByNameResult contract (`def:graphql:retrieval-source`)|encoded|(`def:documents:wire-identifier-suffix-byname-result`)|
 |`.byname-query`|Standard route PNRetrievalQuery contract (`def:graphql:retrieval-source`)|encoded|(`def:documents:wire-identifier-suffix-byname-query`)|
 
-**Definition (Wire identifiers: .name, .blake332)** · `def:documents:wire-identifier-suffix-name-blake332` Suffix: `.name`, `.blake332`. Meaning: Name carrier; exact-byte unkeyed BLAKE3 with 32 output bytes. Occurrence: layout label only: .name; encoded: .blake332. Grounding and scope follow (`tab:transport:wire-identifier-suffix-table`).
+**Definition (Wire identifiers: .name, .blake332)** · `def:documents:wire-identifier-suffix-name-blake332` Suffix: `.name`, `.blake332`. Meaning: Name carrier; exact-byte reading followed by unkeyed BLAKE3 with 32 output bytes. Occurrence: layout label only: .name; encoded: .blake332. Grounding and scope follow (`tab:transport:wire-identifier-suffix-table`).
 
 **Definition (Wire identifiers: .det)** · `def:documents:wire-identifier-suffix-det` Suffix: `.det`. Meaning: Built-in deterministic profile. Occurrence: encoded. Grounding and scope follow (`tab:transport:wire-identifier-suffix-table`).
 
 **Definition (Wire identifiers: .document, .cddl, .cddlquery)** · `def:documents:wire-identifier-suffix-document-cddl-cddlquery` Suffix: `.document`, `.cddl`, `.cddlquery`. Meaning: Standalone frame; exact-text contract; pinned query. Occurrence: layout label only: .document; encoded: .cddl, .cddlquery. Grounding and scope follow (`tab:transport:wire-identifier-suffix-table`).
 
-**Definition (Wire identifiers: .specifiedby, .contract)** · `def:documents:wire-identifier-suffix-specifiedby-contract` Suffix: `.specifiedby`, `.contract`. Meaning: Scalar and non-scalar SDL contract carriers. Occurrence: layout label only; contract has the specified SDL spelling. Grounding and scope follow (`tab:transport:wire-identifier-suffix-table`).
+**Definition (Wire identifiers: .specifiedby, .contract)** · `def:documents:wire-identifier-suffix-specifiedby-contract` Suffix: `.specifiedby`, `.contract`. Meaning: Scalar and non-scalar SDL contract carriers. Occurrence: layout label only; .contract has the specified SDL spelling. Grounding and scope follow (`tab:transport:wire-identifier-suffix-table`).
 
 **Definition (Wire identifiers: .schema, .response)** · `def:documents:wire-identifier-suffix-schema-response` Suffix: `.schema`, `.response`. Meaning: Schema binding; faithful response form. Occurrence: layout label only. Grounding and scope follow (`tab:transport:wire-identifier-suffix-table`).
 
@@ -171,10 +171,10 @@ identity-reproducible-name = reproducible-name
 **Listing (Library reference CDDL)** · `listing:transport:wire-library-reference-cddl` The CDDL block gives the concrete library reference aliases (`rule:composition:wire-library-reference-types`).
 
 ```cddl
-library-blob-ref = ref<blake-id, 0>
-library-cddl-ref = ref<blake-id, [1, det-id]>
-library-document-ref = [0, ref<blake-id, 0>] / [1, ref<blake-id, [1, det-id]>]
-library-repro-ref = ref<blake-id, [1, det-id]>
+library-blob-ref = ref<blake-id, 0> .size 32
+library-cddl-ref = ref<blake-id, [1, det-id]> .size 32
+library-document-ref = [0, ref<blake-id, 0> .size 32] / [1, ref<blake-id, [1, det-id]> .size 32]
+library-repro-ref = ref<blake-id, [1, det-id]> .size 32
 ```
 
 **Definition (Library reference policy)** · `def:composition:wire-library-reference-policy` `blake-id` declares ordinary exact-byte BLAKE3 with its first 32 output bytes (`[CONCEPT-def:transport:blake3-specification]`) and claims uniqueness. The 0/1 branch of `library-document-ref` declares blob/deterministic kind; it is not an inferred kind or an algorithm field. Another algorithm or newly admitted deterministic-profile branch takes a new edition of the enclosing library form (`[CONCEPT-dec:transport:identifier-meaning]`). (`rule:documents:library-form-reference-algorithm`).
