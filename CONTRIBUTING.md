@@ -36,7 +36,11 @@
 
 ## Labels, kinds and prose form · `sec:practice:statement-homes`
 
-**Rule (Paragraph and display mints)** · `rule:practice:paragraph-mint` Give each prose paragraph one non-structural bold-headed mint, titles and sections structural mints, and each list, table or fence a minted introducing paragraph plus its own structural mint; split unlike claims (`verif:practice:paragraph-census`).
+**Rule (Paragraph and display mints)** · `rule:practice:paragraph-mint` Give each prose paragraph one non-structural bold-headed mint, titles and sections structural mints, and each list, table or fence a minted introducing paragraph plus its own structural mint; split unlike claims (`verif:practice:paragraph-census`). For row statements in CONCEPT and DESIGN, see (`rule:practice:table-row-statements`).
+
+**Rule (Individually cited table rows)** · `rule:practice:table-row-statements` In CONCEPT and DESIGN tables, each data row cites exactly one label as its own, and no other row cites that label as its own; other citations retain their subjects. Mint that label in a statement outside the table, never in the row. The statement supplies the row's meaning, making the row independently citable and its uses traceable. Retain the table's structural mint and introduction (`rule:practice:paragraph-mint`). A row may repeat short comparison values verbatim from its statement, without changing their claim or omitting a condition needed to make them true. Keep each value column whole or omit it: every row's value appears in full, and a blank or dash means its statement gives no value (`rule:practice:precise-labels`).
+
+**Convention (Table row and statement form)** · `conv:practice:table-row-form` For (`rule:practice:table-row-statements`), place each row's own citation in a column headed by its label's kind; use one column per kind, filled only for rows of that kind. Keep existing grounded prose. In record form, give the row's key and each of its fields as name, colon and text, with one full stop ending each field, using the headers and column order for fields the table shows. Close a record with a citation of the table for shared grounding and scope. Record form remains subject to (`crit:practice:kind-fit`), applied to what a record's fields assert under the table it cites. Name the statement so its subject and row key are recognizable without the table; cite rows by label rather than position (`rule:practice:precise-labels`), (`conv:practice:prose-form`).
 
 **Notation (Label forms)** · `ntn:practice:label-forms` Labels use lowercase ``kind:area:name`` with optional hyphens in `name` (`[PEERNETWORK-lang:labels:label-language]`). Single backticks after `·` mint; ``(`kind:area:name`)`` cites same-owner, ``(`[OWNER-kind:area:name]`)`` cites cross-owner, and double backticks or fences display inertly (`[PEERNETWORK-inf:labels:same-owner-citation]`), (`[PEERNETWORK-inf:labels:imported-citation]`).
 
@@ -48,7 +52,7 @@
 
 **Convention (Source lines)** · `conv:practice:prose-form` Keep each Markdown paragraph, list item and table row on one source line so diffs track statements (`rule:practice:paragraph-mint`).
 
-**Verification (Paragraph census)** · `verif:practice:paragraph-census` Count prose blocks against non-structural mints and headings or displays against structural mints, verify display introductions, and review kind and citation fit (`rule:practice:paragraph-mint`), (`crit:practice:kind-fit`).
+**Verification (Paragraph census)** · `verif:practice:paragraph-census` Count prose blocks against non-structural mints and headings or displays against structural mints, verify display introductions, and review kind and citation fit (`rule:practice:paragraph-mint`), (`crit:practice:kind-fit`). In CONCEPT and DESIGN tables, check each data row's distinct owning citation, its external statement, the agreement of repeated values with it and the wholeness of each column of them (`rule:practice:table-row-statements`), (`conv:practice:table-row-form`).
 
 **Observation (What the linter cannot decide)** · `obs:practice:linter-boundary` The linter verifies path ownership, head-to-kind agreement, mint uniqueness and citation reach and resolution, not unminted paragraphs, unsound arguments, wrong assertion predicates, missing consumer notice or unbuilt behavior (`prin:practice:review-confidence`).
 
