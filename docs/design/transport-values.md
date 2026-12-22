@@ -82,7 +82,7 @@
 
 ## Foundation boundary · `sec:transport:transport-values-foundation-boundary`
 
-**Rule (Foundation boundary)** · `rule:cbor:foundation-boundary` Keep CBOR and CDDL facilities separately importable without GraphQL, execution, retrieval or a particular consumer's schema or deployment as build dependencies (`[CONCEPT-inv:architecture:dependencies-preserve-ownership-boundaries]`).
+**Rule (Foundation boundary)** · `rule:cbor:foundation-boundary` Keep CBOR and CDDL facilities separately importable without GraphQL, execution, retrieval or a particular consumer's schema or deployment as build dependencies (`[CONCEPT-inv:architecture:dependencies-preserve-ownership-boundaries]`). Separate importability retains the GraphQL-led scope of (`rule:compatibility:directional-separately-useful-facilities`).
 
 **Verification (Foundation boundary conformance)** · `verif:cbor:foundation-boundary-conformance` Inspect dependencies and exercise encoding and CDDL checking with only their lower-level inputs; no GraphQL engine, resolver or application schema code is required (`rule:cbor:foundation-boundary`).
 
