@@ -21,7 +21,7 @@ owners = [
   "CLICOMMON",
   "TESTKIT",
 ]
-imports = [{ owner = "PEERNETWORK", registry = ".linter/imports/peer-network.toml" }, { owner = "CLICOMMON", registry = ".linter/imports/pn-common-clicommon.toml" }, { owner = "TESTKIT", registry = ".linter/imports/pn-common-testkit.toml" }]
+imports = [{ registry = ".linter/imports/peer-network.toml", renames = { PEERNETWORK = "PEERNETWORK" } }, { registry = ".linter/imports/pn-common-clicommon.toml", renames = { CLICOMMON = "CLICOMMON" } }, { registry = ".linter/imports/pn-common-testkit.toml", renames = { TESTKIT = "TESTKIT" } }]
 partitions = [
   { name = "root", owner = "PNTRANSPORT", pattern = '( %s".gitignore" / %s"Cargo.toml" / %s"Cargo.lock" / %s"rust-toolchain.toml" / %s"rustfmt.toml" / %s"clippy.toml" / %s"deny.toml" / %s"pyproject.toml" / %s"ty.toml" / %s"LICENSE-CODE" / %s"LICENSE-DOCS" / %s"AGENTS.md" / %s"README.md" )' },
   { name = "cbor-serde-package", owner = "CBORSERDE", pattern = '%s"packages/cbor-serde/" *VCHAR' },
