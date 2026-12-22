@@ -77,7 +77,7 @@
 |Deliver retained encoding|(`dec:graphql:exchange-questions-deliver-retained-encoding`)|
 |Export retained findings|(`dec:graphql:exchange-questions-export-retained-findings`)|
 
-**Decision (GraphQL exchange purposes: Prepare request)** · `dec:graphql:exchange-questions-prepare-request` Purpose: Prepare request. Account family and selected questions: Request preparation as mapped in (`dec:graphql:rules-accounted-request-preparation`). Grounding and scope follow (`tab:graphql:exchange-questions`).
+**Decision (GraphQL exchange purposes: Prepare request)** · `dec:graphql:exchange-questions-prepare-request` Purpose: Prepare request. Account family and selected questions: Request preparation (`dec:execution:question-inclusion-request-preparation`), with the interpretation work mapped in (`dec:graphql:rules-accounted-request-preparation`). Grounding and scope follow (`tab:graphql:exchange-questions`).
 
 **Decision (GraphQL exchange purposes: Ask and check)** · `dec:graphql:exchange-questions-ask-and-check` Purpose: Ask and check. Account family and selected questions: Ask/check (`dec:execution:question-inclusion-ask-check-or-remote-typed-follow`): request preparation (`dec:execution:question-inclusion-request-preparation`), selected wire route and resident-examination family (`dec:execution:question-inclusion-resident-examination`) on actual returned evidence; sharing follows the inclusion table. Grounding and scope follow (`tab:graphql:exchange-questions`).
 
@@ -91,7 +91,7 @@
 
 **Decision (GraphQL exchange purposes: Export retained findings)** · `dec:graphql:exchange-questions-export-retained-findings` Purpose: Export retained findings. Account family and selected questions: Findings export as mapped in (`dec:evidence:records-questions-export-findings`); this does not request reexamination. Grounding and scope follow (`tab:graphql:exchange-questions`).
 
-**Caveat (Portable operation evidence)** · `cav:graphql:exchange-portable-evidence` The unspecified portable full-attempt, exhaustion and richer examination carrier meanings are those of (`open:execution:full-attempt-carrier`) and (`open:operation:portable-examination`); they supply no additional response fields to this exchange.
+**Caveat (Portable operation evidence)** · `cav:graphql:exchange-portable-evidence` The unspecified portable full-attempt and richer examination carrier meanings are those of (`open:execution:full-attempt-carrier`) and (`open:operation:portable-examination`); they supply no additional response fields to this exchange. The bounded exhaustion summary is specified by (`def:execution:question-exhaustion-projection`) and does not wait for those optional carriers (`open:execution:full-attempt-carrier`).
 
 ## Qualification · `sec:graphql:exchange-qualification`
 

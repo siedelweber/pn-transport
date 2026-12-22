@@ -250,7 +250,7 @@ fragment PNContractFinding on PNReferenceFinding {
 |Remote typed follow|(`dec:graphql:retrieval-questions-remote-typed-follow`)|
 |Acquire selected contracts|(`dec:graphql:retrieval-questions-acquire-selected-contracts`)|
 
-**Decision (Retrieval catalogue coverage: Prepare standard request)** · `dec:graphql:retrieval-questions-prepare-standard-request` Purpose: Prepare standard request. Questions admitted: The Request preparation inclusion (`dec:execution:question-inclusion-request-preparation`). Checked schema preparation is its own purpose. Grounding and scope follow (`tab:graphql:retrieval-questions`).
+**Decision (Retrieval catalogue coverage: Prepare standard request)** · `dec:graphql:retrieval-questions-prepare-standard-request` Purpose: Prepare standard request. Questions admitted: The Request preparation inclusion (`dec:execution:question-inclusion-request-preparation`). Checked schema preparation is also independently requestable; when a checking-preparation description supplies the schema input, its preparation is included at the place prescribed by that inclusion. Grounding and scope follow (`tab:graphql:retrieval-questions`).
 
 **Decision (Retrieval catalogue coverage: Serve by-name selection)** · `dec:graphql:retrieval-questions-serve-by-name-selection` Purpose: Serve by-name selection. Questions admitted: The Execute and Live follow and typed read inclusions (`dec:execution:question-inclusion-execute`), (`dec:execution:question-inclusion-live-follow-and-typed-read`). Grounding and scope follow (`tab:graphql:retrieval-questions`).
 
