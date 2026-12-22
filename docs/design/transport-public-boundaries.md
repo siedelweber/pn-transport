@@ -42,7 +42,7 @@
 
 **Decision (Public homes)** · `dec:compatibility:public-homes` The homes of (`tab:compatibility:public-homes`) allocate public names, not source partitions. Lower facilities retain their direct interfaces; SDL, execution and generation homes separate independent consumers without requiring a package for every concept. Shared operation vocabulary and the accounting provider have the home of (`dec:operation:vocabulary-and-provider-home`). Dependency direction remains (`rule:compatibility:directional-separately-useful-facilities`).
 
-**Table (Public homes)** · `tab:compatibility:public-homes` The homes allocate public names under (`dec:compatibility:public-homes`); public surfaces and facade paths follow (`dec:compatibility:public-owner-exports`). Each row cites its complete Definition; the table indexes those statements by Facility home and repeats Facade for comparison.
+**Table (Public home index)** · `tab:compatibility:public-homes` The homes allocate public names under (`dec:compatibility:public-homes`); public surfaces and facade paths follow (`dec:compatibility:public-owner-exports`). Each row cites its complete Definition; the table indexes those statements by Facility home and repeats Facade for comparison.
 
 |Facility home|Facade|Definition|
 |-------------|------|----------|
