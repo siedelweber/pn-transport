@@ -39,6 +39,9 @@
 |Input|Decision|Logical binding|
 |-----|--------|---------------|
 |General native value-tree measurement|(`dec:execution:measure-native-value-tree`)|(`def:cbor:native-value-measure-binding`)|
+|Complete native name-key measurement|(`dec:composition:naming-key-logical-binding`)|(`dec:composition:naming-key-logical-binding`)|
+|Interpretation-support and target-definition roster measurement|(`dec:execution:measure-examination-collections`)|(`dec:evidence:records-collection-bindings`), (`def:evidence:records-target-roster-binding`)|
+|Schema support-input measurement|(`dec:execution:schema-support-establishment`)|(`def:adapters:support-input`), (`dec:evidence:records-collection-bindings`)|
 |Byte-backed material-roster measurement|(`dec:execution:measure-byte-material-roster`)|(`def:evidence:records-byte-backed-roster-binding`)|
 |Prepared contract-pairing measurement|(`dec:execution:measure-prepared-pairing`)|(`def:evidence:records-prepared-pairing-binding`)|
 |Unprepared contract-pairing measurement|(`dec:execution:measure-unprepared-pairing`)|(`def:evidence:records-unprepared-pairing-binding`)|
