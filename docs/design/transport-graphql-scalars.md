@@ -105,7 +105,7 @@
 
 **Definition (Object descriptor inventory: __Directive)** · `def:graphql:scalar-forms-introspection-fields-directive` Type: __Directive. Fields in descriptor order: name: String!; description: String; locations: [__DirectiveLocation!]!; args: [__InputValue!]!; isRepeatable: Boolean!. Grounding and scope follow (`tab:graphql:scalar-forms-introspection-fields`).
 
-**Definition (Fixed enumeration members)** · `def:graphql:scalar-forms-introspection-enums` See Type-kind members (`def:graphql:scalar-forms-introspection-type-kinds`). See Directive-location members (`def:graphql:scalar-forms-introspection-directive-locations`). Native values of type-kind and directive-location members are their text names, not ordinals. See Subscription directive location (`def:graphql:scalar-forms-introspection-subscription-location`).
+**Definition (Fixed enumeration members)** · `def:graphql:scalar-forms-introspection-enums` See Type-kind members (`def:graphql:scalar-forms-introspection-type-kinds`). See Directive-location members (`def:graphql:scalar-forms-introspection-directive-locations`). Native values of type-kind and directive-location members are their text names, not ordinals. See Subscription directive location (`def:graphql:scalar-forms-introspection-subscription-location`). See (`dec:graphql:scalar-forms-introspection-edition`).
 
 **Definition (Type-kind members)** · `def:graphql:scalar-forms-introspection-type-kinds` Type-kind members are SCALAR, OBJECT, INTERFACE, UNION, ENUM, INPUT_OBJECT, LIST and NON_NULL, in that order (`dec:graphql:scalar-forms-introspection-edition`). Grounding and scope follow (`def:graphql:scalar-forms-introspection-enums`).
 
