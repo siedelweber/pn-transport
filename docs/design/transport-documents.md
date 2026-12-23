@@ -36,7 +36,7 @@
 
 ## Exact CDDL text body · `sec:transport:transport-documents-exact-cddl-text-body`
 
-**Rule (Exact CDDL text body)** · `rule:documents:exact-cddl-text-body` Carry the exact, unnormalized CDDL text bytes as the CDDL document's body and name the deterministic document rather than a normalized rendering of its text (`[CONCEPT-inv:graphql:every-sdl-defined-type-has-its-pinned-meaning-contract]`), (`[CONCEPT-inv:representation:reproducible-spelling-preserves-the-admitted-typed-value]`), (`[CONCEPT-inv:representation:a-reader-checks-bytes-and-never-rewrites-them]`), (`[CONCEPT-inv:documents:reading-declarations-remain-attached-to-their-object]`).
+**Rule (Exact CDDL text body)** · `rule:documents:exact-cddl-text-body` Carry the exact, unnormalized CDDL text bytes as the CDDL document's body and, under library-owned naming procedures, name the deterministic document rather than a normalized rendering of its text (`[CONCEPT-dec:transport:dynamic-values]`), (`[CONCEPT-dec:transport:faithful-text-printing]`), (`[CONCEPT-inv:graphql:every-sdl-defined-type-has-its-pinned-meaning-contract]`), (`[CONCEPT-inv:representation:reproducible-spelling-preserves-the-admitted-typed-value]`), (`[CONCEPT-inv:representation:a-reader-checks-bytes-and-never-rewrites-them]`), (`[CONCEPT-inv:documents:reading-declarations-remain-attached-to-their-object]`).
 
 **Verification (Exact CDDL text body conformance)** · `verif:documents:exact-cddl-text-body-conformance` Use CDDL texts differing only in whitespace or comments, compare retained body bytes and document names, and confirm that no parser printer replaces the supplied text (`rule:documents:exact-cddl-text-body`).
 
