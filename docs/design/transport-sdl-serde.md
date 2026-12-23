@@ -130,7 +130,7 @@ Name, EnumName, IntLexeme, FloatLexeme, Decoded = text leaves
 Bool = boolean leaf
 ```
 
-**Definition (Concrete native SDL event protocol)** · `def:sdlserde:native-event-protocol` A native model serializes as a Serde tuple of exactly three elements: the string marker "pn-sdl-serde:model:0", one root-category string exactly Document, Definition, TypeReference or ConstValue, and a Serde sequence of event tuples. Parts of this contract are the root boundaries (`def:sdlserde:native-event-root-boundaries`), the marker (`def:sdlserde:native-event-marker`), the event tuples (`def:sdlserde:native-event-tuples`), the length hints (`def:sdlserde:native-event-length-hints`) and deserialization (`def:sdlserde:native-event-deserialization`).
+**Definition (Concrete native SDL event protocol)** · `def:sdlserde:native-event-protocol` A native model serializes as a Serde tuple of exactly three elements: the string marker "pn-sdl-serde:model:0", one root-category string exactly Document, Definition, TypeReference or ConstValue, and a Serde sequence of event tuples. Parts of this contract are the root boundaries (`def:sdlserde:native-event-root-boundaries`), the marker (`def:sdlserde:native-event-marker`), the event tuples (`def:sdlserde:native-event-tuples`), the length hints (`def:sdlserde:native-event-length-hints`), deserialization (`def:sdlserde:native-event-deserialization`) and role event expansion (`dec:sdlserde:role-event-expansion`).
 
 **Definition (Native event root boundaries)** · `def:sdlserde:native-event-root-boundaries` The first native SDL event opens the selected root node and the last closes it; no trailing tuple element or event is admitted. Scope follows (`def:sdlserde:native-event-protocol`).
 

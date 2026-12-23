@@ -77,7 +77,7 @@
 
 **Example (Classification contrast)** · `ex:graphql:fault-classification-contrast` `type Q { a: Int }` is classified under (`dec:graphql:fault-source-classification`), while `{ f } type Q {` has fault offset 6. Executable source and fault offsets follow (`dec:graphql:rules-source-fault-offset`).
 
-**Caveat (Rules admission scope)** · `cav:graphql:rules-admission-scope` Rules entries accept every operation and fragment supported by (`dec:graphql:rules-choice`) and (`dec:graphql:rules-whole-document`). Local helper counter refusals are not Rules entry dispositions. Whole-source framing and executable-preparation operands follow (`def:execution:question-framing`) and (`def:execution:question-executable-preparation`), and evidence follows (`dec:operation:question-order`).
+**Caveat (Rules admission scope)** · `cav:graphql:rules-admission-scope` Rules entries accept every operation and fragment supported by (`dec:graphql:rules-choice`) and (`dec:graphql:rules-whole-document`). Local helper counter refusals are not Rules entry dispositions. Whole-source framing and executable-preparation operands follow (`def:execution:question-framing`) and (`def:execution:question-executable-preparation`), and evidence establishment follows (`dec:operation:question-order`).
 
 ## Validation and operation choice · `sec:graphql:rules-validation`
 
