@@ -322,7 +322,7 @@ query-body = [namespace: label, version: version, document: library-cddl-ref]
 cddl-query = document<cddlquery-id, cddlquery-id, v0, builtin-deterministic, query-body>
 ```
 
-**Rule (Wire query agreement checks)** · `rule:documents:wire-query-agreement-checks` The query's reference uses the declared reading of (`rule:composition:mechanisms-name-reading`). Its separate agreement checks compare the returned CDDL document's kind, edition and deterministic form and the head namespace/version against the three query fields. Result interpretation follows (`dec:composition:mechanisms-candidate-outcomes`). See (`def:documents:admission-query-agreement`), (`dec:graphql:schema-contract-association`).
+**Rule (Wire query agreement checks)** · `rule:documents:wire-query-agreement-checks` The query's reference uses the declared reading of (`rule:composition:mechanisms-name-reading`). Its separate agreement checks compare the returned CDDL document's kind, edition and deterministic form and the head namespace/version against the three query fields. Result interpretation follows (`dec:composition:mechanisms-candidate-outcomes`). See (`def:documents:admission-query-agreement`), (`dec:graphql:schema-contract-association`). The retrieval check that judges the document's outer namespace and the statuses of dependent checks follow (`dec:graphql:retrieval-check-dependencies`).
 
 ## 5. SDL contract carriers · `sec:transport:wire-sdl-contract-carriers`
 
