@@ -482,10 +482,10 @@ let graph = SchemaGraph::read(served_sdl, designation).run().into_value()?;
 let checking_scope = CheckingScope::operation(source, "ReportView", &variables)
     .examination(Questions::answer());
 let selected_pins = host_policy.select_pins(graph.pins(), &checking_scope);
-let schema = graph.prepare_checking(checking_scope).contracts(supplied)
+let prepared = graph.prepare_checking(checking_scope).contracts(supplied)
     .acquire_selected(selected_pins, wire.loan()).retain_exchanges()
-    .run().await.into_value();
-let schema = match schema {
+    .run().await;
+let schema = match prepared.into_value() {
     Ok(value) => value,
     Err(error) => return host.handle_error_in_place(error),
 };
