@@ -289,7 +289,7 @@ Bool = boolean leaf
 
 **Decision (SDL entries: Deliver complete printed text)** · `dec:sdlserde:entry-questions-deliver-complete-printed-text` Purpose and held input: Deliver complete printed text through (`dec:adapters:delivery-service`). Result: Delivery evidence. Questions: Byte delivery (`def:execution:question-byte-delivery`) with supplier composition under (`def:execution:question-supplied-invocation`). Grounding and scope follow (`tab:sdlserde:entry-questions`).
 
-**Decision (Neighbour handoff)** · `dec:sdlserde:neighbour-handoff` Schema rules receive complete ordered syntax and exact source evidence, and own declaration lowering, graph agreement and CDDL contract association. Executable parsing receives the shared lexical and component interpretation. Independent examination receives original served bytes and locations. These joins preserve (`rule:graphql:rules-ownership`); the syntax package does not choose interfaces owned by those facilities or depend on execution to interpret a recorded surface.
+**Decision (Neighbour handoff)** · `dec:sdlserde:neighbour-handoff` Schema rules receive complete ordered syntax and exact source evidence, and own graph agreement and CDDL contract association. Executable parsing receives the shared lexical and component interpretation. Independent examination receives original served bytes and locations. These joins preserve (`rule:graphql:rules-ownership`); the syntax package does not choose interfaces owned by those facilities or depend on execution to interpret a recorded surface.
 
 ## Open decisions and qualification · `sec:sdlserde:qualification`
 
