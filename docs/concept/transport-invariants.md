@@ -166,7 +166,7 @@
 
 **Decision (Fixed content handover)** · `dec:execution:fixed-content-handover` Subject to curtailment (`dec:execution:curtailment-effects`), the library hands over content as soon as no remaining result can change it, without claiming completion or a final total (`arg:execution:fixed-content-handoff-grounds`), (`inv:execution:exhaustion-cannot-masquerade-as-completion`). Only the prescribed presentation and subscription event order constrain live handover order (`inv:presentation:produced-presentation-follows-the-operation`), (`def:execution:subscription`), (`dec:transport:response-blob-identity`).
 
-**Decision (Nulled parent)** · `dec:execution:nulled-parent-failure` A nulled parent carries one failure, discarding other results and errors beneath it (`dec:execution:errors-reported-to-the-host`), (`dec:execution:fixed-content-handover`).
+**Decision (Nulled parent)** · `dec:execution:nulled-parent-failure` A nulled parent carries one failure, discarding other results and errors beneath it (`dec:execution:errors-reported-to-the-host`), (`dec:execution:fixed-content-handover`), (`dec:transport:nulled-parent-error-departure`).
 
 **Decision (Independent stop in discardable work)** · `dec:execution:discardable-work-stop` An independent operational stop in discardable work (`dec:execution:discardable-effects-contract`) ends the operation if it prevents determination or settlement of the account. Otherwise it is a diagnostic (`def:execution:independent-operational-stop`), (`inv:execution:exhaustion-cannot-masquerade-as-completion`).
 
