@@ -165,6 +165,7 @@
 |operations|(`[DESIGN-dec:operation:cancellation]`)|Cancel while a position still waits for its result and reject an answer that reports it as null.|
 |operations|(`[DESIGN-verif:operation:subscription-event-protocol]`)|With the host driving and no independent stop or observed cancellation, cover all prescribed work and applicable deductions through the second event’s return. Withhold later events after the first answer is fixed and reject a completion claim or final accounting total at handover.|
 |accounting|(`[DESIGN-dec:execution:question-curtailment]`)|Controls for both outcomes of a stop in discardable work.|
+|accounting|(`[DESIGN-verif:execution:question-implementation-qualification]`), (`[DESIGN-dec:operation:continuation-offer]`), (`[CONCEPT-dec:execution:continuation-raise]`), (`[DESIGN-dec:testing:discriminating-controls]`)|For a library that accepts no zero addition of work, let r be the smallest addition that it accepts. Leave the run with the middleware increase r+1 units of work short, on a question that needs at least r+2 units after the call returning the increase, so that this call and all earlier work fit the ceiling without it. Raise by r and check for another refusal and offer, so that a continuation that applies the increase again is found.|
 
 **Table (Explanations awaiting guides)** · `tab:practice:guide-writing-dependencies` The guides still owe these explanations of the cited boundaries and examples of their use. Each open choice remains with the design that names it (`[PRACTICE-rule:practice:completion-record]`).
 
