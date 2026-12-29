@@ -41,7 +41,7 @@
 
 **Outlook (Pinned public commits)** · `outlook:practice:consumer-pins` Peer-network-rs is the first planned consumer. Consumers will pin a published commit of this repository; moving that pin is each consumer's own reviewed change. From the stable release, changed bytes, names, refusals, bounds or charges need notice before landing (`[PRACTICE-rule:practice:consumer-notice]`).
 
-**Note (Working rules)** · `rem:practice:contributing-route` [CONTRIBUTING.md](CONTRIBUTING.md) gives the working rules, label forms and current check (`[PRACTICE-guide:practice:contributing]`). [AGENTS.md](AGENTS.md) explains why a statement's kind matters (`intuit:foundation:kind-is-the-thinking`). [Extraction records](adr/README.md) identify provenance and admissions; further documents live in docs/ under the declared owners (`[PRACTICE-fact:practice:document-homes]`).
+**Note (Working rules)** · `rem:practice:contributing-route` [CONTRIBUTING.md](CONTRIBUTING.md) answers a visitor's first questions and gives the working rules, label forms and current check (`[PRACTICE-guide:practice:contributing]`). [AGENTS.md](AGENTS.md) explains why a statement's kind matters (`intuit:foundation:kind-is-the-thinking`). [Extraction records](adr/README.md) identify provenance and admissions; further documents live in docs/ under the declared owners (`[PRACTICE-fact:practice:document-homes]`).
 
 **Fact (Licences)** · `fact:practice:licences` First-party code is licensed AGPL-3.0-only; [LICENSE-CODE](LICENSE-CODE) carries its notice and the address of the terms (`[RECORDS-dec:practice:licence-text]`). First-party documentation is dedicated under CC0-1.0 in [LICENSE-DOCS](LICENSE-DOCS).
 

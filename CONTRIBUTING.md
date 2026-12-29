@@ -2,6 +2,22 @@
 
 **Preamble (A change has a reason)** · `pref:practice:change-with-reasons` State what a change establishes and the evidence it needs in labelled text and in the commit message (`[PNTRANSPORT-goal:practice:shared-transport]`), (`alg:practice:change`).
 
+## Questions from visitors · `sec:practice:visitor-questions`
+
+**Answer (Where can I report a fault or suggest a change?)** · `sol:practice:reporting-a-fault-or-suggesting-a-change` Not decided yet. The repository takes no issues and no pull requests at present.
+
+**Answer (What should I include?)** · `sol:practice:contents-of-a-report-or-suggestion` Not decided yet.
+
+**Answer (What if posting it could put someone at risk?)** · `sol:practice:risk-of-public-disclosure` Do not post the details in public. This guide names no private way to send them yet; please keep them until it does.
+
+**Answer (What happens next?)** · `sol:practice:response-to-a-report-or-suggestion` Not decided yet.
+
+**Answer (Do you take code, and on what terms?)** · `sol:practice:outside-code-and-licences` Not at present. The code is licensed AGPL-3.0-only and the documentation is dedicated under CC0-1.0. Whether outside code is taken, and on what terms, is not decided yet.
+
+**Answer (What can I count on if I use another system?)** · `sol:practice:use-on-another-system` Nothing yet. The library is built and tested on Linux with the current Rust nightly. Before the first stable release nothing in it carries a compatibility promise.
+
+**Fact (Changes and signatures on main)** · `fact:practice:main-and-signed-commits` Changes land on `main` only. Every commit on `main` is signed.
+
 ## Make the reasoning visible · `sec:practice:reasoning`
 
 **Principle (Review is the main check)** · `prin:practice:review-confidence` Review checks why a claim holds, its premises and its evidence limits; tests and label checks expose specific faults without proving the argument or domain boundary (`obs:practice:linter-boundary`), (`[PNTRANSPORT-prin:practice:domain-boundary]`).
@@ -16,7 +32,7 @@
 
 **Rule (Contract and project state)** · `rule:practice:contract-and-project-state` Documents in `docs/concept/` and `docs/design/` state what (`def:practice:document-stages`) assigns to any faithful implementation: exclude repository layout, build or examination status, dates, file-system or Git referents, and repository tooling, while permitting ordinary domain words, dated external specification titles, published semantics or host-derived namespaces, language-level compilation guarantees without compiler versions or runs, and delivered package features. Identify external algorithms by specification edition and dependencies by their required contract, naming a library only where the delivered public interface exposes its types or traits. Keep undecided meaning in its concept or design owner and record dependent work in `docs/plan/` (`rule:practice:statement-placement-and-splitting`).
 
-**Rule (Statement placement and splitting)** · `rule:practice:statement-placement-and-splitting` Place each statement by what makes it true: implementation-independent meaning and mechanisms belong in `docs/concept/` and `docs/design/`, policy decisions and their reasons in `adr/`, enduring contributor procedures and path ownership in `CONTRIBUTING.md`, matters of implementation taste in guides, and anything whose truth changes with authoring, building, examination or publication in `docs/plan/` (`[RECORDS-dec:practice:document-layer-policy]`). Split mixed claims across their respective homes (`rule:practice:paragraph-mint`), (`rule:practice:precise-labels`). Concept and design documents never cite `docs/plan/` or link to repository files; navigation uses statement citations (`rule:practice:contract-and-project-state`).
+**Rule (Statement placement and splitting)** · `rule:practice:statement-placement-and-splitting` Place each statement by what makes it true: implementation-independent meaning and mechanisms belong in `docs/concept/` and `docs/design/`, policy decisions and their reasons in `adr/`, enduring contributor procedures, path ownership and the answers to a visitor's questions in `CONTRIBUTING.md`, matters of implementation taste in guides, and anything whose truth changes with authoring, building, examination or publication in `docs/plan/` (`[RECORDS-dec:practice:document-layer-policy]`). Split mixed claims across their respective homes (`rule:practice:paragraph-mint`), (`rule:practice:precise-labels`). Concept and design documents never cite `docs/plan/` or link to repository files; navigation uses statement citations (`rule:practice:contract-and-project-state`).
 
 **Rule (Present-state documents)** · `rule:practice:present-state-documents` Before the initial stable release, documents state the present in place without `Amendment` statements (kind ``amend``), amending Decisions, adoption-wrapper Decisions or relocation/edit-receipt Decisions. Policy-maker acceptance applies directly to new, reworded, divided, relocated or retired basis and policy statements. A change or merged-in amendment edits its target statement directly; whenever the resulting semantics outgrow the old label, re-mint it for precise meaning and update every citation together. Signed Git commits record change history and authority locators, including label renames; they do not make policy. Decisions state substantive present-state choices and reciprocal invariant-set adoptions (`rule:practice:pre-v1-compatibility`), (`def:practice:acceptance-roles`), (`rule:practice:precise-labels`), (`conv:practice:commit-locators`), (`rule:practice:invariant-adoption`).
 
