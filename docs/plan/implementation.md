@@ -22,7 +22,7 @@
 
 **Fact (Existing parser helper)** · `fact:practice:existing-parser-helper` packages/graphql-cbor/src/lib.rs contains the bounded helper and re-exports async_graphql_parser, packages/graphql-cbor/Cargo.toml declares that dependency, and packages/graphql-cbor/tests/reexport-consumer holds the re-export consumer. This establishes existing parser material, not the designed Rules or accounting interface; the public-surface qualification gap remains (`fact:practice:public-support-qualification-work`). At commit `7b58ad6828086655068455bd5ec2da45cf29f306`, the GraphQL CBOR manifest selects the upstream parser for this bounded helper, and GraphQL CBOR exports upstream parser types (`sig:graphql:parser-api`); that selection does not establish the owned serving interface or the facility-owned public vocabulary (`[DESIGN-dec:compatibility:public-owner-exports]`), (`[DESIGN-cav:compatibility:public-excluded-exports]`). The existing bounded helper keeps local limits and a one-operation route; its counters and refusals do not establish full Rules entry dispositions (`[DESIGN-cav:graphql:rules-admission-scope]`).
 
-**Table (Declared workspace packages)** · `tab:practice:declared-workspace-packages` Cargo.toml declares the following nine workspace members. Each row's manifest supplies its package name; optional dependencies and feature selections do not by themselves establish an available or tested interface. At commit `7b58ad6828086655068455bd5ec2da45cf29f306`, the eight product members are the eight package rows below; SDL Serde, owned execution and GraphQL generation have no workspace members. The packages of those eight rows exist, while the operation-account, adapters, support-carrier, SDL, execution and generation homes of (`[DESIGN-dec:compatibility:public-homes]`) remain new homes; allocated public names do not establish implementation readiness.
+**Table (Declared workspace packages)** · `tab:practice:declared-workspace-packages` In the tree of the commit that last changed this statement, Cargo.toml declares the following ten workspace members. Each row's manifest supplies its package name; optional dependencies and feature selections do not by themselves establish an available or tested interface. The eight product packages, the shared data provider and the fixture crate have manifests. The operation-account, adapters, SDL, execution and generation homes of (`[DESIGN-dec:compatibility:public-homes]`) remain new homes because an allocated name alone supplies no manifest.
 
 |Manifest|Declared package|
 |--------|----------------|
@@ -34,6 +34,7 @@
 |packages/interchange/Cargo.toml|pn-interchange|
 |packages/hash/Cargo.toml|pn-hash|
 |packages/graphql-cbor/Cargo.toml|pn-graphql-cbor|
+|packages/transport-test-data/Cargo.toml|pn-transport-test-data|
 |testing/fixtures/Cargo.toml|pn-transport-test-fixtures|
 
 **Table (Package homes)** · `tab:practice:package-homes` These are source-home and ownership duties, not an inventory of implemented packages.
@@ -42,6 +43,7 @@
 |----|----|
 |testing/verification/|Keep the verification package under PNTRANSPORT as a development member.|
 |testing/fixtures/|Keep the fixture development crate under PNTRANSPORT.|
+|packages/transport-test-data/|Keep the shared data provider under TRANSPORTTESTDATA so its public design citations resolve.|
 |packages/operation-account/|Give the operation-account package its own code-home partition.|
 |packages/sdl-serde/|Place the SDL package here.|
 |packages/graphql-execution/|Place the execution package here.|

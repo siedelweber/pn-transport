@@ -18,6 +18,7 @@ owners = [
   "INTERCHANGE",
   "HASH",
   "GRAPHQLCBOR",
+  "TRANSPORTTESTDATA",
   "CLICOMMON",
   "TESTKIT",
 ]
@@ -32,6 +33,7 @@ partitions = [
   { name = "interchange-package", owner = "INTERCHANGE", pattern = '%s"packages/interchange/" *VCHAR' },
   { name = "hash-package", owner = "HASH", pattern = '%s"packages/hash/" *VCHAR' },
   { name = "graphql-cbor-package", owner = "GRAPHQLCBOR", pattern = '%s"packages/graphql-cbor/" *VCHAR' },
+  { name = "transport-test-data-package", owner = "TRANSPORTTESTDATA", pattern = '%s"packages/transport-test-data/" *VCHAR' },
   { name = "test-fixtures-package", owner = "PNTRANSPORT", pattern = '%s"testing/fixtures/" *VCHAR' },
   { name = "verification-package", owner = "PNTRANSPORT", pattern = '%s"testing/verification/" *VCHAR' },
   { name = "gate", owner = "PNTRANSPORT", pattern = '%s"ci/" *VCHAR' },
@@ -76,6 +78,7 @@ may_cite = [
   { owner = "ENVELOPE", target = "PLAN" },
   { owner = "ENVELOPE", target = "RECORDS" },
   { owner = "GRAPHQLCBOR", target = "DESIGN" },
+  { owner = "TRANSPORTTESTDATA", target = "DESIGN" },
   { owner = "HASH", target = "DESIGN" },
   { owner = "HASH", target = "PEERNETWORK" },
   { owner = "HASH", target = "PNTRANSPORT" },
