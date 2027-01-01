@@ -2,6 +2,210 @@
 
 use pn_hash::{ByteAlgorithm, ByteHashState, Hash, Hasher};
 
+mod supplied {
+    //! The algorithms here belong to these tests alone. They exercise dispatch and failure text.
+    //! They compute no library digest.
+    //!
+    //! External checks of loans, failures and calls through a test trait that hides the state
+    //! (´[DESIGN-sig:adapters:hash-binding]´)
+    //! (´[DESIGN-sig:composition:naming-byte-protocol]´)
+    //! (´[DESIGN-dec:composition:naming-hash-state]´).
+
+    use core::convert::Infallible;
+    use pn_hash::protocol::{Algorithm, State};
+    use std::rc::Rc;
+    use std::sync::Arc;
+
+    struct Declined;
+
+    impl State for Declined {
+        type Digest = Vec<u8>;
+        type Failure = &'static str;
+
+        fn write(&mut self, _: &[u8]) -> Result<(), Self::Failure> {
+            Err("append")
+        }
+
+        fn finish(self) -> Result<Self::Digest, Self::Failure> {
+            Err("finish")
+        }
+    }
+
+    /// ´test:integration:write-and-finish-return-their-declared-failures´
+    #[test]
+    fn write_and_finish_return_their_declared_failures() {
+        assert_eq!(
+            Declined.write(&[]),
+            Err("append"),
+            "append failure (´[DESIGN-dec:composition:naming-hash-state]´)"
+        );
+        assert_eq!(
+            Declined.finish(),
+            Err("finish"),
+            "finish failure (´[DESIGN-dec:composition:naming-hash-state]´)"
+        );
+    }
+
+    struct Borrowed<'a>(&'a Rc<[u8; 3]>);
+    struct Held<'a>(&'a Rc<[u8; 3]>);
+
+    impl<'a> Algorithm for Borrowed<'a> {
+        type State = Held<'a>;
+
+        fn start(&self) -> Result<Self::State, Infallible> {
+            Ok(Held(self.0))
+        }
+    }
+
+    impl State for Held<'_> {
+        type Digest = [u8; 3];
+        type Failure = Infallible;
+
+        fn write(&mut self, _: &[u8]) -> Result<(), Infallible> {
+            Ok(())
+        }
+
+        fn finish(self) -> Result<Self::Digest, Infallible> {
+            Ok(**self.0)
+        }
+    }
+
+    /// ´test:integration:two-states-keep-the-original-loan-after-the-algorithm-leaves-scope´
+    #[test]
+    fn two_states_keep_the_original_loan_after_the_algorithm_leaves_scope() -> Result<(), Infallible> {
+        let data = Rc::new([2, 4, 6]);
+        let (first, mut second) = {
+            let algorithm = Borrowed(&data);
+            (algorithm.start()?, algorithm.start()?)
+        };
+        second.write(&[])?;
+        assert_eq!(
+            first.finish()?,
+            [2, 4, 6],
+            "first loan (´[DESIGN-sig:composition:naming-byte-protocol]´)"
+        );
+        assert_eq!(
+            second.finish()?,
+            [2, 4, 6],
+            "second loan (´[DESIGN-sig:composition:naming-byte-protocol]´)"
+        );
+        Ok(())
+    }
+
+    trait Hidden {
+        fn run(&self, parts: &[&[u8]]) -> Result<Vec<u8>, String>;
+    }
+
+    impl<A: Algorithm> Hidden for A {
+        fn run(&self, parts: &[&[u8]]) -> Result<Vec<u8>, String> {
+            let mut state = self.start().map_err(|error| error.to_string())?;
+            for part in parts {
+                state.write(part).map_err(|error| error.to_string())?;
+            }
+            let digest = state.finish().map_err(|error| error.to_string())?;
+            Ok(digest.as_ref().to_vec())
+        }
+    }
+
+    struct RejectStart;
+    struct RejectAppend;
+
+    impl Algorithm for RejectStart {
+        type State = Declined;
+
+        fn start(&self) -> Result<Declined, &'static str> {
+            Err("start")
+        }
+    }
+
+    impl Algorithm for RejectAppend {
+        type State = Declined;
+
+        fn start(&self) -> Result<Declined, &'static str> {
+            Ok(Declined)
+        }
+    }
+
+    /// ´test:integration:hidden-calls-preserve-start-and-append-text´
+    #[test]
+    fn hidden_calls_preserve_start_and_append_text() {
+        let cases: [(&dyn Hidden, &str); 2] = [(&RejectStart, "start"), (&RejectAppend, "append")];
+        for (algorithm, stage) in cases {
+            assert_eq!(
+                algorithm.run(&[b"abc"]),
+                Err(stage.to_owned()),
+                "{stage} text (´[DESIGN-dec:composition:naming-hash-state]´)"
+            );
+        }
+    }
+
+    struct Prefix<'a>(&'a [u8]);
+    struct Collected(Vec<u8>);
+
+    impl Algorithm for Prefix<'_> {
+        type State = Collected;
+
+        fn start(&self) -> Result<Collected, Infallible> {
+            Ok(Collected(self.0.to_vec()))
+        }
+    }
+
+    impl State for Collected {
+        type Digest = Vec<u8>;
+        type Failure = Infallible;
+
+        fn write(&mut self, bytes: &[u8]) -> Result<(), Infallible> {
+            self.0.extend_from_slice(bytes);
+            Ok(())
+        }
+
+        fn finish(self) -> Result<Self::Digest, Infallible> {
+            Ok(self.0)
+        }
+    }
+
+    struct Last;
+    struct Tail(Option<u8>);
+
+    impl Algorithm for Last {
+        type State = Tail;
+
+        fn start(&self) -> Result<Tail, &'static str> {
+            Ok(Tail(None))
+        }
+    }
+
+    impl State for Tail {
+        type Digest = [u8; 1];
+        type Failure = &'static str;
+
+        fn write(&mut self, bytes: &[u8]) -> Result<(), Self::Failure> {
+            if let Some(&last) = bytes.last() {
+                self.0 = Some(last);
+            }
+            Ok(())
+        }
+
+        fn finish(self) -> Result<Self::Digest, Self::Failure> {
+            self.0.map(|last| [last]).ok_or("empty input")
+        }
+    }
+
+    /// ´test:integration:one-collection-runs-two-algorithms-with-different-states´
+    #[test]
+    fn one_collection_runs_two_algorithms_with_different_states() {
+        let prefix = [7, 9];
+        let algorithms: [Arc<dyn Hidden + Send + Sync + '_>; 2] = [Arc::new(Prefix(&prefix)), Arc::new(Last)];
+        for (algorithm, expected) in algorithms.iter().zip([vec![7, 9, 2, 4, 6], vec![6]]) {
+            assert_eq!(
+                algorithm.run(&[&[2, 4], &[], &[6]]),
+                Ok(expected),
+                "held parts through one interface (´[DESIGN-sig:adapters:hash-binding]´)"
+            );
+        }
+    }
+}
+
 #[derive(Debug)]
 struct OutsideFnv;
 

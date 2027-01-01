@@ -1,6 +1,12 @@
-//! Independent byte hashing protocol.
+//! Independent byte hashing.
 //!
-//! Document feeding and naming belong to their upper libraries.
+//! No library in this tree uses [`protocol`] yet. Document naming uses [`Hasher`]
+//! (´def:hash:legacy´). Admission of a supplied algorithm uses [`ByteAlgorithm`] and
+//! [`ByteHashState`] and computes no name (´def:hash:built-byte-interface´).
+
+#[cfg(feature = "blake3")]
+pub mod fixed;
+pub mod protocol;
 
 #[cfg(feature = "blake3")]
 mod backend;
@@ -11,6 +17,12 @@ mod std_adapter;
 pub use backend::{Blake3Algorithm, Blake3Hasher, Blake3State, DefaultHasher};
 #[cfg(feature = "std-adapter")]
 pub use std_adapter::StdHasher;
+
+// Justified: Only signatures awaiting their bodies call this function.
+#[expect(clippy::unimplemented, reason = "The hashing signatures await their bodies")]
+fn unwritten<T>(_operands: T) -> ! {
+    unimplemented!()
+}
 
 /// Selects an independent byte algorithm and its fixed digest representation.
 ///
