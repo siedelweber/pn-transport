@@ -218,6 +218,7 @@ impl<P: ReferencePosition> ReferenceBinding<P> {
     pub fn of() -> Self;
 }
 pub struct Reference<P> { /* private */ }
+#[non_exhaustive]
 pub enum DraftReference<'a, P> {
     Bound(&'a Reference<P>),
     Named(Name),
