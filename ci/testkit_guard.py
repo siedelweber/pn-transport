@@ -15,6 +15,7 @@ FEATURE_CLASSES = {
     "pn-interchange": {},
     "pn-hash": {"default": "production", "blake3": "production", "std-adapter": "production"},
     "pn-graphql-cbor": {"default": "production"},
+    "pn-adapters": {"default": "production"},
     "pn-operation-account": {"default": "production"},
     "pn-sdl-serde": {"default": "production"},
     "pn-transport-test-data": {"default": "production"},

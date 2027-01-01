@@ -2,7 +2,7 @@
 
 **Goal (A shared document transport)** · `goal:practice:shared-transport` pn-transport is a CBOR-native GraphQL library. Its separately useful CBOR/CDDL, document, composition and hashing facilities support library-owned GraphQL rules and execution while consumers retain domain meaning and deployment (`[CONCEPT-sec:transport:transport-vision-1-the-vision]`), (`[CONCEPT-prin:architecture:replaceable-parts-serve-one-centre]`).
 
-**Fact (Present state)** · `fact:practice:present-state` This repository holds the eleven crates in (`tab:practice:transport-crates`), their available implementations, direct documents and isolated gate. The original seven have import provenance in peer-network-rs at the commit in (`[RECORDS-fact:extraction:source-tree]`); the library records and adopted invariants are indexed in (`[RECORDS-guide:extraction:library-records]`), while consumer records remain source-owned. The eighth, pn-graphql-cbor, builds a bounded parser with upstream syntax types; later adapters remain unbuilt. The consumer node still owns GraphQL execution and its control carriers, while generic CBOR message entries remain in pn-interchange. A consumer's published pin invokes (`[PRACTICE-rule:practice:consumer-notice]`). The [project plan](docs/plan/README.md) records project state, existing building blocks and outstanding work, each against the commit it reads.
+**Fact (Present state)** · `fact:practice:present-state` This repository holds the twelve crates in (`tab:practice:transport-crates`), their available implementations, direct documents and isolated gate. The original seven have import provenance in peer-network-rs at the commit in (`[RECORDS-fact:extraction:source-tree]`); the library records and adopted invariants are indexed in (`[RECORDS-guide:extraction:library-records]`), while consumer records remain source-owned. The eighth, pn-graphql-cbor, builds a bounded parser with upstream syntax types; its execution adapter remains unbuilt. The consumer node still owns GraphQL execution and its control carriers, while generic CBOR message entries remain in pn-interchange. A consumer's published pin invokes (`[PRACTICE-rule:practice:consumer-notice]`). The [project plan](docs/plan/README.md) records project state, existing building blocks and outstanding work, each against the commit it reads.
 
 ## The boundary · `sec:practice:boundary`
 
@@ -31,6 +31,7 @@
 |pn-transport-test-data|Shared transport test data so facilities can exchange carriers without importing one another|
 |pn-operation-account|Shared operation vocabulary and the single production accounting implementation so facilities use the same types and meter|
 |pn-sdl-serde|Schema definition language syntax and models, reading and printing|
+|pn-adapters|Shared source, sink and wire interfaces, byte delivery and supplied-hash binding|
 
 **Fact (Hasher selection)** · `fact:practice:hash-selection` The current Hash and Hasher interface returns 32 bytes and has an optional BLAKE3 backend. This is the present implementation, not conformance to the algorithm-identified, per-algorithm-length contract; consumer recipe selection remains distinct from the library's initially supplied BLAKE3 algorithm (`[DESIGN-rule:composition:minimal-hashing-contract]`), (`[DESIGN-rule:composition:hash-test-vectors]`).
 

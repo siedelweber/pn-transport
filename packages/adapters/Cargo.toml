@@ -1,0 +1,17 @@
+[package]
+name = "pn-adapters"
+description = "Native byte services and their host declarations"
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+
+[dependencies]
+pn-operation-account.workspace = true

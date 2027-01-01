@@ -127,6 +127,7 @@ allow = [
   { name = "pn-interchange-fuzz", version = "=0.0.0" },
   { name = "pn-testkit", version = "=0.1.0" },
   { name = "pn-transport-test-fixtures", version = "=0.0.0" },
+  { name = "pn-adapters", version = "=0.0.0" },
   { name = "pn-operation-account", version = "=0.0.0" },
   { name = "pn-sdl-serde", version = "=0.0.0" },
   { name = "pn-transport-test-data", version = "=0.0.0" },

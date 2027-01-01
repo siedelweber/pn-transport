@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["packages/cbor-serde", "packages/cddl-serde", "packages/document", "packages/document-derive", "packages/envelope", "packages/interchange", "packages/hash", "packages/graphql-cbor", "packages/operation-account", "packages/sdl-serde", "packages/transport-test-data", "testing/fixtures"]
+members = ["packages/adapters", "packages/cbor-serde", "packages/cddl-serde", "packages/document", "packages/document-derive", "packages/envelope", "packages/interchange", "packages/hash", "packages/graphql-cbor", "packages/operation-account", "packages/sdl-serde", "packages/transport-test-data", "testing/fixtures"]
 exclude = ["packages/interchange/fuzz"]
 
 [workspace.package]
@@ -22,6 +22,7 @@ pn-cddl-serde = { path = "packages/cddl-serde" }
 pn-document = { path = "packages/document" }
 pn-envelope = { path = "packages/envelope" }
 pn-document-derive = { path = "packages/document-derive" }
+pn-operation-account = { path = "packages/operation-account" }
 pn-hash = { path = "packages/hash" }
 criterion = { version = "0.8", default-features = false }
 cli-common = { git = "https://github.com/siedelweber/pn-common", rev = "887b5d9d01ed853dc193c90a5214309453603b68", version = "0.1.0" }
