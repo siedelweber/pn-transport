@@ -1,6 +1,17 @@
-//! CBOR values, validation, byte encoding, and raw explicit serde profiles.
+//! CBOR codec and native content.
 //!
-//! Document construction remains later work.
+//! The package has two interfaces. The designed native types at the root are:
+//!
+//! - Construction: `NativeDraft`, `NativeFloat`, `NativeMap`, `NativeValue`, `SimpleCode`.
+//! - Readings, encodings and forms: `CertifiedValue`, `EncodedValue`, `Form`, `FormProfile`, `NativeMeasures`, `NativeReading`.
+//! - Errors and their parts: `DraftError`, `DraftObligation`, `FormError`, `FormFailure`, `NativeError`, `ReadError`.
+//! - Views and content: `ArrayView`, `BytesView`, `EntryView`, `MapView`, `NativeContent`, `NativeView`, `TextView`.
+//!
+//! All other root exports except `operation` belong to the existing codec.
+//! Its `Value` and `Float` require the `value` feature. The codec's `account` module supplies its budgets
+//! with either `serde` or `value`. The `operation` module re-exports shared
+//! vocabulary in every selection. Its `Allowance` and `Dimension` differ from
+//! the types of the same names in `account`.
 
 mod error;
 pub use error::DecodeError;
@@ -215,3 +226,83 @@ pub use value::{Array, Bytes, Float, FloatWidth, Map, Negative, Simple, Tag, Tex
 #[cfg(all(feature = "value", any(test, feature = "test-support")))]
 #[doc(hidden)]
 pub mod test_support;
+
+mod construction;
+mod encoding;
+mod errors;
+mod views;
+
+pub use construction::{NativeDraft, NativeFloat, NativeMap, NativeValue, SimpleCode};
+pub use encoding::{CertifiedValue, EncodedValue, Form, FormProfile, NativeMeasures, NativeReading};
+pub use errors::{DraftError, DraftObligation, FormError, FormFailure, NativeError, ReadError};
+pub use views::{ArrayView, BytesView, EntryView, MapView, NativeContent, NativeView, TextView};
+
+/// Shared vocabulary for facilities with accounted entries (´[DESIGN-def:compatibility:public-homes-pn-operation-account]´).
+pub mod operation {
+    pub use pn_operation_account::{
+        Allowance, CostFormula, CoverageStatus, Dimension, Disposition, EntryRole, EventPlace, HostWorkEntry, InitialSpent,
+        InvalidDescription, ItemPlace, Judgment, Limit, Natural, Occurrence, PathStep, QuestionOrder, Raise, RootLevel,
+        SettledPlace, SizeRefusal, SubjectRoot, SupplierPublication,
+    };
+}
+
+// Justified: Only operations awaiting their bodies call this function.
+#[expect(clippy::unimplemented, reason = "Native operations await their bodies")]
+fn unwritten<T, R>(_operands: T) -> R {
+    unimplemented!()
+}
+
+// Justified: The constant constructor must judge the supplied code.
+#[expect(clippy::unimplemented, reason = "Simple code validation awaits its body")]
+const fn unwritten_code(_code: u8) -> ! {
+    unimplemented!()
+}
+
+// Entry faults show what their calls lend. A draft identifies itself and shows its declaration.
+// An encoding shows its octets without interpreting them. Finished content shows its presentation
+// (´[DESIGN-dec:cbor:native-debug-text]´).
+macro_rules! native_debug {
+    ($($kind:ty),+ $(,)?) => {
+        $(
+            impl core::fmt::Debug for $kind {
+                fn fmt(&self, receiver: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+                    unwritten((self, receiver))
+                }
+            }
+        )+
+    };
+}
+
+native_debug!(
+    ReadError,
+    DraftError,
+    FormError,
+    NativeDraft<'_>,
+    NativeValue,
+    NativeMap,
+    CertifiedValue<'_>,
+    EncodedValue<'_>,
+    NativeReading<'_>,
+    NativeView<'_>,
+    NativeContent<'_>,
+    ArrayView<'_>,
+    MapView<'_>,
+    EntryView<'_>,
+    BytesView<'_>,
+    TextView<'_>,
+);
+
+macro_rules! presentation_equality {
+    ($($kind:ty),+ $(,)?) => {
+        $(
+            impl PartialEq for $kind {
+                fn eq(&self, other: &Self) -> bool {
+                    unwritten((self, other))
+                }
+            }
+            impl Eq for $kind {}
+        )+
+    };
+}
+
+presentation_equality!(NativeValue, NativeMap, NativeView<'_>);

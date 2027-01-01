@@ -255,6 +255,7 @@ checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
 name = "pn-cbor-serde"
 version = "0.0.0"
 dependencies = [
+ "pn-operation-account",
  "serde_core",
  "thiserror",
  "tracing",

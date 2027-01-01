@@ -54,6 +54,7 @@ may_cite = [
   { owner = "CBORSERDE", target = "CLICOMMON" },
   { owner = "CBORSERDE", target = "DESIGN" },
   { owner = "CBORSERDE", target = "DOCDERIVE" },
+  { owner = "CBORSERDE", target = "OPERATIONACCOUNT" },
   { owner = "CBORSERDE", target = "PEERNETWORK" },
   { owner = "CBORSERDE", target = "PLAN" },
   { owner = "CBORSERDE", target = "TESTKIT" },

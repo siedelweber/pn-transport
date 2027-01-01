@@ -1040,6 +1040,7 @@ version = "0.0.0"
 dependencies = [
  "cli-common",
  "pn-document-derive",
+ "pn-operation-account",
  "pn-testkit",
  "proptest",
  "serde",

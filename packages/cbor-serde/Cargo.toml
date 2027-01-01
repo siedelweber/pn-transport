@@ -71,6 +71,7 @@ value = ["alloc", "dep:tracing", "dep:thiserror"]
 test-support = ["value"]
 
 [dependencies]
+pn-operation-account.workspace = true
 serde_core = { workspace = true, optional = true }
 tracing = { workspace = true, optional = true }
 thiserror = { workspace = true, optional = true }
