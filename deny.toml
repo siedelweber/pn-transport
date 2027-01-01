@@ -128,6 +128,7 @@ allow = [
   { name = "pn-testkit", version = "=0.1.0" },
   { name = "pn-transport-test-fixtures", version = "=0.0.0" },
   { name = "pn-operation-account", version = "=0.0.0" },
+  { name = "pn-sdl-serde", version = "=0.0.0" },
   { name = "pn-transport-test-data", version = "=0.0.0" },
   { name = "portable-atomic", version = "=1.15.0" },
   { name = "ppv-lite86", version = "=0.2.21" },

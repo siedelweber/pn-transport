@@ -1,0 +1,14 @@
+[package]
+name = "pn-sdl-serde"
+description = "Authored and finished GraphQL schema syntax"
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []

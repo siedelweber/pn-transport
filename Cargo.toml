@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["packages/cbor-serde", "packages/cddl-serde", "packages/document", "packages/document-derive", "packages/envelope", "packages/interchange", "packages/hash", "packages/graphql-cbor", "packages/operation-account", "packages/transport-test-data", "testing/fixtures"]
+members = ["packages/cbor-serde", "packages/cddl-serde", "packages/document", "packages/document-derive", "packages/envelope", "packages/interchange", "packages/hash", "packages/graphql-cbor", "packages/operation-account", "packages/sdl-serde", "packages/transport-test-data", "testing/fixtures"]
 exclude = ["packages/interchange/fuzz"]
 
 [workspace.package]

@@ -1133,6 +1133,10 @@ name = "pn-operation-account"
 version = "0.0.0"
 
 [[package]]
+name = "pn-sdl-serde"
+version = "0.0.0"
+
+[[package]]
 name = "pn-testkit"
 version = "0.1.0"
 source = "git+https://github.com/siedelweber/pn-common?rev=887b5d9d01ed853dc193c90a5214309453603b68#887b5d9d01ed853dc193c90a5214309453603b68"
