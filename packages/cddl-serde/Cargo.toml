@@ -61,5 +61,6 @@ useless_let_if_seq = "allow"
 literal_string_with_formatting_args = "allow"
 
 [dependencies]
+pn-operation-account.workspace = true
 thiserror.workspace = true
 

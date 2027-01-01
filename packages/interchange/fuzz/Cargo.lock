@@ -264,6 +264,7 @@ dependencies = [
 name = "pn-cddl-serde"
 version = "0.0.0"
 dependencies = [
+ "pn-operation-account",
  "thiserror",
 ]
 
@@ -307,6 +308,10 @@ dependencies = [
  "libfuzzer-sys",
  "pn-interchange",
 ]
+
+[[package]]
+name = "pn-operation-account"
+version = "0.0.0"
 
 [[package]]
 name = "proc-macro2"

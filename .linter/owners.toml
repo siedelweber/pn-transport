@@ -58,6 +58,7 @@ may_cite = [
   { owner = "CBORSERDE", target = "PLAN" },
   { owner = "CBORSERDE", target = "TESTKIT" },
   { owner = "CDDLSERDE", target = "DESIGN" },
+  { owner = "CDDLSERDE", target = "OPERATIONACCOUNT" },
   { owner = "CDDLSERDE", target = "PEERNETWORK" },
   { owner = "CDDLSERDE", target = "PLAN" },
   { owner = "DESIGN", target = "CONCEPT" },
