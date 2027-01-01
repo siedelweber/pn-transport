@@ -207,14 +207,8 @@ pub struct SizeRefusal;
 
 impl fmt::Display for SizeRefusal {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        unwritten((self, formatter))
+        crate::unwritten((self, formatter))
     }
 }
 
 impl core::error::Error for SizeRefusal {}
-
-// Justified: Only signatures awaiting their bodies call this function.
-#[expect(clippy::unimplemented, reason = "Formatting awaits its body")]
-fn unwritten<T>(_operands: T) -> ! {
-    unimplemented!()
-}

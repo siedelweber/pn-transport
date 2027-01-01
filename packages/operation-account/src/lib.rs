@@ -1,5 +1,5 @@
-//! Exact quantities, account selections and supplier publications shared by
-//! facilities with accounted entries (´[DESIGN-dec:operation:vocabulary-and-provider-home]´).
+//! Exact quantities, account selections, supplier publications, occurrence
+//! coordinates and the shared vocabulary of findings (´[DESIGN-dec:operation:vocabulary-and-provider-home]´).
 //!
 //! A limit gives permission. The host states an initial amount for work or
 //! invocations. It counts as spent and certifies no earlier work
@@ -14,3 +14,17 @@ mod publication;
 
 pub use numbers::{Allowance, Dimension, HostWorkEntry, InitialSpent, Limit, Natural, Raise, SizeRefusal};
 pub use publication::{CostFormula, SupplierPublication};
+
+mod judgment;
+mod occurrence;
+mod place;
+
+pub use judgment::{CoverageStatus, Disposition, EntryRole, InvalidDescription, Judgment};
+pub use occurrence::{Occurrence, PathStep, RootLevel, SubjectRoot};
+pub use place::{EventPlace, ItemPlace, QuestionOrder, SettledPlace};
+
+// Justified: Only signatures awaiting their bodies call this function.
+#[expect(clippy::unimplemented, reason = "Formatting and comparisons await their bodies")]
+fn unwritten<T>(_operands: T) -> ! {
+    unimplemented!()
+}
