@@ -1,5 +1,9 @@
-//! Exact quantities, account selections, supplier publications, occurrence
-//! coordinates and the shared vocabulary of findings (´[DESIGN-dec:operation:vocabulary-and-provider-home]´).
+//! Exact quantities, account selections, supplier publications, size refusals,
+//! occurrences, places, designations, entry roles, invalid descriptions,
+//! dispositions, coverage, the common part of a finding and refusal identities
+//! (´[DESIGN-dec:operation:vocabulary-and-provider-home]´)
+//! (´[DESIGN-def:compatibility:public-homes-pn-operation-account]´)
+//! (´[DESIGN-dec:operation:export-after-refusal]´).
 //!
 //! A limit gives permission. The host states an initial amount for work or
 //! invocations. It counts as spent and certifies no earlier work
@@ -15,13 +19,21 @@ mod publication;
 pub use numbers::{Allowance, Dimension, HostWorkEntry, InitialSpent, Limit, Natural, Raise, SizeRefusal};
 pub use publication::{CostFormula, SupplierPublication};
 
+mod coverage;
+mod finding;
 mod judgment;
 mod occurrence;
 mod place;
+mod refusal;
 
+pub use coverage::{
+    Blocker, CoverageDesignation, CoveragePlace, CoverageRequest, CoverageUnit, Obligation, RequestOrigin, RequestPlace,
+};
+pub use finding::CommonFinding;
 pub use judgment::{CoverageStatus, Disposition, EntryRole, InvalidDescription, Judgment};
 pub use occurrence::{Occurrence, PathStep, RootLevel, SubjectRoot};
 pub use place::{EventPlace, ItemPlace, QuestionOrder, SettledPlace};
+pub use refusal::RefusalIdentity;
 
 // Justified: Only signatures awaiting their bodies call this function.
 #[expect(clippy::unimplemented, reason = "Formatting and comparisons await their bodies")]

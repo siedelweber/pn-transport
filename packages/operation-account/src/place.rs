@@ -156,11 +156,12 @@ impl fmt::Debug for ItemPlace {
     }
 }
 
-/// The leading coordinate of a settled finding within one operation
-/// (´[DESIGN-dec:operation:question-order-place]´).
+/// The leading coordinate of a finding in settled order or the place of a coverage request
+/// (´[DESIGN-dec:operation:question-order-place]´)
+/// (´[DESIGN-dec:operation:coverage-unit-readings]´).
 ///
-/// In the fallback a host knows only that the place is settled and
-/// belongs to none of the three known cases. An external match needs a fallback
+/// A request can still be unsettled at this place. The fallback puts it
+/// outside the known cases of root, event and item. An external match needs a fallback
 /// (´[DESIGN-verif:compatibility:public-alternative-controls]´).
 ///
 /// ```
@@ -246,7 +247,7 @@ impl fmt::Debug for ItemPlace {
 #[derive(Debug)]
 #[non_exhaustive]
 pub enum SettledPlace {
-    /// A finding belonging to neither an event nor a session item.
+    /// Neither a subscription event nor a receiving session item.
     Root,
     /// The logical place lent with a subscription event.
     Event(EventPlace),
@@ -258,7 +259,7 @@ pub enum SettledPlace {
 /// (´[DESIGN-dec:operation:question-order-place]´).
 ///
 /// Matching the outer choice needs no default. Looking inside the
-/// settled coordinate requires one (´[DESIGN-verif:compatibility:public-alternative-controls]´).
+/// coordinate requires one (´[DESIGN-verif:compatibility:public-alternative-controls]´).
 ///
 /// ```
 /// use pn_operation_account::{QuestionOrder, SettledPlace};

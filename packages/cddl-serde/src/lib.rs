@@ -613,9 +613,10 @@ mod schema;
 /// Shared vocabulary for accounted operations (´[DESIGN-def:compatibility:public-homes-pn-operation-account]´).
 pub mod operation {
     pub use pn_operation_account::{
-        Allowance, CostFormula, CoverageStatus, Dimension, Disposition, EntryRole, EventPlace, HostWorkEntry, InitialSpent,
-        InvalidDescription, ItemPlace, Judgment, Limit, Natural, Occurrence, PathStep, QuestionOrder, Raise, RootLevel,
-        SettledPlace, SizeRefusal, SubjectRoot, SupplierPublication,
+        Allowance, Blocker, CommonFinding, CostFormula, CoverageDesignation, CoveragePlace, CoverageRequest, CoverageStatus,
+        CoverageUnit, Dimension, Disposition, EntryRole, EventPlace, HostWorkEntry, InitialSpent, InvalidDescription, ItemPlace,
+        Judgment, Limit, Natural, Obligation, Occurrence, PathStep, QuestionOrder, Raise, RefusalIdentity, RequestOrigin,
+        RequestPlace, RootLevel, SettledPlace, SizeRefusal, SubjectRoot, SupplierPublication,
     };
 }
 
