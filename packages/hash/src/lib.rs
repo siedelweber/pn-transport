@@ -1,6 +1,6 @@
 //! Independent byte hashing.
 //!
-//! No library in this tree uses [`protocol`] yet. Document naming uses [`Hasher`]
+//! `pn-adapters` uses [`protocol`] to declare supplied hash algorithms. Document naming uses [`Hasher`]
 //! (´def:hash:legacy´). Admission of a supplied algorithm uses [`ByteAlgorithm`] and
 //! [`ByteHashState`] and computes no name (´def:hash:built-byte-interface´).
 

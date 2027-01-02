@@ -14,4 +14,5 @@ workspace = true
 default = []
 
 [dependencies]
+pn-hash.workspace = true
 pn-operation-account.workspace = true

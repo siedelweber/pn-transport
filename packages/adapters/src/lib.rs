@@ -3,11 +3,14 @@
 //!
 //! A failed begin states which owner, if any, comes back. A session keeps its duty across
 //! a borrowing call (´[DESIGN-sig:operation:source-wire-custody]´).
+//!
+//! A supplied hash binds a byte algorithm to its declaration (´[DESIGN-sig:adapters:hash-binding]´).
 
 mod erased;
 mod erased_sink;
 mod erased_source;
 mod erased_wire;
+mod hash;
 mod open;
 mod returns;
 mod sink;
@@ -32,6 +35,7 @@ pub use erased_wire::{
     SendErasedExchangeConsumeClose, SendErasedExchangeRetainedClose, SendErasedExchangeSession, SendErasedOpenExchange,
     SendErasedWire,
 };
+pub use hash::{ErasedHashBinding, HashBinding};
 pub use open::{OpenSession, SessionEnd};
 
 /// Shared operation vocabulary (´[DESIGN-dec:operation:vocabulary-and-provider-home]´).

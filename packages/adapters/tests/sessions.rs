@@ -1,4 +1,4 @@
-//! Closing interfaces of a receiving session and a source (´[DESIGN-sig:operation:erased-adapters]´).
+//! Erased wire and source closes and sendable octets (´[DESIGN-sig:operation:erased-adapters]´).
 
 use core::fmt::Display;
 use pn_adapters::{

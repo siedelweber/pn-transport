@@ -87,6 +87,7 @@ may_cite = [
   { owner = "ENVELOPE", target = "RECORDS" },
   { owner = "GRAPHQLCBOR", target = "DESIGN" },
   { owner = "ADAPTERS", target = "DESIGN" },
+  { owner = "ADAPTERS", target = "HASH" },
   { owner = "ADAPTERS", target = "OPERATIONACCOUNT" },
   { owner = "OPERATIONACCOUNT", target = "DESIGN" },
   { owner = "SDLSERDE", target = "DESIGN" },
