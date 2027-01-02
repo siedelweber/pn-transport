@@ -1,13 +1,12 @@
 //! Declared and finished native content (´[DESIGN-dec:cbor:native-content-types]´).
 
 use std::borrow::Cow;
+use std::collections::LinkedList;
 
 use crate::{NativeView, operation::Natural, unwritten};
 
 /// Content declared without judging its arguments or payloads (´[DESIGN-sig:cbor:native-draft-constructors]´).
 pub struct NativeDraft<'a> {
-    // Justified: No operation yet reads a draft declaration.
-    #[cfg_attr(not(test), expect(dead_code, reason = "Draft judgment awaits its body"))]
     declaration: Draft<'a>,
 }
 
@@ -24,13 +23,14 @@ enum Draft<'a> {
     Value(NativeValue),
     Map(NativeMap),
     View(NativeView<'a>),
+    Group(Groups<NativeDraft<'a>, Natural>),
 }
 
 /// A finished native value that owns its content (´[DESIGN-dec:cbor:native-content-types]´).
 ///
 /// An array of finished items takes no draft (´[DESIGN-verif:cbor:native-interface-witnesses]´).
 ///
-/// ```no_run
+/// ```
 /// use pn_cbor_serde::{NativeDraft, NativeValue};
 /// let _ = NativeValue::array(vec![NativeValue::null()]);
 /// ```
@@ -42,7 +42,7 @@ enum Draft<'a> {
 ///
 /// An array takes the vector itself.
 ///
-/// ```no_run
+/// ```
 /// use pn_cbor_serde::{NativeDraft, NativeValue};
 /// let _ = NativeValue::array(vec![NativeValue::null()]);
 /// ```
@@ -54,7 +54,7 @@ enum Draft<'a> {
 ///
 /// An option has no conversion.
 ///
-/// ```no_run
+/// ```
 /// use pn_cbor_serde::{NativeDraft, NativeValue};
 /// let _ = NativeValue::from(true);
 /// ```
@@ -67,7 +67,7 @@ enum Draft<'a> {
 /// A vector is accepted directly. A caller with another owner converts it explicitly
 /// (´[DESIGN-verif:compatibility:public-held-value-contracts]´).
 ///
-/// ```no_run
+/// ```
 /// use pn_cbor_serde::NativeValue;
 /// struct Octets(Vec<u8>);
 /// impl From<Octets> for Vec<u8> {
@@ -123,7 +123,7 @@ enum Draft<'a> {
 /// A view implements `Clone`. The finished owner has no `Clone` because a copy can fail for size
 /// (´[DESIGN-sig:cbor:native-view-calls]´).
 ///
-/// ```no_run
+/// ```
 /// use pn_cbor_serde::NativeValue;
 /// let value = NativeValue::null();
 /// let _ = value.root().clone();
@@ -146,15 +146,55 @@ pub(super) enum Payload {
     Bytes(Vec<u8>),
     Text(String),
     Map(NativeMap),
+    Group(Groups<NativeValue, u64>),
     Null,
     Simple(SimpleCode),
 }
 
 /// A finished value with a map at the root (´[DESIGN-dec:cbor:native-content-types]´).
 pub struct NativeMap {
-    // Justified: The retained operands await their observations.
-    #[cfg_attr(not(test), expect(dead_code, reason = "The retained operands have no reader yet"))]
-    entries: Vec<(NativeValue, NativeValue)>,
+    entries: Groups<NativeValue, u64>,
+}
+
+// Each group owns the original vector or the single tagged child. In preorder,
+// each compound child of the same kind of owner leaves its groups in the
+// enclosing list. A finished value or map inside a draft keeps its own full
+// list. Release crosses that boundary at most once (´[DESIGN-dec:cbor:native-backing]´).
+// Splicing keeps each vector without one allocation for all descendants
+// (´[DESIGN-dec:cbor:native-finished-constructors]´) (´[DESIGN-rule:execution:plain-value-extent]´).
+pub(super) type Groups<T, N> = LinkedList<Group<T, N>>;
+
+pub(super) enum Group<T, N> {
+    Array(Vec<T>),
+    Map(Vec<(T, T)>),
+    Tag(N, T),
+}
+
+impl<T, N> Group<T, N> {
+    fn store(mut self, take: fn(&mut T) -> Option<&mut Groups<T, N>>) -> Groups<T, N> {
+        let mut groups = Groups::new();
+        let mut append = |child: &mut T| {
+            if let Some(children) = take(child) {
+                groups.append(children);
+            }
+        };
+        match &mut self {
+            Self::Array(items) => {
+                for item in items {
+                    append(item);
+                }
+            }
+            Self::Map(entries) => {
+                for (key, value) in entries {
+                    append(key);
+                    append(value);
+                }
+            }
+            Self::Tag(_, child) => append(child),
+        }
+        groups.push_front(self);
+        groups
+    }
 }
 
 /// The width and retained bits of a native float (´[DESIGN-dec:cbor:native-finished-constructors]´).
@@ -205,6 +245,13 @@ impl SimpleCode {
 }
 
 impl<'a> NativeDraft<'a> {
+    fn groups(&mut self) -> Option<&mut Groups<Self, Natural>> {
+        match &mut self.declaration {
+            Draft::Group(groups) => Some(groups),
+            _ => None,
+        }
+    }
+
     /// Declares an unsigned integer (´[DESIGN-sig:cbor:native-draft-constructors]´).
     #[must_use]
     pub fn unsigned(argument: Natural) -> Self {
@@ -248,19 +295,25 @@ impl<'a> NativeDraft<'a> {
     /// Takes the array items in order (´[DESIGN-sig:cbor:native-draft-constructors]´).
     #[must_use]
     pub fn array(items: Vec<NativeDraft<'a>>) -> Self {
-        unwritten(items)
+        Self {
+            declaration: Draft::Group(Group::Array(items).store(Self::groups)),
+        }
     }
 
     /// Declares the map entries in order (´[DESIGN-sig:cbor:native-draft-constructors]´).
     #[must_use]
     pub fn map(entries: Vec<(NativeDraft<'a>, NativeDraft<'a>)>) -> Self {
-        unwritten(entries)
+        Self {
+            declaration: Draft::Group(Group::Map(entries).store(Self::groups)),
+        }
     }
 
     /// Gives a tag its number and one child (´[DESIGN-sig:cbor:native-draft-constructors]´).
     #[must_use]
     pub fn tag(number: Natural, child: NativeDraft<'a>) -> Self {
-        unwritten((number, child))
+        Self {
+            declaration: Draft::Group(Group::Tag(number, child).store(Self::groups)),
+        }
     }
 
     /// Takes a simple code (´[DESIGN-sig:cbor:native-draft-constructors]´).
@@ -282,6 +335,14 @@ impl<'a> NativeDraft<'a> {
 }
 
 impl NativeValue {
+    fn groups(&mut self) -> Option<&mut Groups<Self, u64>> {
+        match &mut self.0 {
+            Payload::Group(groups) => Some(groups),
+            Payload::Map(map) => Some(&mut map.entries),
+            _ => None,
+        }
+    }
+
     /// Gives the integer −1 minus the argument (´[DESIGN-dec:cbor:native-finished-constructors]´).
     #[must_use]
     pub fn negative(argument: u64) -> Self {
@@ -309,13 +370,13 @@ impl NativeValue {
     /// Takes the array items in order (´[DESIGN-dec:cbor:native-finished-constructors]´).
     #[must_use]
     pub fn array(items: Vec<NativeValue>) -> Self {
-        unwritten(items)
+        Self(Payload::Group(Group::Array(items).store(Self::groups)))
     }
 
     /// Gives a tag its number and one child (´[DESIGN-dec:cbor:native-finished-constructors]´).
     #[must_use]
     pub fn tag(number: u64, child: NativeValue) -> Self {
-        unwritten((number, child))
+        Self(Payload::Group(Group::Tag(number, child).store(Self::groups)))
     }
 
     /// Gives the null value (´[DESIGN-dec:cbor:native-finished-constructors]´).
@@ -341,7 +402,9 @@ impl NativeMap {
     /// Takes the entries in order, preserving repeated keys (´[DESIGN-dec:cbor:native-finished-constructors]´).
     #[must_use]
     pub fn new(entries: Vec<(NativeValue, NativeValue)>) -> Self {
-        unwritten(entries)
+        Self {
+            entries: Group::Map(entries).store(NativeValue::groups),
+        }
     }
 }
 
@@ -419,7 +482,26 @@ macro_rules! converted_values {
     };
 }
 
-converted_values!(i8, i16, i32, i64, f32, f64, &str);
+converted_values!(i8, i16, i32, i64);
+
+impl From<f32> for NativeValue {
+    fn from(value: f32) -> Self {
+        Self::float(NativeFloat::Single(value.to_bits()))
+    }
+}
+
+impl From<f64> for NativeValue {
+    fn from(value: f64) -> Self {
+        Self::float(NativeFloat::Double(value.to_bits()))
+    }
+}
+
+impl From<&str> for NativeValue {
+    fn from(value: &str) -> Self {
+        // The owner must copy the entire lent text (´[DESIGN-dec:cbor:native-content-types]´).
+        unwritten(value)
+    }
+}
 
 impl TryFrom<NativeValue> for NativeMap {
     type Error = NativeValue;
@@ -436,8 +518,192 @@ mod tests {
 
     use std::borrow::Cow;
 
-    use super::{Draft, NativeDraft, NativeFloat, NativeMap, NativeValue, Payload, SimpleCode};
+    use super::{Draft, Group, NativeDraft, NativeFloat, NativeMap, NativeValue, Payload, SimpleCode};
+
+    /// Both machine widths keep negative zero and NaN payloads (´[DESIGN-def:cbor:native-values-float-bits]´).
+    /// ´test:unit:native-float-conversions-preserve-width-and-bits´
+    #[test]
+    fn native_float_conversions_preserve_width_and_bits() {
+        for bits in [0x8000_0000, 0xffc1_2345] {
+            assert!(
+                matches!(NativeValue::from(f32::from_bits(bits)).0,
+                Payload::Float(NativeFloat::Single(raw)) if raw == bits),
+                "binary32 {bits:x}"
+            );
+        }
+        for bits in [0x8000_0000_0000_0000, 0xfff8_7654_3210_abcd] {
+            assert!(
+                matches!(NativeValue::from(f64::from_bits(bits)).0,
+                Payload::Float(NativeFloat::Double(raw)) if raw == bits),
+                "binary64 {bits:x}"
+            );
+        }
+    }
+
+    /// Array children precede their siblings and a map key precedes its value.
+    /// ´test:unit:native-array-retains-compound-children-in-preorder´
+    #[test]
+    fn native_array_retains_compound_children_in_preorder() -> Result<(), &'static str> {
+        let key = NativeValue::array(vec![1_u64.into()]);
+        let value = NativeValue::array(vec![2_u64.into(), 2_u64.into()]);
+        let map = NativeMap::new(vec![(key, value)]);
+        let outer = NativeValue::array(vec![
+            NativeValue::array(vec![0_u64.into()]),
+            NativeValue::from(map),
+            NativeValue::tag(7, NativeValue::null()),
+        ]);
+        let Payload::Group(groups) = outer.0 else {
+            return Err("missing outer array");
+        };
+        let mut held = groups.iter();
+        assert!(
+            matches!(held.next(), Some(Group::Array(items)) if matches!(items.as_slice(),
+            [NativeValue(Payload::Group(a)), NativeValue(Payload::Map(m)), NativeValue(Payload::Group(t))]
+            if a.is_empty() && m.entries.is_empty() && t.is_empty())),
+            "outer child kinds and detached lists"
+        );
+        assert!(
+            matches!(held.next(), Some(Group::Array(items)) if matches!(items.as_slice(),
+            [NativeValue(Payload::Unsigned(0))])),
+            "first array"
+        );
+        assert!(
+            matches!(held.next(), Some(Group::Map(entries)) if matches!(entries.as_slice(),
+            [(NativeValue(Payload::Group(k)), NativeValue(Payload::Group(v)))] if k.is_empty() && v.is_empty())),
+            "map with two compound operands"
+        );
+        assert!(
+            matches!(held.next(), Some(Group::Array(items)) if matches!(items.as_slice(),
+            [NativeValue(Payload::Unsigned(1))])),
+            "array key"
+        );
+        assert!(
+            matches!(held.next(), Some(Group::Array(items)) if matches!(items.as_slice(),
+            [NativeValue(Payload::Unsigned(2)), NativeValue(Payload::Unsigned(2))])),
+            "array value"
+        );
+        assert!(
+            matches!(held.next(), Some(Group::Tag(7, NativeValue(Payload::Null)))),
+            "tag after map"
+        );
+        assert!(held.next().is_none(), "extra group after tag");
+        Ok(())
+    }
+
+    /// Deep arrays release across the draft and finished boundary (´[DESIGN-dec:cbor:native-backing]´).
+    /// ´test:unit:deep-draft-releases-nested-finished-arrays´
+    #[test]
+    fn deep_draft_releases_nested_finished_arrays() -> Result<(), &'static str> {
+        let depth = 100_000;
+        let mut value = NativeValue::null();
+        for _ in 0..depth {
+            value = NativeValue::array(vec![value]);
+        }
+        let mut draft = NativeDraft::from(value);
+        for _ in 0..depth {
+            draft = NativeDraft::array(vec![draft]);
+        }
+        let Draft::Group(groups) = &draft.declaration else {
+            return Err("missing draft arrays");
+        };
+        assert_eq!(groups.len(), depth, "draft depth");
+        let Some(Group::Array(items)) = groups.back() else {
+            return Err("missing innermost draft array");
+        };
+        assert!(
+            matches!(items.as_slice(), [NativeDraft { declaration: Draft::Value(NativeValue(Payload::Group(inner))) }]
+            if inner.len() == depth),
+            "finished arrays retain their own depth"
+        );
+        drop(draft);
+        Ok(())
+    }
     use crate::operation::Natural;
+
+    /// Nested drafts retain the supplied vectors, invalid codes and tag numbers.
+    /// ´test:unit:draft-groups-retain-unjudged-children´
+    #[test]
+    fn draft_groups_retain_unjudged_children() -> Result<(), &'static str> {
+        let items = vec![NativeDraft::simple(24_u64.into()), NativeDraft::utf8(Cow::Borrowed(&[0xff]))];
+        let first = items.as_ptr();
+        let array = NativeDraft::array(items);
+        let entries = vec![(NativeDraft::unsigned(7_u64.into()), array)];
+        let pair = entries.as_ptr();
+        let map = NativeDraft::map(entries);
+        let draft = NativeDraft::tag(42_u64.into(), map);
+        let Draft::Group(groups) = draft.declaration else {
+            return Err("expected a compound draft");
+        };
+        let mut held = groups.iter();
+        assert!(
+            matches!(held.next(), Some(Group::Tag(number, NativeDraft { declaration: Draft::Group(rest) }))
+            if *number == Natural::from(42_u64) && rest.is_empty()),
+            "tag number and map child"
+        );
+        assert!(
+            matches!(held.next(), Some(Group::Map(pairs))
+            if pairs.as_ptr() == pair && matches!(pairs.as_slice(),
+                [(NativeDraft { declaration: Draft::Unsigned(key) }, NativeDraft { declaration: Draft::Group(rest) })]
+                if *key == Natural::from(7_u64) && rest.is_empty())),
+            "original map pair with array value"
+        );
+        assert!(
+            matches!(held.next(), Some(Group::Array(values))
+            if values.as_ptr() == first && matches!(values.as_slice(),
+                [NativeDraft { declaration: Draft::Simple(code) }, NativeDraft { declaration: Draft::Utf8(Cow::Borrowed([0xff])) }]
+                if *code == Natural::from(24_u64))),
+            "array with reserved code and invalid UTF-8"
+        );
+        assert!(held.next().is_none(), "extra draft group");
+        Ok(())
+    }
+
+    /// Finished groups retain duplicate keys and both branches in presentation order.
+    /// ´test:unit:finished-groups-retain-repeated-keys-and-children´
+    #[test]
+    fn finished_groups_retain_repeated_keys_and_children() -> Result<(), &'static str> {
+        let items = vec![NativeValue::negative(9), NativeValue::null()];
+        let first = items.as_ptr();
+        let entries = vec![
+            (NativeValue::from(true), NativeValue::array(items)),
+            (NativeValue::from(true), NativeValue::tag(5, NativeValue::undefined())),
+        ];
+        let pair = entries.as_ptr();
+        let map = NativeMap::new(entries);
+        let outer = NativeValue::tag(u64::MAX, NativeValue::from(map));
+        let Payload::Group(groups) = outer.0 else {
+            return Err("expected a compound value");
+        };
+        let mut held = groups.iter();
+        assert!(
+            matches!(held.next(), Some(Group::Tag(u64::MAX, NativeValue(Payload::Map(map))))
+            if map.entries.is_empty()),
+            "outer tag and map"
+        );
+        assert!(
+            matches!(held.next(), Some(Group::Map(pairs))
+            if pairs.as_ptr() == pair && matches!(pairs.as_slice(), [
+                (NativeValue(Payload::Boolean(true)), NativeValue(Payload::Group(left))),
+                (NativeValue(Payload::Boolean(true)), NativeValue(Payload::Group(right))),
+            ] if left.is_empty() && right.is_empty())),
+            "both keys and child links"
+        );
+        assert!(
+            matches!(held.next(), Some(Group::Array(values))
+            if values.as_ptr() == first && matches!(values.as_slice(),
+                [NativeValue(Payload::Negative(9)), NativeValue(Payload::Null)])),
+            "first value and item order"
+        );
+        assert!(
+            matches!(
+                held.next(),
+                Some(Group::Tag(5, NativeValue(Payload::Simple(SimpleCode::UNDEFINED))))
+            ),
+            "second value and tag child"
+        );
+        assert!(held.next().is_none(), "extra finished group");
+        Ok(())
+    }
 
     /// Draft construction retains the arguments even when validation will fail.
     /// ´test:unit:native-drafts-retain-unjudged-numbers-and-octets´
@@ -529,7 +795,7 @@ mod tests {
     /// ´test:unit:native-map-root-lends-held-map´
     #[test]
     fn native_map_root_lends_held_map() {
-        let map = NativeMap { entries: Vec::new() };
+        let map = NativeMap::new(Vec::new());
         assert!(map.root().points_to_map(&map), "root must lend the map itself");
     }
 
@@ -546,12 +812,15 @@ mod tests {
             matches!(NativeDraft::from(item).declaration, Draft::Value(NativeValue(Payload::Null))),
             "owned null"
         );
-        let map = NativeMap { entries: Vec::new() };
+        let map = NativeMap::new(Vec::new());
         assert!(
-            matches!(NativeDraft::from(map).declaration, Draft::Map(m) if m.entries.is_empty()),
+            matches!(NativeDraft::from(map).declaration, Draft::Map(m) if matches!(m.entries.front(), Some(Group::Map(entries)) if entries.is_empty())),
             "empty map draft"
         );
-        let value = NativeValue::from(NativeMap { entries: Vec::new() });
-        assert!(matches!(value.0, Payload::Map(m) if m.entries.is_empty()), "empty map value");
+        let value = NativeValue::from(NativeMap::new(Vec::new()));
+        assert!(
+            matches!(value.0, Payload::Map(m) if matches!(m.entries.front(), Some(Group::Map(entries)) if entries.is_empty())),
+            "empty map value"
+        );
     }
 }

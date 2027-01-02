@@ -174,8 +174,26 @@ pub struct Definition {
 impl Definition {
     /// The selected declaration or extension.
     #[must_use]
+    // Justified: The public signature gives no promise of constant evaluation.
+    #[expect(clippy::missing_const_for_fn, reason = "The signature omits const")]
     pub fn value(&self) -> DefinitionChoice<'_> {
-        crate::unwritten(&self.value)
+        match &self.value {
+            HeldDefinitionChoice::SchemaDefinition(node) => DefinitionChoice::SchemaDefinition(node),
+            HeldDefinitionChoice::SchemaExtension(node) => DefinitionChoice::SchemaExtension(node),
+            HeldDefinitionChoice::ScalarDefinition(node) => DefinitionChoice::ScalarDefinition(node),
+            HeldDefinitionChoice::ScalarExtension(node) => DefinitionChoice::ScalarExtension(node),
+            HeldDefinitionChoice::ObjectDefinition(node) => DefinitionChoice::ObjectDefinition(node),
+            HeldDefinitionChoice::ObjectExtension(node) => DefinitionChoice::ObjectExtension(node),
+            HeldDefinitionChoice::InterfaceDefinition(node) => DefinitionChoice::InterfaceDefinition(node),
+            HeldDefinitionChoice::InterfaceExtension(node) => DefinitionChoice::InterfaceExtension(node),
+            HeldDefinitionChoice::UnionDefinition(node) => DefinitionChoice::UnionDefinition(node),
+            HeldDefinitionChoice::UnionExtension(node) => DefinitionChoice::UnionExtension(node),
+            HeldDefinitionChoice::EnumDefinition(node) => DefinitionChoice::EnumDefinition(node),
+            HeldDefinitionChoice::EnumExtension(node) => DefinitionChoice::EnumExtension(node),
+            HeldDefinitionChoice::InputObjectDefinition(node) => DefinitionChoice::InputObjectDefinition(node),
+            HeldDefinitionChoice::InputObjectExtension(node) => DefinitionChoice::InputObjectExtension(node),
+            HeldDefinitionChoice::DirectiveDefinition(node) => DefinitionChoice::DirectiveDefinition(node),
+        }
     }
 
     /// Gives up this root with its content intact (´[DESIGN-dec:sdlserde:finished-model-change]´).
@@ -194,7 +212,11 @@ impl TypeReference {
     /// The selected name or outermost wrapper.
     #[must_use]
     pub fn value(&self) -> TypeChoice<'_> {
-        crate::unwritten(&self.value)
+        match &self.value {
+            HeldTypeChoice::Named(node) => TypeChoice::Named(node),
+            HeldTypeChoice::ListType(node) => TypeChoice::ListType(node),
+            HeldTypeChoice::NonNull(node) => TypeChoice::NonNull(node),
+        }
     }
 
     /// Gives up this root with its content intact (´[DESIGN-dec:sdlserde:finished-model-change]´).

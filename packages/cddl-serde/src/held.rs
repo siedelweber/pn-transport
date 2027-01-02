@@ -103,3 +103,25 @@ fn loan_points_to_the_stored_term() {
     let loan = Type1Ref { content: &value };
     assert!(core::ptr::eq(&raw const value, loan.content()), "Argument referent");
 }
+
+/// ´test:unit:sole-alternative-lends-only-the-unique-term´
+#[test]
+fn sole_alternative_lends_only_the_unique_term() {
+    let fragment = TypeFragment {
+        content: authored::TypeFragment {
+            body: body(),
+            comments: comments(),
+        },
+    };
+    let stored = &raw const fragment.content().body.alternatives.get()[0];
+    let loan = fragment.sole_type1();
+    assert!(
+        loan.is_some_and(|view| core::ptr::eq(view.content(), stored)),
+        "Single alternative must lend the stored term"
+    );
+
+    let mut pair = fragment.into_authored();
+    pair.body.alternatives.get_mut().push(argument());
+    let multiple = TypeFragment { content: pair };
+    assert!(multiple.sole_type1().is_none(), "Two alternatives must yield no sole term");
+}

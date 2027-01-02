@@ -89,7 +89,7 @@ impl TypeChild {
     /// Takes the child whole.
     #[must_use]
     pub fn new(content: TypeReference) -> Self {
-        crate::unwritten(content)
+        Self(Box::new(content))
     }
 
     /// Lends the child.
@@ -635,10 +635,10 @@ mod tests {
     #[test]
     fn both_wrappers_return_the_edited_child() {
         let list = ListType {
-            child: TypeChild(Box::new(named("A"))),
+            child: TypeChild::new(named("A")),
         };
         let required = NonNull {
-            child: TypeChild(Box::new(named("B"))),
+            child: TypeChild::new(named("B")),
         };
         for (mut child, before, after) in [(list.child, "A", "B"), (required.child, "B", "A")] {
             assert!(

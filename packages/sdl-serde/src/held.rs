@@ -87,6 +87,27 @@ fn document_lends_definitions_in_place() {
     );
 }
 
+/// ´test:unit:choices-lend-the-selected-nodes´
+#[test]
+fn choices_lend_the_selected_nodes() {
+    let definition = Definition {
+        value: HeldDefinitionChoice::ScalarDefinition(ScalarDefinition {
+            description: None,
+            name: "Text".into(),
+            directives: None,
+        }),
+    };
+    assert!(
+        matches!((&definition.value, definition.value()), (HeldDefinitionChoice::ScalarDefinition(node), DefinitionChoice::ScalarDefinition(loan)) if core::ptr::eq(node, loan)),
+        "Scalar definition in place"
+    );
+    let reference = named();
+    assert!(
+        matches!((&reference.value, reference.value()), (HeldTypeChoice::Named(node), TypeChoice::Named(loan)) if core::ptr::eq(node, loan)),
+        "Named type in place"
+    );
+}
+
 /// ´test:unit:names-lend-their-spelling´
 #[test]
 fn names_lend_their_spelling() {

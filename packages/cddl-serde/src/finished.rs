@@ -43,7 +43,10 @@ impl TypeFragment {
     /// Lends the single finished alternative when there is exactly one (´[DESIGN-sig:cddl:finished-reading]´).
     #[must_use]
     pub fn sole_type1(&self) -> Option<Type1Ref<'_>> {
-        crate::unwritten(self)
+        match self.content.body.alternatives.get().as_slice() {
+            [content] => Some(Type1Ref { content }),
+            _ => None,
+        }
     }
 }
 
