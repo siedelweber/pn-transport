@@ -1,6 +1,6 @@
 [package]
 name = "pn-adapters"
-description = "Native byte services and their host declarations"
+description = "Native and erased byte services and their host declarations"
 authors.workspace = true
 edition.workspace = true
 license.workspace = true
