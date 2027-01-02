@@ -2,6 +2,8 @@
 
 use std::sync::Arc;
 
+/// The operation account owns the three phases of a host close (´[DESIGN-sig:operation:native-sink]´).
+pub use pn_operation_account::CloseAuthority;
 use pn_operation_account::Natural;
 
 use crate::{CallFailure, ConsumerAdapter, Returned, SelectedClose, SendSelectedClose};
@@ -45,30 +47,6 @@ pub enum SinkState {
     Ended,
     /// The session failed.
     Failed,
-}
-
-/// Phase of the host's close (´[DESIGN-sig:operation:native-sink]´).
-///
-/// `CloseAuthority` divides all cases.
-///
-/// ```
-/// use pn_adapters::CloseAuthority;
-/// fn classify(value: CloseAuthority) -> u8 {
-///     match value {
-///         CloseAuthority::Unentered => 0,
-///         CloseAuthority::Entered => 1,
-///         CloseAuthority::Ended => 2,
-///     }
-/// }
-/// ```
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum CloseAuthority {
-    /// Close has yet to start.
-    Unentered,
-    /// Close is underway.
-    Entered,
-    /// Close has ended.
-    Ended,
 }
 
 /// Content, permissions and closing authority of an open sink session (´[DESIGN-sig:operation:native-sink]´).

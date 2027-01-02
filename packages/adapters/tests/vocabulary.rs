@@ -289,7 +289,11 @@ fn close_authority_keeps_each_case() {
         }
     }
 
-    assert_eq!(classify(CloseAuthority::Unentered), 0, "CloseAuthority case 0");
+    assert_eq!(
+        classify(pn_operation_account::CloseAuthority::Unentered),
+        0,
+        "CloseAuthority case 0"
+    );
     assert_eq!(classify(CloseAuthority::Entered), 1, "CloseAuthority case 1");
     assert_eq!(classify(CloseAuthority::Ended), 2, "CloseAuthority case 2");
 }

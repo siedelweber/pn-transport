@@ -239,6 +239,7 @@ fn erased_owners_lend_inputs() {
 fn operation_reexports_share_types() {
     fn same<T>(_: fn(T) -> T) {}
     same::<pn_adapters::operation::Allowance>(core::convert::identity::<pn_operation_account::Allowance>);
+    same::<pn_adapters::operation::CloseAuthority>(core::convert::identity::<pn_operation_account::CloseAuthority>);
     same::<pn_adapters::operation::Dimension>(core::convert::identity::<pn_operation_account::Dimension>);
     same::<pn_adapters::operation::HostWorkEntry>(core::convert::identity::<pn_operation_account::HostWorkEntry>);
     same::<pn_adapters::operation::InitialSpent>(core::convert::identity::<pn_operation_account::InitialSpent>);

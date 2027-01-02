@@ -820,7 +820,7 @@ impl Usage {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     //! Exact evidence at separate readings (´[DESIGN-def:operation:observations]´).
 
     use super::*;
@@ -857,11 +857,32 @@ mod tests {
         );
     }
 
-    /// The shared copy retains initial charges separately from reached work.
-    /// ´test:unit:usage-copy-keeps-initial-and-reached-apart´
-    #[test]
-    fn usage_copy_keeps_initial_and_reached_apart() {
-        let saved = Usage(Arc::new(Readings {
+    pub fn finished_reading() -> Usage {
+        let mut fixed = cancelled_evidence();
+        fixed.held.work = Natural::from(0_u64);
+        fixed.completion = Completion::Certified(Amounts {
+            work: Natural::from(5_u64),
+            invocations: Natural::from(2_u64),
+        });
+        fixed.curtailments.clear();
+        Usage(Arc::new(fixed))
+    }
+
+    pub fn cancelled_reading() -> Usage {
+        let mut fixed = cancelled_evidence();
+        fixed.spent.work = Natural::from(6_u64);
+        fixed.spent.invocations = Natural::from(2_u64);
+        fixed.held.work = Natural::from(4_u64);
+        fixed.held.invocations = Natural::from(1_u64);
+        fixed.completion = Completion::Reached(Amounts {
+            work: Natural::from(3_u64),
+            invocations: Natural::from(1_u64),
+        });
+        Usage(Arc::new(fixed))
+    }
+
+    fn cancelled_evidence() -> Readings {
+        Readings {
             schedule: ScheduleIdentity {
                 registration: Some((6, 2)),
                 suppliers: BTreeSet::from(["shape"]),
@@ -890,15 +911,22 @@ mod tests {
                 cause: CurtailmentCause::CancellationObserved,
                 spent: Amounts {
                     work: Natural::from(6_u64),
-                    invocations: Natural::from(1_u64),
+                    invocations: Natural::from(2_u64),
                 },
                 held: Amounts {
-                    work: Natural::from(2_u64),
-                    invocations: Natural::from(0_u64),
+                    work: Natural::from(4_u64),
+                    invocations: Natural::from(1_u64),
                 },
                 selection: selection(),
             }],
-        }));
+        }
+    }
+
+    /// The shared copy retains initial charges separately from reached work.
+    /// ´test:unit:usage-copy-keeps-initial-and-reached-apart´
+    #[test]
+    fn usage_copy_keeps_initial_and_reached_apart() {
+        let saved = Usage(Arc::new(cancelled_evidence()));
         let copy = saved.clone();
         assert!(Arc::ptr_eq(&copy.0, &saved.0));
         drop(saved);
@@ -944,6 +972,9 @@ mod tests {
         for event in copy.curtailments() {
             assert!(matches!(event.cause(), CurtailmentCause::CancellationObserved));
             assert_eq!(event.spent().work.as_u64(), Some(6));
+            assert_eq!(event.spent().invocations.as_u64(), Some(2));
+            assert_eq!(event.held().work.as_u64(), Some(4));
+            assert_eq!(event.held().invocations.as_u64(), Some(1));
         }
     }
 

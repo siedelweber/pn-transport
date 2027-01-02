@@ -110,17 +110,14 @@ impl CommonFinding {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     //! Independent loans from the common part (´[DESIGN-dec:operation:finding-common-part]´).
 
     use super::*;
     use crate::{CoverageDesignation, CoverageStatus, SubjectRoot};
 
-    /// A retained copy lends the readings after the first holder goes.
-    /// ´test:unit:common-copy-retains-all-five-readings´
-    #[test]
-    fn common_copy_retains_all_five_readings() {
-        let finding = CommonFinding(Arc::new(Readings {
+    pub fn stored_finding() -> CommonFinding {
+        CommonFinding(Arc::new(Readings {
             judgment: Judgment::Proposition("structure"),
             occurrence: Occurrence {
                 root: SubjectRoot::new(Vec::new(), None),
@@ -129,7 +126,14 @@ mod tests {
             disposition: Disposition::Positive,
             order: QuestionOrder::Unsettled,
             coverage: vec![crate::coverage::tests::completed_unit()],
-        }));
+        }))
+    }
+
+    /// A retained copy lends the readings after the first holder goes.
+    /// ´test:unit:common-copy-retains-all-five-readings´
+    #[test]
+    fn common_copy_retains_all_five_readings() {
+        let finding = stored_finding();
         let kept = finding.clone();
         assert!(Arc::ptr_eq(&finding.0, &kept.0));
         drop(finding);

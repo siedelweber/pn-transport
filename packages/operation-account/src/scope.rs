@@ -171,9 +171,8 @@ pub enum InclusionIdentity {
 /// fn compare(a: &PhasePosition, b: &PhasePosition) -> bool { a < b }
 /// ```
 ///
-///
 /// A reader cannot inspect the individual steps of a phase position
-/// (´[DESIGN-dec:operation:phase-scope-identity]´).
+/// (´[DESIGN-dec:execution:attribution-phase-readings]´).
 ///
 /// ```
 /// use pn_operation_account::*;

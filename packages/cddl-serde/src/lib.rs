@@ -613,13 +613,14 @@ mod schema;
 /// Shared vocabulary for accounted operations (´[DESIGN-def:compatibility:public-homes-pn-operation-account]´).
 pub mod operation {
     pub use pn_operation_account::{
-        AdapterCall, AdapterKind, Allowance, Amounts, Blocker, CommonFinding, Completion, CostFormula, CoverageDesignation,
-        CoveragePlace, CoverageRequest, CoverageStatus, CoverageUnit, Curtailment, CurtailmentCause, Dimension, Disposition,
-        Ending, EntryRole, EventPlace, ExhaustionProjection, HostWorkEntry, InclusionIdentity, InitialSpent, InvalidDescription,
-        ItemPlace, Judgment, Limit, Natural, Obligation, Occurrence, Outcome, PathStep, PhasePosition, ProjectedDimension,
-        Projection, Question, QuestionOrder, QuestionScope, Raise, Refusal, RefusalIdentity, Refused, RequestOrigin,
-        RequestPlace, RootLevel, ScheduleIdentity, ScopeStep, SettledPlace, SizeRefusal, StopCause, SubjectRoot,
-        SupplierPublication, Usage,
+        AdapterCall, AdapterKind, Allowance, Amounts, Attempt, AttemptError, AttemptPart, Blocker, CloseAuthority, CommonFinding,
+        Completion, CostFormula, CoverageDesignation, CoveragePlace, CoverageRequest, CoverageStatus, CoverageUnit, Curtailment,
+        CurtailmentCause, Dimension, Disposition, Ending, EntryRole, Established, EventPlace, ExhaustionProjection,
+        HasAcceptance, HasContent, HasExecution, HasValue, HostWorkEntry, InclusionIdentity, InitialSpent, InvalidDescription,
+        ItemPlace, Judgment, Limit, Natural, Obligation, Observations, Occurrence, Outcome, Outstanding, PathStep, PhasePosition,
+        ProjectedDimension, Projection, Question, QuestionOrder, QuestionScope, Raise, Refusal, RefusalIdentity, Refused,
+        RequestOrigin, RequestPlace, RootLevel, ScheduleIdentity, ScopeStep, SettledPlace, Settlement, SettlementExtract,
+        SizeRefusal, StopCause, SubjectRoot, SupplierPublication, Usage,
     };
 }
 
