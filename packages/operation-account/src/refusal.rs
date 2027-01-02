@@ -85,3 +85,14 @@ impl fmt::Debug for RefusalIdentity {
         unwritten((self, formatter))
     }
 }
+
+#[cfg(test)]
+impl RefusalIdentity {
+    /// An isolated token for checking storage (´[DESIGN-dec:operation:export-after-refusal]´).
+    #[must_use]
+    pub fn fixture() -> Self {
+        Self {
+            token: std::sync::Arc::new(()),
+        }
+    }
+}

@@ -11,15 +11,18 @@ use pn_operation_account::{
 
 const fn shared<T: core::fmt::Debug + Send + Sync>() {}
 
-/// All readings can travel and be shared, including the owned extract.
+/// All readings can travel and be shared. Origins and places also support equality.
 /// ´test:integration:coverage-readings-cross-thread-boundaries´
 #[test]
 fn coverage_readings_cross_thread_boundaries() {
     fn identity<T: Eq + Clone>() {}
+    fn equal<T: Eq>() {}
     shared::<Blocker>();
     shared::<CommonFinding>();
     shared::<CoverageDesignation>();
     shared::<CoveragePlace>();
+    equal::<RequestOrigin>();
+    equal::<CoveragePlace>();
     shared::<CoverageRequest>();
     shared::<CoverageUnit>();
     shared::<Obligation>();
@@ -45,7 +48,7 @@ fn obligation_equality_distinguishes_author_names() {
     assert_ne!(unnamed, Obligation::new("names", "selections", "reading", Some("")));
 }
 
-/// The input retains its level and reached position. Both kinds of designation match.
+/// Progress distinguishes inputs at the same level. Both kinds of designation match.
 /// ´test:integration:input-boundary-needs-no-invented-occurrence´
 #[test]
 fn input_boundary_needs_no_invented_occurrence() {
@@ -53,6 +56,12 @@ fn input_boundary_needs_no_invented_occurrence() {
         input: vec![RootLevel::new(Natural::from(2_u64), None, Vec::new())],
         reached: Some(Natural::from(7_u64)),
     };
+    let earlier = CoveragePlace::Input {
+        input: vec![RootLevel::new(Natural::from(2_u64), None, Vec::new())],
+        reached: Some(Natural::from(6_u64)),
+    };
+    assert_ne!(input, earlier);
+    assert_ne!(input, CoveragePlace::None);
     assert!(matches!(input, CoveragePlace::Input { input, reached: Some(n) }
         if matches!(input.as_slice(), [level] if level.role().as_u64() == Some(2)) && n.as_u64() == Some(7)));
     let occurrence = Occurrence {
@@ -60,7 +69,7 @@ fn input_boundary_needs_no_invented_occurrence() {
         path: Vec::new(),
     };
     assert!(matches!(CoveragePlace::Occurrence(occurrence), CoveragePlace::Occurrence(o) if o.path.is_empty()));
-    assert!(matches!(CoveragePlace::None, CoveragePlace::None));
+    assert_eq!(CoveragePlace::None, CoveragePlace::None);
     let choices = [
         CoverageDesignation::Judgment(Judgment::Proposition("syntax")),
         CoverageDesignation::Obligation(Obligation::new("syntax", "document", "input", None)),

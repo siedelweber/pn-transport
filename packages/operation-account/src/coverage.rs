@@ -203,6 +203,49 @@ pub struct RequestPlace {
 /// Where an expanded request originates and its position among the requests of that origin
 /// (´[DESIGN-dec:operation:coverage-unit-readings]´).
 ///
+/// Two origins compare equal when both the occurrence and the position
+/// among requests from that occurrence compare equal. Where equality of
+/// the roots is left open, that limit also applies to the origins.
+/// (´[DESIGN-dec:compatibility:public-offered-traits]´).
+/// (´[DESIGN-dec:operation:subject-root-readings]´).
+///
+/// ```
+/// use pn_operation_account::*;
+/// fn compare(left: &RequestOrigin, right: &RequestOrigin) -> bool { left == right }
+/// fn require<T: Eq>() {}
+/// require::<RequestOrigin>();
+/// ```
+///
+/// A caller cannot require `Clone` of an origin
+/// (´[DESIGN-dec:compatibility:public-offered-traits]´).
+///
+/// ```
+/// use pn_operation_account::*;
+/// fn require<T: Clone>() {}
+/// require::<CoverageStatus>();
+/// ```
+///
+/// ```compile_fail,E0277
+/// use pn_operation_account::*;
+/// fn require<T: Clone>() {}
+/// require::<RequestOrigin>();
+/// ```
+///
+/// A caller cannot require `Copy` of an origin
+/// (´[DESIGN-dec:compatibility:public-offered-traits]´).
+///
+/// ```
+/// use pn_operation_account::*;
+/// fn require<T: Copy>() {}
+/// require::<CoverageStatus>();
+/// ```
+///
+/// ```compile_fail,E0277
+/// use pn_operation_account::*;
+/// fn require<T: Copy>() {}
+/// require::<RequestOrigin>();
+/// ```
+///
 /// A caller can read the `occurrence` through its call. The field is private.
 /// (´[DESIGN-dec:operation:coverage-unit-readings]´).
 ///
@@ -228,7 +271,7 @@ pub struct RequestPlace {
 /// use pn_operation_account::*;
 /// fn read(value: &RequestOrigin) { let _ = &value.position; }
 /// ```
-#[derive(Debug)]
+#[derive(Debug, Eq, PartialEq)]
 pub struct RequestOrigin {
     occurrence: Occurrence,
     position: Natural,
@@ -238,6 +281,21 @@ pub struct RequestOrigin {
 ///
 /// An unfamiliar alternative gives neither an occurrence nor an input.
 /// (´[DESIGN-dec:operation:coverage-unit-readings]´).
+///
+/// Two places compare equal when they have the same alternative and
+/// equal coordinates. For an input, both the levels and the optional
+/// position reached must agree. Two absent places compare equal.
+/// The limits on comparing roots apply both to occurrences and to input places.
+/// Where the place of a root is open, equality there remains open too.
+/// (´[DESIGN-dec:operation:coverage-unit-readings]´),
+/// (´[DESIGN-dec:operation:subject-root-readings]´).
+///
+/// ```
+/// use pn_operation_account::*;
+/// fn compare(left: &CoveragePlace, right: &CoveragePlace) -> bool { left == right }
+/// fn require<T: Eq>() {}
+/// require::<CoveragePlace>();
+/// ```
 ///
 /// ```
 /// use pn_operation_account::*;
@@ -287,7 +345,7 @@ pub struct RequestOrigin {
 /// fn require<T: Copy>() {}
 /// require::<CoveragePlace>();
 /// ```
-#[derive(Debug)]
+#[derive(Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum CoveragePlace {
     /// The assigned or established occurrence.

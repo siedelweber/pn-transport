@@ -1,3 +1,5 @@
+//! Question scopes, endings, and readings of spent and held amounts (´[DESIGN-def:operation:observations]´).
+//!
 //! Exact quantities, account selections, supplier publications, size refusals,
 //! occurrences, places, designations, entry roles, invalid descriptions,
 //! dispositions, coverage, the common part of a finding and refusal identities
@@ -20,20 +22,29 @@ pub use numbers::{Allowance, Dimension, HostWorkEntry, InitialSpent, Limit, Natu
 pub use publication::{CostFormula, SupplierPublication};
 
 mod coverage;
+mod ending;
 mod finding;
 mod judgment;
 mod occurrence;
 mod place;
 mod refusal;
+mod scope;
+mod usage;
 
 pub use coverage::{
     Blocker, CoverageDesignation, CoveragePlace, CoverageRequest, CoverageUnit, Obligation, RequestOrigin, RequestPlace,
 };
+pub use ending::{AdapterCall, AdapterKind, Ending, Outcome, StopCause};
 pub use finding::CommonFinding;
 pub use judgment::{CoverageStatus, Disposition, EntryRole, InvalidDescription, Judgment};
 pub use occurrence::{Occurrence, PathStep, RootLevel, SubjectRoot};
 pub use place::{EventPlace, ItemPlace, QuestionOrder, SettledPlace};
 pub use refusal::RefusalIdentity;
+pub use scope::{InclusionIdentity, PhasePosition, QuestionScope, ScopeStep};
+pub use usage::{
+    Amounts, Completion, Curtailment, CurtailmentCause, ExhaustionProjection, ProjectedDimension, Projection, Question, Refusal,
+    Refused, ScheduleIdentity, Usage,
+};
 
 // Justified: Only signatures awaiting their bodies call this function.
 #[expect(clippy::unimplemented, reason = "Formatting and comparisons await their bodies")]
